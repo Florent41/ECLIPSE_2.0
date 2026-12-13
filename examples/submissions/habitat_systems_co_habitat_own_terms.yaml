@@ -1,0 +1,38 @@
+# Fictional stakeholder B. Provider's own names and units (iteration 2).
+# Same habitat as habitat_systems_co_habitat_exact.yaml, plus two fields the library does not know.
+provider: Habitat Systems Co. (fictional stakeholder B)
+module_type: HabitationModule
+model_name: HSC Surface Habitat H-4
+attributes:
+  - name: Continuous power draw
+    unit: W
+    value: 4200
+    description: Average electrical load of all habitat systems.
+  - name: Length
+    unit: ft
+    value: 39.4
+    description: Envelope length.
+  - name: Width
+    unit: ft
+    value: 19.7
+    description: Envelope width.
+  - name: Height
+    unit: ft
+    value: 16.4
+    description: Envelope height.
+  - name: Envelope volume
+    unit: ft^3
+    value: 10594
+    description: Enclosed volume of the structure.
+  - name: Outer surface
+    unit: ft^2
+    value: 3552
+    description: External surface area.
+  - name: Crew capacity
+    unit: persons
+    value: 4
+    description: Number of crew the habitat supports continuously.
+  - name: Pressurized volume
+    unit: m^3
+    value: 180
+    description: Habitable pressurized volume.
