@@ -31,6 +31,7 @@
     "cadVolumeM3": 300.0
   },
   "metadata": {
+    "libraryModel": "habitat-systems-co-hsc-surface-habitat-h-4",
     "geometryRef": "assets/geom/HabitationModule_geom.usda"
   },
   "materialRef": null,

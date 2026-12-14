@@ -4517,6 +4517,7 @@ function applyIsruScenarioPreset(preset) {
   scenarioPowerModels = cloneScenarioValue(preset.power_models || {});
   clearAutoSyncedEventEnergyModels();
   restoreDesFormValues(preset.des_form || {});
+  syncDesModuleDefaultsFromSysML();
   updatePowerModeStatus();
   if (systems.length) {
     renderSystems();
@@ -4643,6 +4644,7 @@ function restoreScenarioSnapshot(snapshot) {
   setInputValueIfPresent('up42RegolithRoverCount', up42Scenario.roverCounts?.regolith ?? 1);
   setInputValueIfPresent('up42LoxRoverCount', up42Scenario.roverCounts?.lox ?? 1);
   restoreDesFormValues(snapshot.des_form || {});
+  syncDesModuleDefaultsFromSysML();
   if (snapshot.results) renderDesResults(cloneScenarioValue(snapshot.results));
   setScenarioModeUI(snapshot.mode === 'isru' ? 'isru' : 'new', snapshot.name || 'Saved scenario', 'saved');
   renderUp42ModuleList();
@@ -7722,6 +7724,7 @@ function getScenarioValidationMessages() {
   const ignorePower = isPowerIgnored();
 
   if (missingPlacements.length) errors.push(`Missing placement: ${missingPlacements.join(', ')}`);
+  getRoverPayloadCapacityErrors().forEach(message => errors.push(message));
   if (ignorePower) {
     infos.push(isManualNoPowerMode()
       ? 'Energy-Unconstrained Mode: manually enabled in Step 2, so DES treats energy as unlimited and ignores power interfaces, power demand, and power supply.'
@@ -8605,9 +8608,10 @@ let up42MoonImg = null;
             <span style="font-size:11px;color:var(--text2);">Energy coefficient <small style="color:#4cc9f0;">[Both rover types]</small></span>
             <span id="desRoverEnergyVal" style="font-size:11px;font-weight:600;color:var(--accent);">0.00034</span>
           </div>
-          <input id="desRoverEnergy" type="range" min="0.0001" max="0.001" step="0.00001" value="0.00034" style="width:100%;"
-            oninput="document.getElementById('desRoverEnergyVal').textContent=Number(this.value).toFixed(5)">
+          <input id="desRoverEnergy" type="range" min="0.0001" max="0.001" step="any" value="0.00034" style="width:100%;"
+            oninput="document.getElementById('desRoverEnergyVal').textContent=Number(this.value).toFixed(5);onDesModuleSettingInput(this,event)">
           <div style="font-size:9px;color:var(--text3);margin-top:2px;line-height:1.4;">Energy consumed per kilometer and kilogram transported: energy = coefficient × distance × payload.</div>
+          <div id="desRoverEnergyModuleNote" style="font-size:9px;margin-top:3px;line-height:1.4;"></div>
         </div>
 
         <div id="desControlRoverTravel">
@@ -8615,9 +8619,10 @@ let up42MoonImg = null;
             <span style="font-size:11px;color:var(--text2);">Flat-terrain rover speed <small style="color:#4cc9f0;">[Both rover types]</small></span>
             <span id="desRoverTravelVal" style="font-size:11px;font-weight:600;color:var(--accent);">0.20 km/h</span>
           </div>
-          <input id="desRoverTravel" type="range" min="0.1" max="2" step="0.05" value="0.2" style="width:100%;"
-            oninput="document.getElementById('desRoverTravelVal').textContent=Number(this.value).toFixed(2)+' km/h'">
+          <input id="desRoverTravel" type="range" min="0.1" max="2" step="any" value="0.2" style="width:100%;"
+            oninput="document.getElementById('desRoverTravelVal').textContent=Number(this.value).toFixed(2)+' km/h';onDesModuleSettingInput(this,event)">
           <div style="font-size:9px;color:var(--text3);margin-top:2px;line-height:1.4;">Nominal rover speed on flat ground. The DES reduces it from the measured route slope.</div>
+          <div id="desRoverTravelModuleNote" style="font-size:9px;margin-top:3px;line-height:1.4;"></div>
         </div>
 
         <div id="desControlRoverSlopeSpeed">
@@ -12736,6 +12741,157 @@ let up42MoonImg = null;
     input.value = String(value);
   }
 
+  // ── Module values as scenario defaults ─────────────────────────────────
+  // Settings that describe a module (rover capacity, energy, speed; module
+  // power in Average mode) start from the module's SysML values, so swapping a
+  // module changes the simulation and modules can be compared. A value the
+  // user changes is kept as an explicit override in
+  // up42Scenario.moduleValueOverrides (saved with the scenario) and is flagged
+  // next to its control with the module value and a reset button.
+  const DES_MODULE_SLIDERS = {
+    desRoverEnergy: {
+      attribute: 'energyPerKmPerKg',
+      unit: 'kWh/km/kg',
+      fromModule: value => value,
+      label: value => Number(value).toFixed(5),
+    },
+    desRoverTravel: {
+      attribute: 'hoursPerKm',
+      unit: 'km/h',
+      fromModule: value => (value > 0 ? 1 / value : NaN),
+      label: value => `${Number(value).toFixed(2)} km/h`,
+    },
+  };
+  const MODULE_VALUE_TOLERANCE = 1e-6;
+
+  function getModuleValueOverrides() {
+    up42Scenario.moduleValueOverrides = up42Scenario.moduleValueOverrides || {};
+    return up42Scenario.moduleValueOverrides;
+  }
+
+  function sameModuleValue(a, b) {
+    const x = Number(a);
+    const y = Number(b);
+    return Number.isFinite(x) && Number.isFinite(y)
+      && Math.abs(x - y) <= MODULE_VALUE_TOLERANCE * Math.max(1, Math.abs(x), Math.abs(y));
+  }
+
+  function setModuleValueOverride(key, value, moduleValue) {
+    const overrides = getModuleValueOverrides();
+    if (!Number.isFinite(Number(moduleValue)) || sameModuleValue(value, moduleValue)) delete overrides[key];
+    else overrides[key] = Number(value);
+  }
+
+  function clearModuleValueOverride(key) {
+    delete getModuleValueOverrides()[key];
+    syncDesModuleDefaultsFromSysML();
+    renderRoverPayloadControls();
+    renderScenarioPowerModels();
+  }
+
+  function renderModuleValueResetButton(key) {
+    return `<button type="button" class="btn" onclick="clearModuleValueOverride('${jsString(key)}')" style="padding:1px 6px;font-size:8px;">Use module value</button>`;
+  }
+
+  function formatModuleNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? String(Number(number.toPrecision(6))) : '—';
+  }
+
+  function getModuleValueSourceName(moduleId) {
+    if (!moduleId) return 'module';
+    const part = getSysmlPartData(moduleId);
+    const libraryModel = part?.metadata?.libraryModel;
+    return libraryModel ? `${moduleId} (${libraryModel})` : moduleId;
+  }
+
+  // Rover modules whose values feed the shared rover sliders, regolith rover first.
+  function getActiveRoverModuleIds() {
+    const ids = getRoverFlowDefinitions().map(definition => definition.roverType);
+    return [...new Set(ids)].sort((a, b) => (a === 'RegolithRover' ? -1 : b === 'RegolithRover' ? 1 : 0));
+  }
+
+  function getSharedRoverModuleValue(sliderId) {
+    const spec = DES_MODULE_SLIDERS[sliderId];
+    const values = getActiveRoverModuleIds()
+      .map(moduleId => ({moduleId, value: spec.fromModule(getSysmlNumericAttribute(moduleId, spec.attribute, NaN))}))
+      .filter(item => Number.isFinite(item.value));
+    return {primary: values[0] || null, all: values};
+  }
+
+  function onDesModuleSettingInput(input, event) {
+    // Values restored from a saved form are not user edits.
+    if (!event || !event.isTrusted || !DES_MODULE_SLIDERS[input.id]) return;
+    const {primary} = getSharedRoverModuleValue(input.id);
+    setModuleValueOverride(input.id, input.value, primary?.value);
+    renderDesModuleSliderNote(input.id);
+  }
+
+  function setRangeValue(input, value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return;
+    if (number > Number(input.max)) input.max = String(Number((number * 1.5).toPrecision(2)));
+    if (number < Number(input.min)) input.min = String(Number((number / 2).toPrecision(2)));
+    input.value = String(number);
+  }
+
+  function renderDesModuleSliderNote(sliderId) {
+    const note = document.getElementById(`${sliderId}ModuleNote`);
+    const input = document.getElementById(sliderId);
+    if (!note || !input) return;
+    const spec = DES_MODULE_SLIDERS[sliderId];
+    const {primary, all} = getSharedRoverModuleValue(sliderId);
+    if (!primary) {
+      note.innerHTML = '';
+      return;
+    }
+    const others = all.filter(item => !sameModuleValue(item.value, primary.value))
+      .map(item => `${escapeHtml(item.moduleId)}: ${formatModuleNumber(item.value)} ${spec.unit}`);
+    const shared = others.length
+      ? ` <span style="color:#ffb347;">Shared by every rover type, so ${others.join(', ')} is not used.</span>`
+      : '';
+    const source = escapeHtml(getModuleValueSourceName(primary.moduleId));
+    if (getModuleValueOverrides()[sliderId] !== undefined) {
+      note.innerHTML = `<span style="color:#ffb347;">Changed from the module value (${source}: ${formatModuleNumber(primary.value)} ${spec.unit}).</span>${shared} ${renderModuleValueResetButton(sliderId)}`;
+    } else {
+      note.innerHTML = `<span style="color:var(--text3);">From module ${source}.</span>${shared}`;
+    }
+  }
+
+  function syncDesModuleDefaultsFromSysML() {
+    const overrides = getModuleValueOverrides();
+    Object.entries(DES_MODULE_SLIDERS).forEach(([sliderId, spec]) => {
+      const input = document.getElementById(sliderId);
+      if (!input) return;
+      const {primary} = getSharedRoverModuleValue(sliderId);
+      const value = overrides[sliderId] ?? primary?.value;
+      if (Number.isFinite(Number(value))) {
+        setRangeValue(input, value);
+        const label = document.getElementById(`${sliderId}Val`);
+        if (label) label.textContent = spec.label(input.value);
+      }
+      renderDesModuleSliderNote(sliderId);
+    });
+  }
+
+  function getModulePowerAttribute(moduleId) {
+    const attributes = getSysmlPartData(getBaseModuleId(moduleId))?.attributes || {};
+    const entry = Object.entries(attributes).find(([name, value]) =>
+      /power|consumption|draw/i.test(name) && Number.isFinite(Number(value))
+    );
+    return entry ? {name: entry[0], value: Math.max(0, Number(entry[1]))} : null;
+  }
+
+  function getRoverPayloadCapacityErrors() {
+    return getRoverFlowDefinitions().flatMap(definition => {
+      const capacity = getRoverModuleCapacity(definition.key);
+      const payload = Number(up42Scenario.roverPayloadsKg?.[definition.key]);
+      return Number.isFinite(capacity) && Number.isFinite(payload) && payload > capacity
+        ? [`${definition.flow} rover payload (${formatModuleNumber(payload)} kg) is above the capacity of ${definition.roverType} (${formatModuleNumber(capacity)} kg).`]
+        : [];
+    });
+  }
+
   function syncDesPowerDefaultsFromSysML() {
     setDesDefaultUnlessEdited(
       'desSolarPowerOutput',
@@ -12750,6 +12906,7 @@ let up42MoonImg = null;
       getSysmlNumericAttribute('SolarPowerSystem', 'batteryCharge', 500)
     );
     clampSolarInitialCharge();
+    syncDesModuleDefaultsFromSysML();
     renderDesFleetSummary();
     renderRoverPayloadControls();
     renderScenarioPowerModels();
@@ -12805,16 +12962,36 @@ let up42MoonImg = null;
     }
     wrap.innerHTML = definitions.map(definition => {
       const key = definition.key;
-      const fallback = key === 'regolith'
-        ? 4000
-        : 4000;
-      const value = Math.max(0, Number(up42Scenario.roverPayloadsKg[key] ?? fallback));
+      // Module value first (rover maxCapacity), then an explicit user override.
+      const capacity = getRoverModuleCapacity(key);
+      const override = getModuleValueOverrides()[`roverPayload.${key}`];
+      const value = Math.max(0, Number(override ?? (Number.isFinite(capacity) ? capacity : 4000)));
       up42Scenario.roverPayloadsKg[key] = value;
       return `<label style="padding:8px;border:1px solid var(--border2);border-radius:7px;font-size:10px;color:var(--text2);line-height:1.4;">${escapeHtml(definition.flow)} rover payload <small style="color:${getFlowColor(definition.flow)};">[${escapeHtml(definition.roverType)}]</small>
         <input type="number" min="0" step="100" value="${value}" data-rover-payload-flow="${escapeHtml(key)}" oninput="setRoverPayloadForFlow('${jsString(key)}',this.value)" style="width:100%;margin-top:5px;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:5px;padding:6px;">
         <span style="display:block;font-size:9px;color:var(--text3);margin-top:4px;">Maximum ${escapeHtml(definition.flow)} mass transported per trip, in kg.</span>
+        <span data-rover-payload-note="${escapeHtml(key)}" style="display:block;font-size:9px;margin-top:3px;">${renderRoverPayloadNote(key, value)}</span>
       </label>`;
     }).join('');
+  }
+
+  function getRoverModuleCapacity(flowKey) {
+    const definition = getRoverFlowDefinitions().find(item => item.key === flowKey);
+    return definition ? getSysmlNumericAttribute(definition.roverType, 'maxCapacity', NaN) : NaN;
+  }
+
+  function renderRoverPayloadNote(flowKey, value) {
+    const capacity = getRoverModuleCapacity(flowKey);
+    if (!Number.isFinite(capacity)) return '';
+    const definition = getRoverFlowDefinitions().find(item => item.key === flowKey);
+    const source = escapeHtml(getModuleValueSourceName(definition?.roverType));
+    if (Number(value) > capacity) {
+      return `<span style="color:#ff6b6b;">Above the capacity of ${source}: ${formatModuleNumber(capacity)} kg. The DES cannot run with this payload.</span> ${renderModuleValueResetButton(`roverPayload.${flowKey}`)}`;
+    }
+    if (Math.abs(Number(value) - capacity) > 1e-9) {
+      return `<span style="color:#ffb347;">Changed from the module value (${source}: ${formatModuleNumber(capacity)} kg).</span> ${renderModuleValueResetButton(`roverPayload.${flowKey}`)}`;
+    }
+    return `<span style="color:var(--text3);">From module ${source}: capacity ${formatModuleNumber(capacity)} kg.</span>`;
   }
 
   function renderDesFleetSummary() {
@@ -12839,7 +13016,11 @@ let up42MoonImg = null;
 
   function setRoverPayloadForFlow(flowKey, value) {
     up42Scenario.roverPayloadsKg = up42Scenario.roverPayloadsKg || {};
-    up42Scenario.roverPayloadsKg[flowKey] = Math.max(0, Number(value) || 0);
+    const payload = Math.max(0, Number(value) || 0);
+    up42Scenario.roverPayloadsKg[flowKey] = payload;
+    setModuleValueOverride(`roverPayload.${flowKey}`, payload, getRoverModuleCapacity(flowKey));
+    const note = document.querySelector(`[data-rover-payload-note="${CSS.escape(flowKey)}"]`);
+    if (note) note.innerHTML = renderRoverPayloadNote(flowKey, payload);
   }
 
   function clampSolarInitialCharge() {
@@ -12882,6 +13063,12 @@ let up42MoonImg = null;
       };
     }
     const model = scenarioPowerModels[moduleId];
+    // Average mode follows the module's power value unless the user changed it.
+    const modulePower = getModulePowerAttribute(moduleId);
+    const powerOverride = getModuleValueOverrides()[`power.${moduleId}`];
+    if (model.mode === 'average' && modulePower) {
+      model.average_kw = powerOverride ?? modulePower.value;
+    }
     model.points = Array.isArray(model.points) && model.points.length >= 2
       ? model.points
       : [{time_hr:0, power_kw:Number(model.average_kw || 0)}, {time_hr:duration, power_kw:Number(model.average_kw || 0)}];
@@ -12944,7 +13131,7 @@ let up42MoonImg = null;
           <div style="font-size:10px;font-weight:800;color:${getModuleColor(moduleId)};overflow:hidden;text-overflow:ellipsis;">${escapeHtml(moduleId)}</div>
           <div style="display:flex;gap:4px;">${modeButton('average','Average')}${modeButton('profile','Profile')}${modeButton('equation','Equation')}</div>
         </div>
-        ${model.mode === 'average' ? `<label style="font-size:9px;color:var(--text3);">Average consumption (kW)<input type="number" min="0" step="0.1" value="${Number(model.average_kw || 0)}" oninput="setPowerModelAverage('${jsString(moduleId)}',this.value)" style="width:100%;margin-top:5px;padding:7px;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;"></label>` : ''}
+        ${model.mode === 'average' ? `<label style="font-size:9px;color:var(--text3);">Average consumption (kW)<input type="number" min="0" step="0.1" value="${Number(model.average_kw || 0)}" oninput="setPowerModelAverage('${jsString(moduleId)}',this.value)" style="width:100%;margin-top:5px;padding:7px;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;"></label><div data-power-module-note="${escapeHtml(moduleId)}" style="font-size:8px;margin-top:3px;line-height:1.4;">${renderPowerModuleNote(moduleId)}</div>` : ''}
         ${model.mode === 'profile' ? `${renderPowerProfileSvg(moduleId, model)}${renderPowerProfileTable(moduleId, model)}<div style="display:flex;gap:5px;margin-top:6px;"><button type="button" class="btn" title="Add profile point" onclick="addPowerProfilePoint('${jsString(moduleId)}')" style="width:28px;height:28px;padding:0;font-size:16px;">+</button><button type="button" class="btn" title="Remove last intermediate point" onclick="removePowerProfilePoint('${jsString(moduleId)}')" style="width:28px;height:28px;padding:0;font-size:16px;">−</button><span style="font-size:8px;color:var(--text3);align-self:center;">Drag points or enter exact values.</span></div>` : ''}
         ${model.mode === 'equation' ? `<textarea spellcheck="false" oninput="setPowerModelEquation('${jsString(moduleId)}',this.value)" style="width:100%;min-height:58px;padding:7px;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;font:9px monospace;">${escapeHtml(model.equation || '')}</textarea><div style="font-size:8px;color:var(--text3);line-height:1.4;margin-top:4px;">Evaluated at every power-management step. Assign <code>PowerIn</code> in kW or <code>EnergyConsumed</code> in kWh.</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">${[...new Set(['PowerIn','EnergyConsumed','SimulationTime','dt',...tokens.ports,...tokens.attrs])].slice(0,24).map(token => `<button type="button" class="btn" onclick="appendPowerModelToken('${jsString(moduleId)}','${jsString(token)}')" style="padding:3px 5px;font-size:7px;">${escapeHtml(token)}</button>`).join('')}</div>` : ''}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border2);">
@@ -12961,8 +13148,23 @@ let up42MoonImg = null;
   }
 
   function setPowerModelAverage(moduleId, value) {
+    const average = Math.max(0, Number(value) || 0);
+    setModuleValueOverride(`power.${moduleId}`, average, getModulePowerAttribute(moduleId)?.value);
     const model = ensurePowerModel(moduleId);
-    model.average_kw = Math.max(0, Number(value) || 0);
+    model.average_kw = average;
+    const note = document.querySelector(`[data-power-module-note="${CSS.escape(moduleId)}"]`);
+    if (note) note.innerHTML = renderPowerModuleNote(moduleId);
+  }
+
+  function renderPowerModuleNote(moduleId) {
+    const modulePower = getModulePowerAttribute(moduleId);
+    if (!modulePower) return '';
+    const source = escapeHtml(getModuleValueSourceName(getBaseModuleId(moduleId)));
+    const value = `${formatModuleNumber(modulePower.value)} kW (${escapeHtml(modulePower.name)})`;
+    if (getModuleValueOverrides()[`power.${moduleId}`] !== undefined) {
+      return `<span style="color:#ffb347;">Changed from the module value (${source}: ${value}).</span> ${renderModuleValueResetButton(`power.${moduleId}`)}`;
+    }
+    return `<span style="color:var(--text3);">From module ${source}: ${value}.</span>`;
   }
 
   function setPowerModelEquation(moduleId, value) {
@@ -13138,7 +13340,9 @@ let up42MoonImg = null;
         duration_hr: getNumberInputValue('desSimDuration', 60),
       },
       rovers: {
-	        regolith: { count: regolithRoverCount, max_capacity_kg: regolithPayload },
+	        // Rover capacity from the module; the payload goes to regolith.rover_load_kg,
+	        // so the DES checks one against the other.
+	        regolith: { count: regolithRoverCount, max_capacity_kg: Number.isFinite(getRoverModuleCapacity('regolith')) ? getRoverModuleCapacity('regolith') : regolithPayload },
 	        lox: { count: loxRoverCount, max_capacity_kg: loxPayload },
 	        capacity_by_flow_kg: roverPayloads,
 	        energy_kwh_per_km_per_kg: ignorePower ? 0 : Number(sliderValues.Rover_Energy_Consumption),

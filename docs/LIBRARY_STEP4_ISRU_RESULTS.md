@@ -67,16 +67,39 @@ Only `batteryCapacity` (120 kWh) reaches the simulation. This is now listed by
 - The rover also fails requirement LSP1_2_1 (capacity ≥ 5000 kg): the SysML links it
   (`satisfy`), but nothing checks it yet (task 2).
 
+## Web page: the DES settings now start from the modules
+
+So that modules can be compared, `ScenarioIndex.html` now fills the module-related DES settings
+from the active modules' SysML values (graph.json):
+
+| Setting | Module value |
+|---|---|
+| Rover payload, per flow | rover `maxCapacity` |
+| Rover energy coefficient | `energyPerKmPerKg` of the regolith rover (else the LOX rover) |
+| Flat-terrain rover speed | 1 / `hoursPerKm` |
+| Module power, Average mode | the module's power attribute (habitat: `constantPowerRate`) |
+
+- A value the user changes is kept as an override (`scenario_logic.moduleValueOverrides`, saved
+  with the scenario). It is flagged in orange next to the control with the module value and a
+  "Use module value" button.
+- A payload above the module capacity blocks the run (validation error). The regolith rover
+  capacity is now sent to the DES as `max_capacity_kg` and the payload as `rover_load_kg`.
+- Scenarios saved before this change take the module values (their stored slider values are not
+  treated as overrides).
+- Energy and speed are still shared by every rover type; the page says which rover module's
+  value is not used.
+- Profile and Equation power modes are unchanged (they are scenario choices).
+
+Checked in headless Edge on ISRU_Mission: payload 3500 kg, energy 0.00028, speed 0.30 km/h,
+habitat 4.2 kW; edits saved, reloaded and reset; values follow when the module values change.
+In ISRU_Mission the LOX rover payload becomes 5000 kg (its module capacity) instead of 4000 kg.
+
 ## Open points
 
-1. **Decide the rule in the tool**: should the DES form and the payload start from the library
-   values, with a visible warning when the user changes them? (`apply_library_values` does it in
-   Python; the web page `ScenarioIndex.html` would need the same.)
-2. **Shared rover settings**: energy and speed apply to every rover type; a library LOX rover
-   could not keep its own values. Per-type settings are needed.
-3. **Payload above capacity** should be an error, not silently accepted.
-4. **CAD**: the rover and habitat still point to the previous geometry files (placeholders). An
+1. **Shared rover settings**: energy and speed apply to every rover type; a library LOX rover
+   cannot keep its own values. Per-type settings are needed (page and DES engine).
+2. **CAD**: the rover and habitat still point to the previous geometry files (placeholders). An
    online Run DES recomputes the CAD block from those files and would replace the declared CAD
    values; a CAD file from the stakeholder (or a "no CAD" flag) is needed.
-5. **The online tool reads `abrunier3/ECLIPSE_2.0` main**, so these changes are visible only
+3. **The online tool reads `abrunier3/ECLIPSE_2.0` main**, so these changes are visible only
    locally until merged.

@@ -14,7 +14,9 @@ What is written, for a model stored in the library:
   file is processed, so values computed from a CAD file later replace the
   declared ones, as the library rules say.
 
-A comment ``// LIBRARY MODEL: <model_id>`` marks the part, and the write is
+A comment ``// LIBRARY MODEL: <model_id>`` and an attribute
+``libraryModel = "<model_id>"`` mark the part (the web page shows the latter
+next to the DES settings that come from the module), and the write is
 appended to the library log.
 
 Usage from the repository root:
@@ -38,6 +40,7 @@ from S24.sysml.cad_metadata_updater import AUTO_BLOCK_RE, _find_part_block, _ren
 from S24.utils.setup_paths import _find_project_root
 
 MARKER = "// LIBRARY MODEL:"
+LIBRARY_ATTRIBUTE = "libraryModel"
 
 
 class ScenarioWriteError(ValueError):
@@ -163,6 +166,9 @@ def apply_model_to_sysml(text: str, model: LibraryModel, part: str):
         attrs = {value.name: value.value for value in cad_block_values}
         block = block[:insert_at] + "\n" + _render_block(part, attrs, indent=indent) + block[insert_at:]
 
+    # Read by the web page, which names the library model next to the values it supplies.
+    block, _ = _set_attribute(block, LIBRARY_ATTRIBUTE, f'"{model.record.model_id}"', depth=1,
+                              indent=indent + "    ")
     block = _set_marker(block, model, indent + "    ")
     return text[:start] + block + text[end:], report
 

@@ -83,6 +83,7 @@
         "cadVolumeM3": 300.0
       },
       "metadata": {
+        "libraryModel": "habitat-systems-co-hsc-surface-habitat-h-4",
         "geometryRef": "assets/geom/HabitationModule_geom.usda"
       },
       "materialRef": null,
@@ -564,6 +565,7 @@
         "cadVolumeM3": 9.8
       },
       "metadata": {
+        "libraryModel": "lunar-mobility-lab-lml-hauler-r-35",
         "geometryRef": "assets/geom/Rover_geom.usda"
       },
       "materialRef": null,
