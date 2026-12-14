@@ -1,7 +1,7 @@
 # Example model submissions (fictional stakeholders)
 
 Test data for the model library ingestion pipeline (gatekeeper, iterations 1 and 2).
-Both stakeholders and both systems are fictional. No CAD part is supplied: the
+All stakeholders and systems are fictional. No CAD part is supplied: the
 values the pipeline normally derives from CAD are declared by the provider.
 
 | File | Stakeholder | Module type | Vocabulary |
@@ -10,6 +10,7 @@ values the pipeline normally derives from CAD are declared by the provider.
 | `lunar_mobility_lab_rover_own_terms.csv` | Lunar Mobility Lab | RegolithRover | Provider's own names and units |
 | `habitat_systems_co_habitat_exact.yaml` | Habitat Systems Co. | HabitationModule | Library names and units |
 | `habitat_systems_co_habitat_own_terms.yaml` | Habitat Systems Co. | HabitationModule | Provider's own names and units |
+| `regolith_haulage_inc_rover_exact.csv` | Regolith Haulage Inc. | RegolithRover | Library names and units |
 
 Each attribute carries the four library fields: name, unit, value, description.
 CSV files put the provider, module type and model name in `#` comment lines above the header.
@@ -38,3 +39,10 @@ CSV files put the provider, module type and model name in `#` comment lines abov
 
 Against the ISRU_Mission requirements, the rover fails LSP1_2_1 (cargo capacity ≥ 5000 kg)
 and passes LSP1_2_4 (battery ≥ 100 kWh); the habitat passes LSP1_8_1 (continuous power ≤ 5 kW).
+
+## Second rover (step d: query and model choice)
+
+`regolith_haulage_inc_rover_exact.csv` (fictional stakeholder C, RHI Mule M-50) gives the library a
+second RegolithRover to choose from: 5000 kg, 150 kWh, 3.5e-4 kWh/km/kg, 1 h/km (1 km/h),
+dims 5.1 × 3.0 × 2.4 m. It passes LSP1_2_1 (cargo ≥ 5000 kg) where the LML Hauler R-35 fails,
+and is faster but uses more energy per tonne-km.

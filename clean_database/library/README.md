@@ -87,6 +87,49 @@ A scenario names the version it uses: `<model_id>@<version>`, e.g.
 `lunar-mobility-lab-lml-hauler-r-35@v1` (attribute `libraryModel` in the scenario SysML). In code,
 `load_model("<model_id>")` reads the latest version and `load_model("<model_id>@v1")` a given one.
 
+## Finding a model (`S24/library/query.py`)
+
+```
+python -X utf8 -m S24.library.query RegolithRover "maxCapacity >= 4000" "hoursPerKm <= 2"
+python -X utf8 -m S24.library.query RegolithRover "maxCapacity >= 4000" --all
+```
+
+Returns the accepted models of a module type that meet every constraint, ranked, with one
+reason per constraint (value, needed value, margin). `--all` also lists the models that miss a
+constraint, below the others; `--all-versions` considers every version instead of only the
+latest. Constraints use library names and units (`>=, <=, >, <, ==, !=`); a missing attribute
+or another unit counts as not met. A range value meets a constraint only over its whole range.
+
+Ranking goes through a `Ranker`: the default scores the share of constraints met, ties by model
+name. A semantic ranker can replace it: `query(type, constraints, ranker=MyRanker())`.
+
+## Using a model in the generic DES engine
+
+A scenario assigns a model to a module instance or a rover:
+
+```json
+"scenario_builder": {
+  "model_assignments": {"Rover_1": "regolith-haulage-inc-rhi-mule-m-50@v1"},
+  "instances": [{"id": "Habitat_1", "type": "HabitationModule",
+                 "model": "habitat-systems-co-hsc-surface-habitat-h-4@v1"}]
+}
+```
+
+- The model's numeric values replace the type's asset values for that instance only.
+  Dimension (`<Type>_dims.*`) and range values are not used by the engine.
+- A rover with a model uses its own `maxCapacity`, `hoursPerKm` and `energyPerKmPerKg` instead
+  of the shared `rovers` settings; rovers without a model keep the shared settings.
+- A module with a model and a `constantPowerRate` uses it as its average power demand, unless
+  its power model is a profile or an equation. A generator keeps its model's `powerOutput` and
+  `batteryCapacity` over the `power.supply` settings.
+- The model must have the instance's type; an unknown model, version or target is a
+  validation error. Results name the model of each module and rover (`Model`,
+  `Library_Models`).
+- `scenario.library_repo_root` points to another repository root (tests use a temporary one).
+
+`python -X utf8 tools/compare_rover_models.py RegolithRover "maxCapacity >= 3000"` runs the same
+haul line once per matching rover model and prints trips, delivered mass and energy side by side.
+
 ## Content rules per module type (`schema/`)
 
 One file per module type lists every attribute with its unit, status, category and whether a
