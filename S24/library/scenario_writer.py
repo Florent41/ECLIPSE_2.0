@@ -14,14 +14,16 @@ What is written, for a model stored in the library:
   file is processed, so values computed from a CAD file later replace the
   declared ones, as the library rules say.
 
-A comment ``// LIBRARY MODEL: <model_id>`` and an attribute
-``libraryModel = "<model_id>"`` mark the part (the web page shows the latter
+A comment ``// LIBRARY MODEL: <model_id>@<version>`` and an attribute
+``libraryModel = "<model_id>@<version>"`` mark the part, so the scenario names
+the exact version it uses (the web page shows the latter
 next to the DES settings that come from the module), and the write is
 appended to the library log.
 
 Usage from the repository root:
 
     python -m S24.library.scenario_writer ISRU_Mission lunar-mobility-lab-lml-hauler-r-35
+    python -m S24.library.scenario_writer ISRU_Mission lunar-mobility-lab-lml-hauler-r-35@v1
 """
 
 from __future__ import annotations
@@ -80,14 +82,17 @@ def scenario_paths(scenario: str, root: Optional[Path] = None) -> Dict[str, Path
 
 def write_model_to_scenario(
     scenario: str,
-    model_id: str,
+    model_ref: str,
     *,
     part: Optional[str] = None,
     root: Optional[Path] = None,
     library_root: Optional[Path] = None,
 ) -> WriteReport:
-    """Write a stored model into the part ``part`` (default: its module type) of a scenario."""
-    model = load_model(model_id, library_root if library_root is not None else root)
+    """Write a stored model (``model_id`` for its latest version, or ``model_id@vN``) into a scenario part.
+
+    ``part`` defaults to the model's module type.
+    """
+    model = load_model(model_ref, library_root if library_root is not None else root)
     part = part or model.record.module_type
     paths = scenario_paths(scenario, root)
     if not paths["sysml"].is_file():
@@ -104,7 +109,8 @@ def write_model_to_scenario(
     _append_log(library_root if library_root is not None else root, {
         "time": now_utc(),
         "action": "write_to_scenario",
-        "model_id": model_id,
+        "model_id": model.record.model_id,
+        "version": model.version,
         "scenario": scenario,
         "part": part,
         "changes": [change.to_dict() for change in report.changes],
@@ -123,7 +129,7 @@ def apply_model_to_sysml(text: str, model: LibraryModel, part: str):
         raise ScenarioWriteError(f"part {part!r} not found in the SysML")
     start, end, indent = found
     block = text[start:end]
-    report = WriteReport(scenario="", part=part, model_id=model.record.model_id)
+    report = WriteReport(scenario="", part=part, model_id=model.ref)
     module_type = model.record.module_type
 
     performance = model.values.get("performances", [])
@@ -167,7 +173,7 @@ def apply_model_to_sysml(text: str, model: LibraryModel, part: str):
         block = block[:insert_at] + "\n" + _render_block(part, attrs, indent=indent) + block[insert_at:]
 
     # Read by the web page, which names the library model next to the values it supplies.
-    block, _ = _set_attribute(block, LIBRARY_ATTRIBUTE, f'"{model.record.model_id}"', depth=1,
+    block, _ = _set_attribute(block, LIBRARY_ATTRIBUTE, f'"{model.ref}"', depth=1,
                               indent=indent + "    ")
     block = _set_marker(block, model, indent + "    ")
     return text[:start] + block + text[end:], report
@@ -217,7 +223,7 @@ def _set_attribute(block: str, name: str, rendered: str, *, depth: int, indent: 
 
 def _set_marker(block: str, model: LibraryModel, indent: str) -> str:
     record = model.record
-    line = f"{indent}{MARKER} {record.model_id} ({record.model_name}, {record.provider})"
+    line = f"{indent}{MARKER} {model.ref} ({record.model_name}, {record.provider})"
     block = re.sub(rf"(?m)^[ \t]*{re.escape(MARKER)}.*\n", "", block)
     opening = block.index("{") + 1
     return block[:opening] + "\n" + line + block[opening:]
@@ -288,13 +294,13 @@ def format_report(report: WriteReport) -> str:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Write a library model into a scenario's SysML and JSON files.")
     parser.add_argument("scenario", help="scenario name, e.g. ISRU_Mission")
-    parser.add_argument("model_ids", nargs="+", help="library model ids")
+    parser.add_argument("model_refs", nargs="+", help="library models: <model_id> (latest version) or <model_id>@vN")
     parser.add_argument("--part", help="part to fill (default: the model's module type)")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    for model_id in args.model_ids:
-        print(format_report(write_model_to_scenario(args.scenario, model_id, part=args.part)))
+    for model_ref in args.model_refs:
+        print(format_report(write_model_to_scenario(args.scenario, model_ref, part=args.part)))
     return 0
 
 

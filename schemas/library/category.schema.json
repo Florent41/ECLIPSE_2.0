@@ -2,17 +2,42 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "eclipse-library/category.schema.json",
   "title": "Library category file (store 3)",
-  "description": "One category of data for one model (performances, CAD / part, ports / flows, requirements), holding its values.",
+  "description": "One category of data for one version of a model (performances, CAD / part, ports / flows, requirements), holding its values.",
   "type": "object",
-  "required": ["model_id", "module_type", "category", "values"],
+  "required": [
+    "model_id",
+    "module_type",
+    "version",
+    "category",
+    "values"
+  ],
   "additionalProperties": false,
   "properties": {
-    "model_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
-    "module_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
-    "category": {"enum": ["performances", "cad_part", "ports_flows", "requirements"]},
+    "model_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "module_type": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$"
+    },
+    "category": {
+      "enum": [
+        "performances",
+        "cad_part",
+        "ports_flows",
+        "requirements"
+      ]
+    },
     "values": {
       "type": "array",
-      "items": {"$ref": "value.schema.json"}
+      "items": {
+        "$ref": "value.schema.json"
+      }
     }
   }
 }

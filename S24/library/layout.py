@@ -1,8 +1,10 @@
 """Where the model library lives on disk.
 
 clean_database/library/
-    modules/<model_id>/model.json         store 2: the model record
-    modules/<model_id>/<category>.json    store 3: one file per category, holding store-4 values
+    modules/<model_id>/model.json                       store 2: the model record and its versions
+    modules/<model_id>/versions/<vN>/<category>.json    store 3: one file per category, holding store-4 values;
+                                                        each version is a full copy, never rewritten
+    modules/<model_id>/submissions/                     copy of every file received
     requirements/                         Requirements store (task 2)
     schema/<ModuleType>.json              content rules per module type (step 1)
 """
@@ -12,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Optional
 
-from S24.library.records import CATEGORIES, LibraryFormatError
+from S24.library.records import CATEGORIES, LibraryFormatError, version_number
 from S24.utils.setup_paths import _find_project_root
 
 
@@ -42,10 +44,15 @@ def model_record_path(model_id: str, root: Optional[Path] = None) -> Path:
     return model_dir(model_id, root) / "model.json"
 
 
-def category_path(model_id: str, category: str, root: Optional[Path] = None) -> Path:
+def version_dir(model_id: str, version: str, root: Optional[Path] = None) -> Path:
+    version_number(version)
+    return model_dir(model_id, root) / "versions" / version
+
+
+def category_path(model_id: str, category: str, root: Optional[Path] = None, *, version: str) -> Path:
     if category not in CATEGORIES:
         raise LibraryFormatError(f"category {category!r} is not one of {', '.join(CATEGORIES)}")
-    return model_dir(model_id, root) / CATEGORIES[category]
+    return version_dir(model_id, version, root) / CATEGORIES[category]
 
 
 def list_model_ids(root: Optional[Path] = None) -> List[str]:

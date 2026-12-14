@@ -19,8 +19,8 @@ package ECLIPSE_LSP1 {
         attribute missionDuration = 9;
         satisfy requirement missionDurationTest :> 'Mission Duration';
         part HabitationModule {
-            // LIBRARY MODEL: habitat-systems-co-hsc-surface-habitat-h-4 (HSC Surface Habitat H-4, Habitat Systems Co. (fictional stakeholder B))
-            attribute libraryModel = "habitat-systems-co-hsc-surface-habitat-h-4";
+            // LIBRARY MODEL: habitat-systems-co-hsc-surface-habitat-h-4@v1 (HSC Surface Habitat H-4, Habitat Systems Co. (fictional stakeholder B))
+            attribute libraryModel = "habitat-systems-co-hsc-surface-habitat-h-4@v1";
             part HabitationModule_dims {
                 attribute length = 12;
                 attribute width = 6;
@@ -335,8 +335,8 @@ package ECLIPSE_LSP1 {
 
         }
         part RegolithRover {
-            // LIBRARY MODEL: lunar-mobility-lab-lml-hauler-r-35 (LML Hauler R-35, Lunar Mobility Lab (fictional stakeholder A))
-            attribute libraryModel = "lunar-mobility-lab-lml-hauler-r-35";
+            // LIBRARY MODEL: lunar-mobility-lab-lml-hauler-r-35@v1 (LML Hauler R-35, Lunar Mobility Lab (fictional stakeholder A))
+            attribute libraryModel = "lunar-mobility-lab-lml-hauler-r-35@v1";
             part RegolithRover_dims {
                 attribute length = 4.2;
                 attribute width = 2.6;

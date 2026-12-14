@@ -10,11 +10,13 @@ from S24.library import (
     STATUSES,
     LibraryFormatError,
     ModelRecord,
+    ModelVersion,
     Provenance,
     Submission,
     Value,
     category_document,
     make_model_id,
+    parse_model_ref,
 )
 from S24.library import layout
 
@@ -62,7 +64,11 @@ def _rover_record():
             received_at="2026-12-13T21:00:00Z",
             vocabulary="library",
             gatekeeper="passed",
+            version="v1",
         )],
+        latest_version="v1",
+        versions=[ModelVersion("v1", "2026-12-13T21:00:00Z", "lunar_mobility_lab_rover_exact.csv",
+                               added=["maxCapacity"])],
     )
 
 
@@ -138,12 +144,28 @@ class ModelRecordTests(unittest.TestCase):
         with self.assertRaises(LibraryFormatError):
             ModelRecord.from_dict({**data, "status": "rejected"})
 
+    def test_versions_must_follow_each_other(self):
+        data = _rover_record().to_dict()
+        with self.assertRaises(LibraryFormatError):
+            ModelRecord.from_dict({**data, "latest_version": "v2"})
+        with self.assertRaises(LibraryFormatError):
+            ModelRecord.from_dict({**data, "versions": [{**data["versions"][0], "version": "v2"}],
+                                   "latest_version": "v2"})
+
+    def test_model_references(self):
+        self.assertEqual(parse_model_ref("lml-hauler"), ("lml-hauler", None))
+        self.assertEqual(parse_model_ref("lml-hauler@v12"), ("lml-hauler", "v12"))
+        for bad in ("lml-hauler@2", "lml-hauler@v0", "LML@v1", ""):
+            with self.assertRaises(LibraryFormatError):
+                parse_model_ref(bad)
+
     def test_category_document(self):
-        doc = category_document(_rover_record(), "performances", [Value.from_dict(_rover_value())])
+        doc = category_document(_rover_record(), "performances", [Value.from_dict(_rover_value())], version="v1")
         self.assertEqual(doc["category"], "performances")
+        self.assertEqual(doc["version"], "v1")
         self.assertEqual(doc["values"][0]["name"], "maxCapacity")
         with self.assertRaises(LibraryFormatError):
-            category_document(_rover_record(), "other", [])
+            category_document(_rover_record(), "other", [], version="v1")
 
 
 class SchemaAgreementTests(unittest.TestCase):
@@ -175,7 +197,7 @@ class SchemaAgreementTests(unittest.TestCase):
         value = Value.from_dict(_rover_value())
         validator("value.schema.json").validate(value.to_dict())
         validator("category.schema.json").validate(
-            category_document(record, "performances", [value]))
+            category_document(record, "performances", [value], version="v1"))
 
         bad = _rover_value(value_min=1.0, value_max=2.0)  # value and range together
         self.assertFalse(validator("value.schema.json").is_valid(bad))
@@ -186,11 +208,13 @@ class LayoutTests(unittest.TestCase):
         root = Path("/repo")
         self.assertEqual(layout.library_root(root), root / "clean_database" / "library")
         self.assertEqual(
-            layout.category_path("lml-hauler", "cad_part", root),
-            root / "clean_database" / "library" / "modules" / "lml-hauler" / "cad_part.json",
+            layout.category_path("lml-hauler", "cad_part", root, version="v2"),
+            root / "clean_database" / "library" / "modules" / "lml-hauler" / "versions" / "v2" / "cad_part.json",
         )
         with self.assertRaises(LibraryFormatError):
-            layout.category_path("lml-hauler", "other", root)
+            layout.category_path("lml-hauler", "other", root, version="v1")
+        with self.assertRaises(LibraryFormatError):
+            layout.category_path("lml-hauler", "cad_part", root, version="2")
 
     def test_list_model_ids(self):
         with tempfile.TemporaryDirectory() as tmp:

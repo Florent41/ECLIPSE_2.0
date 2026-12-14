@@ -1,6 +1,7 @@
 {
   "model_id": "habitat-systems-co-hsc-surface-habitat-h-4",
   "module_type": "HabitationModule",
+  "version": "v1",
   "category": "performances",
   "values": [
     {

@@ -8,11 +8,14 @@ from S24.library.records import (
     STATUSES,
     LibraryFormatError,
     ModelRecord,
+    ModelVersion,
     Provenance,
     Submission,
     Value,
     category_document,
+    format_model_ref,
     make_model_id,
+    parse_model_ref,
 )
 
 __all__ = [
@@ -23,9 +26,12 @@ __all__ = [
     "STATUSES",
     "LibraryFormatError",
     "ModelRecord",
+    "ModelVersion",
     "Provenance",
     "Submission",
     "Value",
     "category_document",
+    "format_model_ref",
     "make_model_id",
+    "parse_model_ref",
 ]

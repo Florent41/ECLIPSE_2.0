@@ -29,7 +29,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("inputs", help="des_results.json of a previous run, or a DES inputs file")
     parser.add_argument("output", help="where to write the results")
-    parser.add_argument("--library", action="append", default=[], metavar="PART=MODEL_ID",
+    parser.add_argument("--library", action="append", default=[], metavar="PART=MODEL_ID[@vN]",
                         help="library model placed in a part of the scenario (repeatable)")
     parser.add_argument("--use-library-values", action="store_true",
                         help="use the library values instead of the scenario settings that replace them")
@@ -48,8 +48,8 @@ def main(argv=None) -> int:
 
     models = {}
     for item in args.library:
-        part, _, model_id = item.partition("=")
-        models[part] = load_model(model_id)
+        part, _, model_ref = item.partition("=")
+        models[part] = load_model(model_ref)
     overrides = find_overrides(inputs, models) if models else []
     if models:
         print(format_overrides(overrides))
@@ -61,7 +61,7 @@ def main(argv=None) -> int:
     result = {
         "written_at": int(time.time() * 1000),
         "inputs": inputs,
-        "library_models": {part: model.record.model_id for part, model in models.items()},
+        "library_models": {part: model.ref for part, model in models.items()},
         "library_values_used": args.use_library_values,
         "overrides": [item.to_dict() for item in overrides],
         "warnings": [message for message in messages if not message.startswith("[ERROR]")],

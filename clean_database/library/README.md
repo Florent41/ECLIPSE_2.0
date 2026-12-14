@@ -9,13 +9,16 @@ used by any scenario. Code: `S24/library/`. File formats: `schemas/library/`.
 clean_database/library/
 ├── modules/                          store 1: Modules
 │   └── <model_id>/                   store 2: one model (e.g. lunar-mobility-lab-lml-hauler-r-35)
-│       ├── model.json                  model record: module type, name, provider, submissions
-│       ├── performances.json         store 3: one file per category ...
-│       ├── cad_part.json
-│       ├── ports_flows.json
-│       ├── requirements.json           ... each holding store-4 values (only categories with values)
+│       ├── model.json                  model record: module type, name, provider, versions, submissions
+│       ├── versions/
+│       │   ├── v1/                     store 3: one file per category ...
+│       │   │   ├── performances.json
+│       │   │   ├── cad_part.json
+│       │   │   ├── ports_flows.json
+│       │   │   └── requirements.json   ... each holding store-4 values (only categories with values)
+│       │   └── v2/ …                   full copy after the next change; a version is never rewritten
 │       └── submissions/                copy of every stored file, as received
-├── log.jsonl                         one line per write: model, file, values added / changed
+├── log.jsonl                         one line per write: model, version, file, values added / changed
 ├── requirements/                     store 1: Requirements (task 2, Rishita)
 └── schema/<ModuleType>.json          content rules per module type (from the attribute workbook)
 ```
@@ -63,7 +66,7 @@ Use `—` as the unit of a value without one.
 
 Writes to the library go through `S24/library/` so every file follows the formats above.
 
-## Adding a model (`S24/library/store.py`)
+## Adding a model (`S24/library/store.py`): additive and versioned
 
 ```
 python -m S24.library.store examples/submissions/lunar_mobility_lab_rover_exact.csv
@@ -71,9 +74,18 @@ python -m S24.library.store --list
 ```
 
 The file is read, checked by the gatekeeper and, if it passes, stored. The model id comes from
-the provider and model name. A later file for the same model updates it: the values it gives
-replace the stored ones of the same name, the others are kept, and the submission is added to
-`model.json`. A file that fails the gatekeeper stores nothing.
+the provider and model name.
+
+- The first file creates `v1`.
+- A later file for the same model creates the next version (`v2`, `v3`…): the values it gives
+  replace those of the same name, the others are carried over. Each version is a full copy, and
+  no version or submitted file is ever rewritten.
+- A file that changes nothing creates no version; it is recorded against the current one.
+- A file that fails the gatekeeper stores nothing.
+
+A scenario names the version it uses: `<model_id>@<version>`, e.g.
+`lunar-mobility-lab-lml-hauler-r-35@v1` (attribute `libraryModel` in the scenario SysML). In code,
+`load_model("<model_id>")` reads the latest version and `load_model("<model_id>@v1")` a given one.
 
 ## Content rules per module type (`schema/`)
 

@@ -1,6 +1,7 @@
 {
   "model_id": "lunar-mobility-lab-lml-hauler-r-35",
   "module_type": "RegolithRover",
+  "version": "v1",
   "category": "cad_part",
   "values": [
     {

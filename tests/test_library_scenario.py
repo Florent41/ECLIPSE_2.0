@@ -85,8 +85,8 @@ class SysmlWriterTests(unittest.TestCase):
     def test_part_is_marked_and_writing_twice_changes_nothing(self):
         once, _ = apply_model_to_sysml(SYSML, self.rover, "RegolithRover")
         twice, report = apply_model_to_sysml(once, self.rover, "RegolithRover")
-        self.assertIn(f"// LIBRARY MODEL: {ROVER_ID}", once)
-        self.assertIn(f'attribute libraryModel = "{ROVER_ID}";', once)
+        self.assertIn(f"// LIBRARY MODEL: {ROVER_ID}@v1", once)
+        self.assertIn(f'attribute libraryModel = "{ROVER_ID}@v1";', once)
         self.assertEqual(once, twice)
         self.assertTrue(all(change.old == change.new for change in report.changes))
 

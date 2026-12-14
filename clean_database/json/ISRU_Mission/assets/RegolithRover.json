@@ -39,7 +39,7 @@
     "cadVolumeM3": 9.8
   },
   "metadata": {
-    "libraryModel": "lunar-mobility-lab-lml-hauler-r-35",
+    "libraryModel": "lunar-mobility-lab-lml-hauler-r-35@v1",
     "geometryRef": "assets/geom/Rover_geom.usda"
   },
   "materialRef": null,
