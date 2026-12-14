@@ -1,0 +1,17 @@
+{
+  "model_id": "habitat-systems-co-hsc-surface-habitat-h-4",
+  "module_type": "HabitationModule",
+  "model_name": "HSC Surface Habitat H-4",
+  "provider": "Habitat Systems Co. (fictional stakeholder B)",
+  "status": "accepted",
+  "created_at": "2026-12-14T13:36:14Z",
+  "updated_at": "2026-12-14T13:36:14Z",
+  "submissions": [
+    {
+      "file": "submissions/20261214T133614Z_habitat_systems_co_habitat_exact.yaml",
+      "received_at": "2026-12-14T13:36:14Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed"
+    }
+  ]
+}

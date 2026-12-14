@@ -13,7 +13,9 @@ clean_database/library/
 │       ├── performances.json         store 3: one file per category ...
 │       ├── cad_part.json
 │       ├── ports_flows.json
-│       └── requirements.json           ... each holding store-4 values
+│       ├── requirements.json           ... each holding store-4 values (only categories with values)
+│       └── submissions/                copy of every stored file, as received
+├── log.jsonl                         one line per write: model, file, values added / changed
 ├── requirements/                     store 1: Requirements (task 2, Rishita)
 └── schema/<ModuleType>.json          content rules per module type (from the attribute workbook)
 ```
@@ -60,6 +62,18 @@ Use `—` as the unit of a value without one.
 | Physical constant | No: common to all models | — |
 
 Writes to the library go through `S24/library/` so every file follows the formats above.
+
+## Adding a model (`S24/library/store.py`)
+
+```
+python -m S24.library.store examples/submissions/lunar_mobility_lab_rover_exact.csv
+python -m S24.library.store --list
+```
+
+The file is read, checked by the gatekeeper and, if it passes, stored. The model id comes from
+the provider and model name. A later file for the same model updates it: the values it gives
+replace the stored ones of the same name, the others are kept, and the submission is added to
+`model.json`. A file that fails the gatekeeper stores nothing.
 
 ## Content rules per module type (`schema/`)
 

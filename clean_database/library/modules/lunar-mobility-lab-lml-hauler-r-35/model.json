@@ -1,0 +1,17 @@
+{
+  "model_id": "lunar-mobility-lab-lml-hauler-r-35",
+  "module_type": "RegolithRover",
+  "model_name": "LML Hauler R-35",
+  "provider": "Lunar Mobility Lab (fictional stakeholder A)",
+  "status": "accepted",
+  "created_at": "2026-12-14T13:36:14Z",
+  "updated_at": "2026-12-14T13:36:14Z",
+  "submissions": [
+    {
+      "file": "submissions/20261214T133614Z_lunar_mobility_lab_rover_exact.csv",
+      "received_at": "2026-12-14T13:36:14Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed"
+    }
+  ]
+}

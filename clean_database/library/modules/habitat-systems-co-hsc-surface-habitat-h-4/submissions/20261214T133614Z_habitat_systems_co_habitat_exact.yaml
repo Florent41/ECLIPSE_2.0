@@ -1,0 +1,38 @@
+# Fictional stakeholder B. Library vocabulary: exact attribute names and units (iteration 1).
+# No CAD file is supplied; CAD-derived values are declared by the provider.
+provider: Habitat Systems Co. (fictional stakeholder B)
+module_type: HabitationModule
+model_name: HSC Surface Habitat H-4
+attributes:
+  - name: constantPowerRate
+    unit: kW
+    value: 4.2
+    description: Continuous electrical consumption of the habitat.
+  - name: HabitationModule_dims.length
+    unit: m
+    value: 12
+    description: Overall length of the pressurized envelope.
+  - name: HabitationModule_dims.width
+    unit: m
+    value: 6
+    description: Overall width.
+  - name: HabitationModule_dims.height
+    unit: m
+    value: 5
+    description: Overall height.
+  - name: HabitationModule_dims.metersPerUnit
+    unit: m/unit
+    value: 1
+    description: Model unit (1 = meters).
+  - name: HabitationModule_dims.upAxis
+    unit: "—"
+    value: Z
+    description: Up axis of the model.
+  - name: cadVolumeM3
+    unit: m³
+    value: 300
+    description: Enclosed volume of the structure.
+  - name: cadSurfaceAreaM2
+    unit: m²
+    value: 330
+    description: External surface area.

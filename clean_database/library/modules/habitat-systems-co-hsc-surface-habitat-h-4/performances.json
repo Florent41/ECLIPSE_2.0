@@ -1,0 +1,22 @@
+{
+  "model_id": "habitat-systems-co-hsc-surface-habitat-h-4",
+  "module_type": "HabitationModule",
+  "category": "performances",
+  "values": [
+    {
+      "name": "constantPowerRate",
+      "unit": "kW",
+      "value": 4.2,
+      "description": "Continuous electrical consumption of the habitat.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "habitat_systems_co_habitat_exact.yaml",
+        "source_field": "constantPowerRate",
+        "source_value": 4.2,
+        "source_unit": "kW",
+        "recorded_at": "2026-12-14T13:36:14Z"
+      }
+    }
+  ]
+}
