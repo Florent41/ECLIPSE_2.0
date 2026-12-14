@@ -1,0 +1,371 @@
+{
+  "module_type": "SolarPowerSystem",
+  "title": "power grid",
+  "source": "ECLIPSE_SysML_attributes_per_module (PDF export), transcribed 2026-12-13",
+  "attributes": [
+    {
+      "name": "powerOutput",
+      "unit": "kW",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Nominal output, constant over time (no day/night cycle)."
+    },
+    {
+      "name": "powerDegradationFactor",
+      "unit": "(0 to 1)",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Actual output = powerOutput × factor."
+    },
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Storage capacity for surplus production."
+    },
+    {
+      "name": "batteryDegradationFactor",
+      "unit": "(0 to 1)",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Reduces the usable battery capacity."
+    },
+    {
+      "name": "batteryCharge",
+      "unit": "kWh",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Initial battery charge (≤ capacity)."
+    },
+    {
+      "name": "SolarPowerSystem_dims.length",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "SolarPowerSystem_dims.width",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall width.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "SolarPowerSystem_dims.height",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall height.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "SolarPowerSystem_dims.metersPerUnit",
+      "unit": "m/unit",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Model unit (1 = meters)."
+    },
+    {
+      "name": "SolarPowerSystem_dims.upAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the model."
+    },
+    {
+      "name": "cadAreaScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor squared."
+    },
+    {
+      "name": "cadCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, X axis (after scaling, rotation and recentering)."
+    },
+    {
+      "name": "cadCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Y axis."
+    },
+    {
+      "name": "cadCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Z axis (0 = ground)."
+    },
+    {
+      "name": "cadFormat",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Format of the source CAD file."
+    },
+    {
+      "name": "cadLengthScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Uniform (fit) scale factor applied to the CAD so it fits the _dims dimensions."
+    },
+    {
+      "name": "cadMetadataScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Equal to the length factor."
+    },
+    {
+      "name": "cadSourceCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, X axis (surface centroid if the mesh is not watertight)."
+    },
+    {
+      "name": "cadSourceCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Y axis."
+    },
+    {
+      "name": "cadSourceCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Z axis."
+    },
+    {
+      "name": "cadSourceFile",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Name of the uploaded CAD file."
+    },
+    {
+      "name": "cadSourceFrontAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Front axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSourceSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area of the CAD as uploaded (before scaling)."
+    },
+    {
+      "name": "cadSourceUpAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area at scene scale."
+    },
+    {
+      "name": "cadVolumeAvailable",
+      "unit": "boolean",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Could the volume be computed (watertight mesh)?"
+    },
+    {
+      "name": "cadVolumeScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor cubed."
+    },
+    {
+      "name": "cadVolumeStatus",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "available, or mesh_not_watertight if the mesh is not watertight."
+    },
+    {
+      "name": "cadVolumeM3",
+      "unit": "m³",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Volume at scene scale. Only if the mesh is watertight.",
+      "condition": "Only if the CAD mesh is watertight."
+    },
+    {
+      "name": "totalEnergyGenerated",
+      "unit": "kWh",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "Cumulative energy generated."
+    },
+    {
+      "name": "totalEnergyFromBattery",
+      "unit": "kWh",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "Cumulative energy drawn from the battery."
+    },
+    {
+      "name": "SolarPowerSystem_volume",
+      "unit": "liters",
+      "status": "computed",
+      "category": null,
+      "required": false,
+      "description": "Volume of the _dims bounding box (not the CAD volume)."
+    },
+    {
+      "name": "SolarPowerSystem_dims.X",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "X position in the scene."
+    },
+    {
+      "name": "SolarPowerSystem_dims.Y",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Y position in the scene."
+    },
+    {
+      "name": "SolarPowerSystem_dims.Z",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Z position in the scene."
+    },
+    {
+      "name": "geometry",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD geometry file."
+    },
+    {
+      "name": "material",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD material file."
+    },
+    {
+      "name": "Power_PowerPortOutToPropellantDepot",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "Power_PowerPortOutToISRUPlant",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "Power_PowerPortOutToHabitationModule",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "Power_PowerPortOutToLaunchLandingZone",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "Power_PowerPortOutToISRUExcavation",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "solarPowerOutputTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "solarBatteryCapacityTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "solarEnergyGenerationTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    }
+  ]
+}

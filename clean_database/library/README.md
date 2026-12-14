@@ -60,3 +60,11 @@ Use `—` as the unit of a value without one.
 | Physical constant | No: common to all models | — |
 
 Writes to the library go through `S24/library/` so every file follows the formats above.
+
+## Content rules per module type (`schema/`)
+
+One file per module type lists every attribute with its unit, status, category and whether a
+provider must supply it (`required`: the 32 "To provide" values across the 8 types). Some entries
+carry an `issue` (open question on the workbook) or a `condition` (e.g. only for watertight CAD).
+The files are generated from the attribute workbook by `tools/build_library_schemas.py`;
+`tests/test_library_schemas.py` checks them against the workbook summary and the SysML model.
