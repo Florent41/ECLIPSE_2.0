@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eclipse-library/model.schema.json",
+  "title": "Library model record (store 2)",
+  "description": "One model submitted by one provider, e.g. a given rover. Its data sits next to this record, one file per category.",
+  "type": "object",
+  "required": ["model_id", "module_type", "model_name", "provider", "status", "created_at", "updated_at", "submissions"],
+  "additionalProperties": false,
+  "properties": {
+    "model_id": {
+      "description": "Stable identifier, lowercase words joined by hyphens (e.g. lunar-mobility-lab-lml-hauler-r-35).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "module_type": {
+      "description": "Module type the model fills, as named in the SysML template (e.g. RegolithRover).",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
+    "model_name": {"type": "string", "minLength": 1},
+    "provider": {"type": "string", "minLength": 1},
+    "description": {"type": "string"},
+    "status": {
+      "description": "accepted: passed the gatekeeper and usable in scenarios; pending: waiting for a user decision.",
+      "enum": ["accepted", "pending"]
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "submissions": {
+      "description": "Every file received for this model, oldest first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "received_at", "gatekeeper"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string", "minLength": 1},
+          "received_at": {"type": "string", "format": "date-time"},
+          "vocabulary": {
+            "description": "library: exact library names and units; provider: the provider's own names and units.",
+            "enum": ["library", "provider"]
+          },
+          "gatekeeper": {"enum": ["passed", "failed"]}
+        }
+      }
+    }
+  }
+}

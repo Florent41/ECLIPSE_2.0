@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eclipse-library/value.schema.json",
+  "title": "Library value (store 4)",
+  "description": "One attribute of one model in the ECLIPSE model library: name, unit, value or range, description, status and provenance.",
+  "type": "object",
+  "required": ["name", "unit", "description", "status", "provenance"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "Library attribute name, spelled as in the SysML template (e.g. maxCapacity, RegolithRover_dims.length).",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+    },
+    "unit": {
+      "description": "Library unit of the value. Use the em dash (—) when the value has no unit.",
+      "type": "string",
+      "minLength": 1
+    },
+    "value": {
+      "description": "Single value. Give either value, or both value_min and value_max.",
+      "type": ["number", "string", "boolean"]
+    },
+    "value_min": {"description": "Lower bound when the value is a range.", "type": "number"},
+    "value_max": {"description": "Upper bound when the value is a range.", "type": "number"},
+    "description": {"type": "string"},
+    "status": {
+      "description": "Who provides the attribute (from the attribute workbook).",
+      "enum": ["to_provide", "auto_cad", "counter", "computed", "placement", "physical_constant", "reference", "port", "requirement"]
+    },
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "flags": {
+      "description": "Open issues on this value, e.g. a unit that could not be checked.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "message": {"type": "string"}
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {"required": ["value"], "not": {"anyOf": [{"required": ["value_min"]}, {"required": ["value_max"]}]}},
+    {"required": ["value_min", "value_max"], "not": {"required": ["value"]}}
+  ],
+  "$defs": {
+    "provenance": {
+      "description": "Where the value comes from. sourced: taken from a cited document; declared: stated by the provider in a submission; estimated: an engineering estimate; computed: derived by the pipeline (CAD, formula); inferred: filled in by the tool from other values.",
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["sourced", "declared", "estimated", "computed", "inferred"]},
+        "source_file": {"description": "Submitted file the value was read from.", "type": "string"},
+        "source_field": {"description": "Field name as written by the provider.", "type": "string"},
+        "source_value": {"description": "Value as written by the provider, before unit conversion.", "type": ["number", "string", "boolean"]},
+        "source_unit": {"description": "Unit as written by the provider.", "type": "string"},
+        "recorded_at": {"description": "When the value entered the library (ISO 8601).", "type": "string", "format": "date-time"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}
