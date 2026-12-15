@@ -2583,9 +2583,24 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
 
     <!-- ===================== 2. Mission Network Activation — visual layer ===================== -->
     <style>
-      /* More room for the operations graph than for the module list */
-      #activation .grid-2 { grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.6fr); align-items: start; }
-      @media (max-width: 1100px) { #activation .grid-2 { grid-template-columns: 1fr; } }
+      /* Layout: actions bar on top, a narrow module list, and the graph taking the rest of the width */
+      #activation .mna-layout { grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); align-items: stretch; }
+      @media (max-width: 1100px) { #activation .mna-layout { grid-template-columns: 1fr; } }
+      #activation .mna-graph-panel { display: flex; flex-direction: column; min-width: 0; }
+      #activation .mna-graph-panel .ops-graph { flex: 0 0 auto; }
+      #activation .mna-note { margin-bottom: 12px; line-height: 1.5; }
+
+      #activation .mna-toolbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap;
+        margin-bottom: 16px; padding: 12px 14px; border-radius: 16px;
+        border: 1px solid rgba(160, 204, 255, 0.12);
+        background: linear-gradient(180deg, rgba(14, 24, 40, 0.92), rgba(9, 16, 28, 0.95));
+      }
+      #activation .mna-toolbar .mna-power { margin: 0; flex: 0 1 380px; min-width: 260px; }
+      #activation .mna-run-status { min-width: 0; display: grid; gap: 3px; }
+      #activation .mna-graph-status { font-size: 12px; line-height: 1.45; color: var(--text2); }
+      #activation .mna-power-status { font-size: 10px; line-height: 1.45; color: var(--text3); }
+      #activation .mna-power-status:empty { display: none; }
 
       #activation .mna-panel {
         border-radius: 16px;
@@ -2628,7 +2643,8 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       #activation .sys-card {
         --cls: #8a94a6;
         position: relative; overflow: hidden;
-        display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(96px, 124px) auto; align-items: center; gap: 10px;
+        display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-rows: auto auto;
+        align-items: center; column-gap: 11px; row-gap: 4px;
         padding: 9px 12px 9px 15px; border-radius: 12px;
         border: 1px solid rgba(160, 204, 255, 0.1);
         background: rgba(255, 255, 255, 0.015);
@@ -2650,10 +2666,12 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       #activation .sys-card.active::before { opacity: 1; }
       #activation .sys-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--cls) 70%, transparent); opacity: 1; filter: none; }
       #activation .sys-head, #activation .sys-class { display: contents; }
-      #activation .sys-icon { grid-column: 1; }
-      #activation .sys-title { grid-column: 2; }
-      #activation .sys-class select { grid-column: 3; grid-row: 1; }
-      #activation .sys-card .toggle { grid-column: 4; grid-row: 1; }
+      /* icon | name over its class | on/off */
+      #activation .sys-icon { grid-column: 1; grid-row: 1 / 3; }
+      #activation .sys-title { grid-column: 2; grid-row: 1; }
+      #activation .sys-class select { grid-column: 2; grid-row: 2; justify-self: start; }
+      #activation .sys-card .toggle { grid-column: 3; grid-row: 1 / 3; }
+      #activation .sys-meta { display: none; }
       #activation .sys-class > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       #activation .sys-icon {
         display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px;
@@ -2665,14 +2683,14 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       #activation .sys-name { font-size: 12.5px; font-weight: 700; color: var(--text); overflow-wrap: break-word; }
       #activation .sys-meta { margin-top: 2px; font-size: 10px; line-height: 1.4; color: var(--text3); }
       #activation .sys-class select {
-        width: 100%; padding: 5px 8px; border-radius: 7px; cursor: pointer;
-        font-family: var(--mono); font-size: 10px; text-transform: none; letter-spacing: 0;
+        width: auto; max-width: 100%; padding: 2px 6px; border-radius: 6px; cursor: pointer;
+        font-family: var(--mono); font-size: 9.5px; text-transform: none; letter-spacing: 0;
         color: var(--cls); background: #07101a; border: 1px solid color-mix(in srgb, var(--cls) 30%, var(--border2));
       }
       #activation .sys-class select:focus { outline: none; border-color: var(--cls); }
 
-      #activation .mna-run { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-      #activation .mna-run-btn { padding: 11px 22px; font-size: 13px; border-radius: 10px; }
+      #activation .mna-run { display: flex; align-items: center; gap: 14px; flex: 1 1 420px; min-width: 0; }
+      #activation .mna-run-btn { padding: 11px 22px; font-size: 13px; border-radius: 10px; flex-shrink: 0; white-space: nowrap; }
 
       /* Legend */
       #activation .ops-legend { gap: 8px 12px; align-items: center; margin-bottom: 12px; }
@@ -2766,35 +2784,38 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="panel mna-panel">
+      <!-- Actions: build the graph from the SysML model, power mode -->
+      <div class="mna-toolbar">
+        <div class="mna-run">
+          <button id="runGraphBtn" class="msosa-btn mna-run-btn" onclick="triggerGraphWorkflow()">
+            ▶ Run Graph
+          </button>
+          <div class="mna-run-status">
+            <div id="graphStatus" class="mna-graph-status">Run Graph parses the SysML model and builds the connectivity graph.</div>
+            <div id="powerModeStatus" class="mna-power-status"></div>
+          </div>
+        </div>
+        <label class="mna-power">
+          <span class="mna-power-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span>
+          <span class="mna-power-text">
+            <span class="mna-power-title">Ignore power constraints</span>
+            <span id="manualNoPowerModeHint" class="mna-power-hint">Power availability can limit the simulation.</span>
+          </span>
+          <input id="manualNoPowerModeToggle" class="toggle toggle-gold" type="checkbox" onchange="setManualNoPowerMode(this.checked)">
+        </label>
+      </div>
+
+      <div class="grid-2 mna-layout">
+        <div class="panel mna-panel mna-modules">
           <div class="mna-panel-head">
-            <div class="panel-title">Activate Systems</div>
+            <div class="panel-title">Modules</div>
             <span id="activeSystemsCount" class="mna-count" aria-live="polite"></span>
           </div>
-          <div class="mini-note" style="margin-bottom:12px;">Run Graph first to parse the SysML and build the connectivity graph. You can then toggle which modules stay active.</div>
-          <label class="mna-power">
-            <span class="mna-power-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span>
-            <span class="mna-power-text">
-              <span class="mna-power-title">Ignore power constraints</span>
-              <span id="manualNoPowerModeHint" class="mna-power-hint">Power availability can limit the simulation.</span>
-            </span>
-            <input id="manualNoPowerModeToggle" class="toggle toggle-gold" type="checkbox" onchange="setManualNoPowerMode(this.checked)">
-          </label>
+          <div class="mini-note mna-note">Turn modules on or off: the graph follows. A module turned off stays listed, ready to be turned back on.</div>
           <div class="system-grid" id="systemGrid"></div>
-
-          <!-- Run graph pipeline button -->
-          <div class="mna-run">
-            <button id="runGraphBtn" class="msosa-btn mna-run-btn" onclick="triggerGraphWorkflow()">
-              ▶ Run Graph
-            </button>
-            <div id="graphStatus" style="font-size:12px; color:var(--text2); line-height:1.5;"></div>
-            <div id="powerModeStatus" style="font-size:10px;color:var(--text3);line-height:1.45;"></div>
-          </div>
-
         </div>
 
-        <div class="panel mna-panel">
+        <div class="panel mna-panel mna-graph-panel">
           <div class="mna-panel-head">
             <div class="panel-title">Mission Operations Graph</div>
             <span class="mna-hint">Hover a module to trace its flows</span>
@@ -3263,6 +3284,7 @@ function buildAssemblyTreeFromActiveSystems() {
       const card = document.createElement('div');
       card.className = 'sys-card' + (sys.active ? ' active' : '');
       card.style.setProperty('--cls', moduleClassStyle(moduleClass).color);
+      card.title = `${sys.name} · ${sys.meta}`;
       card.innerHTML = `
         <div class="sys-head">
           <span class="sys-icon">${moduleClassIconSvg(moduleClass)}</span>
@@ -11345,7 +11367,7 @@ let up42MoonImg = null;
     const boardWidth = container.clientWidth || 700;
     if (!nodes.length) {
       stage.style.display = 'none';
-      container.style.height = '220px';
+      container.style.height = '320px';
       const empty = document.createElement('div');
       empty.className = 'ops-empty';
       empty.textContent = systems.length
@@ -11360,18 +11382,31 @@ let up42MoonImg = null;
     const NODE_H = 64;
     const COL_GAP = 72; // room for a flow label between two modules
     const MARGIN = 28;
-    // As many columns as fit while the text stays readable (scaled to about 85 % at most)
-    const maxColumns = Math.max(3, Math.floor((boardWidth / 0.85 - 2 * MARGIN + COL_GAP) / (NODE_W + COL_GAP)));
-    const layout = computeOperationsGraphLayout(
-      nodes,
-      conns.map(conn => ({ from: conn.fromName, to: conn.toName, flow: conn.flow || 'Interface', conn })),
-      {
-        nodeW: NODE_W, nodeH: NODE_H, colGap: COL_GAP, rowGap: 56, tierGap: 84, margin: MARGIN, maxColumns,
+    // As many columns as fit at about full size; the drawing is then zoomed to fill the board
+    const maxColumns = Math.max(3, Math.floor((boardWidth / 0.95 - 2 * MARGIN + COL_GAP) / (NODE_W + COL_GAP)));
+    const MAX_ZOOM = 1.3;
+    const MIN_HEIGHT = 420;
+    const MAX_HEIGHT = 680;
+    const zoomFor = candidate => {
+      const widthFit = (boardWidth - 24) / candidate.width;
+      const fit = Math.min(MAX_ZOOM, widthFit, (MAX_HEIGHT - 24) / candidate.height);
+      return Math.max(fit, Math.min(widthFit, 0.75)); // a very tall graph keeps readable text: the board grows
+    };
+    // Try narrower arrangements too and keep the one drawn the largest (a wider one wins unless the
+    // narrower is clearly bigger).
+    const layoutEdges = conns.map(conn => ({ from: conn.fromName, to: conn.toName, flow: conn.flow || 'Interface', conn }));
+    let layout = null;
+    let scale = 0;
+    for (let columns = maxColumns; columns >= 3; columns--) {
+      const candidate = computeOperationsGraphLayout(nodes, layoutEdges, {
+        nodeW: NODE_W, nodeH: NODE_H, colGap: COL_GAP, rowGap: 56, tierGap: 84, margin: MARGIN, maxColumns: columns,
         isPower: isPowerFlow, isComm: isCommunicationFlow,
-      }
-    );
-    const scale = Math.min(1, (boardWidth - 16) / layout.width);
-    const boardHeight = Math.max(200, Math.round(layout.height * scale + 16));
+      });
+      const zoom = zoomFor(candidate);
+      if (!layout || zoom > scale * 1.08) { layout = candidate; scale = zoom; }
+      if (scale >= MAX_ZOOM) break;
+    }
+    const boardHeight = Math.max(MIN_HEIGHT, Math.round(layout.height * scale + 24));
     container.style.height = `${boardHeight}px`;
     stage.style.width = `${layout.width}px`;
     stage.style.height = `${layout.height}px`;
