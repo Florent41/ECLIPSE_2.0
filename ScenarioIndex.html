@@ -2581,6 +2581,184 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
 </div>
     </section>
 
+    <!-- ===================== 2. Mission Network Activation — visual layer ===================== -->
+    <style>
+      /* More room for the operations graph than for the module list */
+      #activation .grid-2 { grid-template-columns: minmax(300px, 0.78fr) minmax(0, 1.6fr); align-items: start; }
+      @media (max-width: 1100px) { #activation .grid-2 { grid-template-columns: 1fr; } }
+
+      #activation .mna-panel {
+        border-radius: 16px;
+        border-color: rgba(160, 204, 255, 0.12);
+        background: linear-gradient(180deg, rgba(14, 24, 40, 0.92), rgba(9, 16, 28, 0.95));
+      }
+      #activation .mna-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+      #activation .mna-panel-head .panel-title { margin-bottom: 0; }
+      #activation .mna-count { font-family: var(--mono); font-size: 11px; color: rgba(233, 242, 255, 0.55); white-space: nowrap; }
+      #activation .mna-count b { color: var(--accent); font-size: 13px; }
+      #activation .mna-hint { font-family: 'Inter', sans-serif; font-size: 10.5px; color: rgba(233, 242, 255, 0.45); }
+      #activation .mna-empty {
+        grid-column: 1 / -1; padding: 22px 12px; text-align: center; font-size: 12px;
+        color: var(--text3); border: 1px dashed var(--border2); border-radius: 12px;
+      }
+
+      /* Ignore-power switch */
+      #activation .mna-power {
+        display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 11px 13px;
+        border: 1px solid rgba(255, 213, 74, 0.22); border-radius: 12px;
+        background: linear-gradient(90deg, rgba(255, 213, 74, 0.08), rgba(255, 213, 74, 0.02));
+        cursor: pointer; transition: border-color 160ms ease;
+      }
+      #activation .mna-power:hover { border-color: rgba(255, 213, 74, 0.45); }
+      #activation .mna-power-icon {
+        display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px;
+        color: var(--team-gold); background: rgba(255, 213, 74, 0.12);
+      }
+      #activation .mna-power-icon svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+      #activation .mna-power-text { flex: 1; min-width: 0; }
+      #activation .mna-power-title { display: block; font-size: 11px; font-weight: 700; color: var(--team-gold); }
+      #activation .mna-power-hint { display: block; margin-top: 3px; font-size: 10px; line-height: 1.4; color: var(--text3); }
+      #activation .toggle { flex-shrink: 0; }
+      #activation .toggle-gold:checked { background: rgba(255, 213, 74, 0.18); border-color: var(--team-gold); }
+      #activation .toggle-gold:checked::after { background: var(--team-gold); }
+
+      /* Module cards: colour + icon of the module class. Inactive modules stay listed, dimmed. */
+      /* one compact row per module: icon · name · class · on/off */
+      #activation .system-grid { grid-template-columns: 1fr; gap: 8px; }
+      #activation .sys-card {
+        --cls: #8a94a6;
+        position: relative; overflow: hidden;
+        display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(96px, 124px) auto; align-items: center; gap: 10px;
+        padding: 9px 12px 9px 15px; border-radius: 12px;
+        border: 1px solid rgba(160, 204, 255, 0.1);
+        background: rgba(255, 255, 255, 0.015);
+        opacity: 0.6; filter: saturate(0.4);
+        transition: opacity 180ms ease, filter 180ms ease, border-color 180ms ease, transform 180ms ease;
+      }
+      #activation .sys-card::before {
+        content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+        background: var(--cls); opacity: 0.35; transition: opacity 180ms ease;
+      }
+      #activation .sys-card.active {
+        opacity: 1; filter: none;
+        border-color: color-mix(in srgb, var(--cls) 45%, transparent);
+        background:
+          radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--cls) 12%, transparent), transparent 60%),
+          rgba(255, 255, 255, 0.02);
+        box-shadow: none;
+      }
+      #activation .sys-card.active::before { opacity: 1; }
+      #activation .sys-card:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--cls) 70%, transparent); opacity: 1; filter: none; }
+      #activation .sys-head, #activation .sys-class { display: contents; }
+      #activation .sys-icon { grid-column: 1; }
+      #activation .sys-title { grid-column: 2; }
+      #activation .sys-class select { grid-column: 3; grid-row: 1; }
+      #activation .sys-card .toggle { grid-column: 4; grid-row: 1; }
+      #activation .sys-class > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      #activation .sys-icon {
+        display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px;
+        color: var(--cls); background: color-mix(in srgb, var(--cls) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--cls) 35%, transparent);
+      }
+      #activation .mna-icon { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+      #activation .sys-title { flex: 1; min-width: 0; }
+      #activation .sys-name { font-size: 12.5px; font-weight: 700; color: var(--text); overflow-wrap: break-word; }
+      #activation .sys-meta { margin-top: 2px; font-size: 10px; line-height: 1.4; color: var(--text3); }
+      #activation .sys-class select {
+        width: 100%; padding: 5px 8px; border-radius: 7px; cursor: pointer;
+        font-family: var(--mono); font-size: 10px; text-transform: none; letter-spacing: 0;
+        color: var(--cls); background: #07101a; border: 1px solid color-mix(in srgb, var(--cls) 30%, var(--border2));
+      }
+      #activation .sys-class select:focus { outline: none; border-color: var(--cls); }
+
+      #activation .mna-run { margin-top: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      #activation .mna-run-btn { padding: 11px 22px; font-size: 13px; border-radius: 10px; }
+
+      /* Legend */
+      #activation .ops-legend { gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+      #activation .ops-legend .legend-class {
+        display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 999px;
+        font-size: 10.5px; color: var(--cls); background: color-mix(in srgb, var(--cls) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--cls) 28%, transparent);
+      }
+      #activation .ops-legend .legend-class .mna-icon { width: 12px; height: 12px; }
+      #activation .ops-legend .legend-sep { width: 1px; height: 16px; background: var(--border2); }
+      #activation .ops-legend .legend-flow { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--text2); }
+      #activation .ops-legend .legend-line { width: 18px; height: 3px; border-radius: 2px; background: var(--flow); box-shadow: 0 0 6px var(--flow); }
+
+      /* Graph board: the schematic is laid out on a "stage" scaled to fit the board */
+      #activation .ops-graph {
+        min-height: 0; height: 300px;
+        border-color: rgba(160, 204, 255, 0.12);
+        background:
+          radial-gradient(circle, rgba(160, 204, 255, 0.10) 1px, transparent 1.4px) 0 0 / 22px 22px,
+          radial-gradient(circle at 20% 10%, rgba(0, 212, 255, 0.07), transparent 30%),
+          radial-gradient(circle at 80% 85%, rgba(255, 92, 108, 0.06), transparent 30%),
+          linear-gradient(180deg, #0b1119 0%, #080c13 100%);
+      }
+      #activation .ops-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+      #activation .ops-stage svg.link-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }
+      #activation .ops-empty {
+        position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center;
+        font-size: 12px; line-height: 1.5; color: var(--text3);
+      }
+
+      /* Modules */
+      #activation .ops-stage .node {
+        --cls: #8a94a6;
+        display: flex; flex-direction: column; justify-content: center; gap: 5px;
+        min-height: 0; padding: 8px 10px 8px 12px; border-radius: 11px; overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--cls) 55%, transparent);
+        background:
+          linear-gradient(90deg, color-mix(in srgb, var(--cls) 14%, transparent), transparent 70%),
+          rgba(12, 18, 29, 0.97);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 3px 0 0 var(--cls);
+        transition: opacity 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        cursor: default; z-index: 2;
+      }
+      #activation .ops-stage .node .node-title {
+        margin: 0; font-size: 11.5px; line-height: 1.25; color: var(--text);
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+      }
+      #activation .ops-stage .node .node-icon { width: 10px; height: 10px; flex-shrink: 0; stroke-width: 2.4; }
+      #activation .ops-stage .node .node-tag {
+        display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; max-width: 100%;
+        padding: 1px 5px 1px 4px; border-radius: 4px;
+        font-family: var(--mono); font-size: 8.5px; letter-spacing: 0; text-transform: none;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;
+        color: var(--cls); background: color-mix(in srgb, var(--cls) 12%, transparent);
+      }
+      #activation .ops-stage .node.is-isolated { border-style: dashed; opacity: 0.7; }
+      #activation .ops-stage .node:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 3px 0 0 var(--cls), 0 0 0 1px var(--cls); }
+
+      /* Links: orthogonal, under the modules */
+      #activation .ops-link { transition: opacity 160ms ease; }
+      #activation .ops-link-line { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      #activation .ops-link-glow { fill: none; stroke-width: 8; stroke-opacity: 0.1; stroke-linecap: round; stroke-linejoin: round; }
+      #activation .ops-link-pulse {
+        fill: none; stroke: #fff; stroke-opacity: 0.32; stroke-width: 1.6; stroke-linecap: round;
+        stroke-dasharray: 1.5 22; animation: mna-flow 1.6s linear infinite;
+      }
+      #activation .ops-junction { stroke: #080c13; stroke-width: 1.5; }
+      #activation .ops-link-label {
+        font-family: 'Inter', sans-serif; font-size: 10.5px; font-weight: 700;
+        paint-order: stroke; stroke: #080c13; stroke-width: 4px; stroke-linejoin: round;
+      }
+      @keyframes mna-flow { to { stroke-dashoffset: -23.5; } }
+
+      /* Hover focus: highlight the module's flows, dim the rest */
+      #activation .ops-graph.has-focus .ops-link:not(.is-hot),
+      #activation .ops-graph.has-focus .ops-junction:not(.is-hot),
+      #activation .ops-graph.has-focus .ops-link-label:not(.is-hot) { opacity: 0.12; }
+      #activation .ops-graph.has-focus .ops-link.is-hot .ops-link-glow { stroke-opacity: 0.28; }
+      #activation .ops-graph.has-focus .node:not(.is-hot) { opacity: 0.35; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #activation .ops-link-pulse { animation: none; stroke-opacity: 0; }
+        #activation .sys-card, #activation .ops-stage .node { transition: none; }
+      }
+    </style>
+
     <section class="section" id="activation">
       <div class="section-head">
         <div>
@@ -2589,21 +2767,25 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       </div>
 
       <div class="grid-2">
-        <div class="panel">
-          <div class="panel-title">Activate Systems</div>
+        <div class="panel mna-panel">
+          <div class="mna-panel-head">
+            <div class="panel-title">Activate Systems</div>
+            <span id="activeSystemsCount" class="mna-count" aria-live="polite"></span>
+          </div>
           <div class="mini-note" style="margin-bottom:12px;">Run Graph first to parse the SysML and build the connectivity graph. You can then toggle which modules stay active.</div>
-          <label style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;background:rgba(255,209,102,0.06);cursor:pointer;">
-            <span style="min-width:0;">
-              <span style="display:block;font-size:10px;font-weight:700;color:#ffd166;">Ignore power constraints</span>
-              <span id="manualNoPowerModeHint" style="display:block;margin-top:3px;font-size:9px;line-height:1.4;color:var(--text3);">Power availability can limit the simulation.</span>
+          <label class="mna-power">
+            <span class="mna-power-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span>
+            <span class="mna-power-text">
+              <span class="mna-power-title">Ignore power constraints</span>
+              <span id="manualNoPowerModeHint" class="mna-power-hint">Power availability can limit the simulation.</span>
             </span>
-            <input id="manualNoPowerModeToggle" type="checkbox" onchange="setManualNoPowerMode(this.checked)" style="width:18px;height:18px;flex:0 0 auto;accent-color:#ffd166;cursor:pointer;">
+            <input id="manualNoPowerModeToggle" class="toggle toggle-gold" type="checkbox" onchange="setManualNoPowerMode(this.checked)">
           </label>
           <div class="system-grid" id="systemGrid"></div>
 
           <!-- Run graph pipeline button -->
-          <div style="margin-top:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <button id="runGraphBtn" class="msosa-btn" style="padding:12px 24px; font-size:14px;" onclick="triggerGraphWorkflow()">
+          <div class="mna-run">
+            <button id="runGraphBtn" class="msosa-btn mna-run-btn" onclick="triggerGraphWorkflow()">
               ▶ Run Graph
             </button>
             <div id="graphStatus" style="font-size:12px; color:var(--text2); line-height:1.5;"></div>
@@ -2612,8 +2794,11 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
 
         </div>
 
-        <div class="panel">
-          <div class="panel-title">Mission Operations Graph</div>
+        <div class="panel mna-panel">
+          <div class="mna-panel-head">
+            <div class="panel-title">Mission Operations Graph</div>
+            <span class="mna-hint">Hover a module to trace its flows</span>
+          </div>
           <div class="ops-legend" id="opsLegend">
             <span><span class="legend-module"></span>Module</span>
           </div>
@@ -2794,6 +2979,82 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
   const systems = [];
   // Declared globally so renderSystems can access it before the graph script loads
   let sysmlPartsCache = {};
+  // Every module of the scenario's SysML model, active or not, with all its connections: from each
+  // graph result and from the full parse (clean_database/json/<slug>/<slug>.json). Run Graph only
+  // returns the modules that were active, so this keeps the deactivated ones listed (off) and lets
+  // them come back with their connections when they are turned on again.
+  const sysmlModuleCatalog = { slug: null, parts: {}, connections: [] };
+
+  function resetSysmlModuleCatalog(slug = null) {
+    sysmlModuleCatalog.slug = slug;
+    sysmlModuleCatalog.parts = {};
+    sysmlModuleCatalog.connections = [];
+    sysmlModuleCatalog.complete = false; // true once the scenario's full SysML parse is merged
+  }
+
+  // Once the full model of the scenario is known, drop listed modules it does not define
+  // (left over from a previously loaded scenario), unless they are on.
+  function pruneSystemsToCatalog() {
+    if (!sysmlModuleCatalog.complete || sysmlModuleCatalog.slug !== currentScenarioSlug) return false;
+    const before = systems.length;
+    const kept = systems.filter(sys => sys.active || sysmlModuleCatalog.parts[sys.id]);
+    systems.splice(0, systems.length, ...kept);
+    return systems.length !== before;
+  }
+
+  function connectionIdentity(conn) {
+    const from = conn?.from?.part || conn?.fromName || '';
+    const to = conn?.to?.part || conn?.toName || '';
+    return `${conn?.name || conn?.id || ''}|${from}|${to}|${conn?.flow || conn?.type || ''}`;
+  }
+
+  function mergeConnectionLists(...lists) {
+    const seen = new Set();
+    return lists.flat().filter(conn => {
+      const key = connectionIdentity(conn);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  // `parts` is a { name: part } map (graph result) or a list of parts with a name (SysML parse).
+  function mergeIntoSysmlModuleCatalog(model = {}, slug = currentScenarioSlug) {
+    if (sysmlModuleCatalog.slug !== slug) resetSysmlModuleCatalog(slug);
+    const entries = Array.isArray(model.parts)
+      ? model.parts.filter(part => part?.name).map(part => [part.name, part])
+      : Object.entries(model.parts || {});
+    entries.forEach(([name, part]) => {
+      // same shape as the graph's parts (no name / parent / children), so display names match
+      const { name: _name, parent, children, ...rest } = part || {};
+      if (children?.length) return; // a container such as LSP1, not a module
+      sysmlModuleCatalog.parts[name] = { ...rest, ...(sysmlModuleCatalog.parts[name] || {}) };
+    });
+    sysmlModuleCatalog.connections = mergeConnectionLists(sysmlModuleCatalog.connections, model.connections || []);
+  }
+
+  function getSysmlCatalogModuleIds() {
+    const connected = new Set(sysmlModuleCatalog.connections.flatMap(conn => [conn?.from?.part, conn?.to?.part]));
+    return Object.entries(sysmlModuleCatalog.parts)
+      .filter(([name, part]) => (part?.ports?.length || 0) > 0 || connected.has(name))
+      .map(([name]) => name);
+  }
+
+  // Lists the catalog's modules that are not in the list yet, turned off.
+  function addCatalogModulesToSystems() {
+    const known = new Set(systems.map(sys => sys.id));
+    const missing = getSysmlCatalogModuleIds().filter(id => !known.has(id));
+    // Before the first graph of a new scenario there is nothing to compare with: Run Graph lists them.
+    if (!missing.length || (!systems.length && !window._pendingScenarioActiveNodes)) return false;
+    missing.forEach(name => systems.push({
+      id: name,
+      name: getSystemDisplayName(name),
+      meta: getSystemMeta(name),
+      active: false,
+      type: getSysmlPartData(name)?.type || 'sysml'
+    }));
+    return true;
+  }
 
 let assemblyTree = [
   {
@@ -2846,7 +3107,7 @@ let nodeCounter = 0;
   }
 
   function getSysmlPartData(nodeId) {
-    return sysmlPartsCache[nodeId] || window._lastGraphData?.parts?.[nodeId] || {};
+    return sysmlPartsCache[nodeId] || window._lastGraphData?.parts?.[nodeId] || sysmlModuleCatalog.parts[nodeId] || {};
   }
 
   function getSystemDisplayName(nodeId) {
@@ -2919,9 +3180,18 @@ let nodeCounter = 0;
     const previousActive = new Map(systems.map(sys => [sys.id, sys.active]));
     const graphNodes = getGraphActiveNodeList(data);
     const activeSet = new Set(graphNodes);
-    const orderedNames = graphNodes;
+    if (graphNodes.length === 0) return;
+    if (data.parts) mergeIntoSysmlModuleCatalog(data);
 
-    if (orderedNames.length === 0) return;
+    // The graph only holds the modules that were active when it was built. Modules turned off
+    // before (already listed, or known from the SysML model) stay in the list, still off, so they
+    // can be turned back on later.
+    pruneSystemsToCatalog();
+    const orderedNames = [...new Set([
+      ...systems.map(sys => sys.id),
+      ...graphNodes,
+      ...getSysmlCatalogModuleIds()
+    ])];
 
     const nextSystems = orderedNames.map(name => ({
       id: name,
@@ -2975,7 +3245,9 @@ function buildAssemblyTreeFromActiveSystems() {
     }
 
     if (systems.length === 0) {
-      wrap.innerHTML = '<div style="color:var(--text3);font-size:12px;padding:12px 0;">Run Graph to load modules from SysML.</div>';
+      wrap.innerHTML = '<div class="mna-empty">Run Graph to load modules from SysML.</div>';
+      const countEl = document.getElementById('activeSystemsCount');
+      if (countEl) countEl.textContent = '';
       updatePowerModeStatus();
       return;
     }
@@ -2990,23 +3262,32 @@ function buildAssemblyTreeFromActiveSystems() {
       const moduleClass = getModuleClass(sys.id);
       const card = document.createElement('div');
       card.className = 'sys-card' + (sys.active ? ' active' : '');
+      card.style.setProperty('--cls', moduleClassStyle(moduleClass).color);
       card.innerHTML = `
         <div class="sys-head">
-          <div class="sys-name">${sys.name}</div>
-          <input class="toggle" type="checkbox" ${sys.active ? 'checked' : ''} onchange="toggleSystem('${sys.id}')">
+          <span class="sys-icon">${moduleClassIconSvg(moduleClass)}</span>
+          <div class="sys-title">
+            <div class="sys-name">${sys.name}</div>
+            <div class="sys-meta">${sys.meta}</div>
+          </div>
+          <input class="toggle" type="checkbox" ${sys.active ? 'checked' : ''} onchange="toggleSystem('${sys.id}')"
+            aria-label="Activate ${escapeHtml(sys.name)}">
         </div>
-        <div class="sys-meta">${sys.meta}</div>
-        <label style="display:grid;grid-template-columns:auto minmax(110px,1fr);gap:7px;align-items:center;margin-top:8px;font-size:9px;color:var(--text3);">
-          Class
+        <label class="sys-class">
+          <span>Class</span>
           <select onchange="event.stopPropagation();setModuleClass('${jsString(sys.id)}',this.value)"
-            onclick="event.stopPropagation()"
-            style="width:100%;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;padding:5px;font-size:9px;">
+            onclick="event.stopPropagation()">
             ${SCENARIO_MODULE_CLASSES.map(className => `<option value="${className}" ${className === moduleClass ? 'selected' : ''}>${className}</option>`).join('')}
           </select>
         </label>
       `;
       wrap.appendChild(card);
     });
+    const countEl = document.getElementById('activeSystemsCount');
+    if (countEl) {
+      const activeCount = systems.filter(s => s.active).length;
+      countEl.innerHTML = `<b>${activeCount}</b> / ${systems.length} active`;
+    }
     if (typeof syncDesControlsToActiveSystems === 'function') {
       syncDesControlsToActiveSystems();
     }
@@ -3018,16 +3299,23 @@ function buildAssemblyTreeFromActiveSystems() {
   }
 
 function buildActiveGraphDataFromSystems(baseData = window._lastGraphData || {}) {
-  const parts = baseData.parts || sysmlPartsCache || {};
-  const baseGraphNodes = getGraphActiveNodeList({
-    ...baseData,
-    parts,
-    active_nodes: baseData.active_nodes || Object.keys(parts)
-  });
+  // Modules turned back on after the last Run Graph are not in its result: take their part data and
+  // connections from the SysML catalog.
+  const parts = { ...sysmlModuleCatalog.parts, ...(baseData.parts || sysmlPartsCache || {}) };
+  const connections = mergeConnectionLists(baseData.connections || [], sysmlModuleCatalog.connections);
+  const baseGraphNodes = [...new Set([
+    ...getGraphActiveNodeList({
+      ...baseData,
+      parts,
+      connections,
+      active_nodes: baseData.active_nodes || Object.keys(parts)
+    }),
+    ...systems.map(s => s.id)
+  ])];
   const activeIds = new Set(
     systems.length ? systems.filter(s => s.active).map(s => s.id) : baseGraphNodes
   );
-  const normalized = normalizeSysmlConnections(baseData.connections || [], baseGraphNodes);
+  const normalized = normalizeSysmlConnections(connections, baseGraphNodes);
   const activeNodes = baseGraphNodes.filter(n => activeIds.has(n));
   const transportedFlows = activeTransportedFlowKeys(activeIds);
   const ignorePower = isPowerIgnored();
@@ -4790,6 +5078,7 @@ async function selectScenarioEntryMode(mode, preserveIdentity = false, preset = 
   }
   systems.splice(0, systems.length);
   sysmlPartsCache = {};
+  resetSysmlModuleCatalog(currentScenarioSlug);
   window._lastGraphData = null;
   window._currentGraphData = null;
   renderSystems();
@@ -4996,6 +5285,8 @@ async function loadSavedScenario(id) {
   }
   if (snapshot) {
     restoreScenarioSnapshot(snapshot);
+    // Every module of the scenario, including the ones that were off when it was saved
+    loadSysmlModuleCatalog();
     // Show the outputs of this scenario's last runs, if any (they still update on the next run).
     loadSavedScenarioGraph(snapshot);
     loadSavedScenarioDesResults(snapshot);
@@ -7356,6 +7647,25 @@ function getEquationOutputName(equation) {
 }
 
 const SCENARIO_MODULE_CLASSES = ['Source', 'Processor', 'Storage', 'Consumer', 'Transporter', 'PowerGenerator', 'Passive'];
+
+// Visual identity of each module class (Mission Network Activation cards + operations graph)
+const MODULE_CLASS_STYLE = {
+  Source:         { color: '#7ee0b1', icon: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/><path d="M5 20h14"/>' },
+  Processor:      { color: '#c77dff', icon: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>' },
+  Storage:        { color: '#57c7ff', icon: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>' },
+  Consumer:       { color: '#ffb347', icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>' },
+  Transporter:    { color: '#ffd54a', icon: '<rect x="3" y="8" width="12" height="7.5" rx="1.5"/><path d="M15 10.5h3.2l2.3 3v2H15"/><circle cx="7" cy="17.6" r="1.8"/><circle cx="17" cy="17.6" r="1.8"/>' },
+  PowerGenerator: { color: '#ff5c6c', icon: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>' },
+  Passive:        { color: '#8a94a6', icon: '<rect x="5" y="5" width="14" height="14" rx="2.5"/>' },
+};
+
+function moduleClassStyle(className) {
+  return MODULE_CLASS_STYLE[className] || MODULE_CLASS_STYLE.Passive;
+}
+
+function moduleClassIconSvg(className, extraClass = '') {
+  return `<svg class="mna-icon ${extraClass}" viewBox="0 0 24 24" aria-hidden="true">${moduleClassStyle(className).icon}</svg>`;
+}
 
 function getModulePortFlowDirections(moduleId) {
   const baseId = getBaseModuleId(moduleId);
@@ -9871,6 +10181,36 @@ let up42MoonImg = null;
     }
   }
 
+  // Loads every module of the scenario's SysML model (clean_database/json/<slug>/<slug>.json, written
+  // by Run Graph) into the module catalog, and lists the ones missing from the module cards, off.
+  async function loadSysmlModuleCatalog(slug = currentScenarioSlug) {
+    if (!slug) return false;
+    const path = `clean_database/json/${encodeURIComponent(slug)}/${encodeURIComponent(slug)}.json`;
+    let model = null;
+    try {
+      const meta = await getGithubContent(path);
+      if (meta?.content) model = JSON.parse(githubContentToText(meta));
+    } catch (error) {
+      console.warn(`[SYSML CATALOG] GitHub read failed for ${path}; trying the local copy.`, error);
+    }
+    if (!model) {
+      try {
+        const response = await fetch(`${path}?ts=${Date.now()}`, {cache: 'no-store'});
+        if (response.ok) model = await response.json();
+      } catch (error) { /* no local copy */ }
+    }
+    if (!model || slug !== currentScenarioSlug) return false;
+    mergeIntoSysmlModuleCatalog(model, slug);
+    sysmlModuleCatalog.complete = true;
+    const pruned = pruneSystemsToCatalog();
+    const added = addCatalogModulesToSystems();
+    if (pruned || added) {
+      renderSystems();
+      refreshOperationsGraphFromActiveSystems();
+    }
+    return true;
+  }
+
   // Which scenarios already have a stored graph and/or DES results: { slug: { graph, des_results } }.
   // Two GitHub calls in all (the outputs folder, then its scenarios tree); falls back to probing the
   // files served next to the page.
@@ -10053,6 +10393,8 @@ let up42MoonImg = null;
     updateUp42InfoCard();
     drawUp42();
     console.log('[GRAPH RESULT]', data);
+    // The graph only lists the active modules: fetch the full model so the others stay listed.
+    loadSysmlModuleCatalog();
   }
 
   function buildPortOwnerMap() {
@@ -10349,22 +10691,650 @@ let up42MoonImg = null;
         const rank = flow => String(flow).toLowerCase().includes('power') ? 0 : 1;
         return rank(a) - rank(b) || String(a).localeCompare(String(b));
       });
+    // Module classes present in the graph, then the flows drawn between them
+    const classNames = [...new Set((graphData?.active_nodes || []).map(node => getModuleClass(node)))]
+      .sort((a, b) => SCENARIO_MODULE_CLASSES.indexOf(a) - SCENARIO_MODULE_CLASSES.indexOf(b));
     legend.innerHTML = [
-      '<span><span class="legend-module"></span>Module</span>',
+      ...classNames.map(cls =>
+        `<span class="legend-class" style="--cls:${moduleClassStyle(cls).color}">${moduleClassIconSvg(cls)}${escapeHtml(cls)}</span>`
+      ),
+      flowNames.length ? '<span class="legend-sep" aria-hidden="true"></span>' : '',
       ...flowNames.map(flow =>
-        `<span><span class="legend-dot" style="background:${getOperationsFlowColor(flow)}"></span>${escapeHtml(flow)} flow</span>`
+        `<span class="legend-flow" style="--flow:${getOperationsFlowColor(flow)}"><span class="legend-line"></span>${escapeHtml(flow)} flow</span>`
       )
     ].join('');
   }
 
+  // ── Mission Operations Graph: layout + orthogonal routing (pure, no DOM) ─────────────
+  // Modules sit on a grid: power supplies on top, the resource chain left to right in flow
+  // order, power-only consumers after it. Links run horizontally / vertically through the
+  // free corridors between modules (never through one), with few bends and crossings.
+  // Power links from one supply share a single trunk ("bus") that branches to each module.
+  function computeOperationsGraphLayout(nodeIds, edges, options = {}) {
+    const NODE_W = options.nodeW || 140;
+    const NODE_H = options.nodeH || 60;
+    const COL_GAP = options.colGap || 76;
+    const ROW_GAP = options.rowGap || 64;
+    const TIER_GAP = options.tierGap || 92;
+    const MARGIN = options.margin || 36;
+    const MAX_COLUMNS = options.maxColumns || 6;
+    const CLEAR = 12;  // routes keep this distance from module boxes
+    const STUB = 16;   // straight lead-out / lead-in at each port
+    const LANE = 10;   // spacing of parallel routes in a corridor
+    const isPower = options.isPower || (flow => /power/i.test(String(flow || '')));
+    const isComm = options.isComm || (flow => /com/i.test(String(flow || '')));
+
+    const ids = [...new Set(nodeIds)].sort((a, b) => String(a).localeCompare(String(b)));
+    const idSet = new Set(ids);
+    const links = edges
+      .filter(edge => idSet.has(edge.from) && idSet.has(edge.to) && edge.from !== edge.to)
+      .map((edge, index) => ({ ...edge, index }));
+
+    // 1) Tiers ------------------------------------------------------------------------
+    const isChainLink = link => !isPower(link.flow) && !isComm(link.flow);
+    const chainLinks = links.filter(isChainLink);
+    const chainSet = new Set(chainLinks.flatMap(link => [link.from, link.to]));
+    const powerOut = new Set(links.filter(link => isPower(link.flow)).map(link => link.from));
+    const powerIn = new Set(links.filter(link => isPower(link.flow)).map(link => link.to));
+    const supply = ids.filter(id => powerOut.has(id) && !powerIn.has(id) && !chainSet.has(id));
+    const supplySet = new Set(supply);
+    const chain = ids.filter(id => chainSet.has(id) && !supplySet.has(id));
+    // power-only modules first, modules without any link last
+    const linked = new Set(links.flatMap(link => [link.from, link.to]));
+    const loose = ids.filter(id => !chainSet.has(id) && !supplySet.has(id))
+      .sort((a, b) => linked.has(b) - linked.has(a));
+
+    // 2) Resource chain: columns = longest path along the flow ------------------------------
+    const pairs = [];
+    chainLinks.forEach(link => {
+      if (chain.includes(link.from) && chain.includes(link.to) &&
+          !pairs.some(([f, t]) => f === link.from && t === link.to)) pairs.push([link.from, link.to]);
+    });
+    // Order the modules so that as few flows as possible point backwards (greedy feedback arc
+    // set): sinks go last, sources first, otherwise the module most fed by those already placed.
+    const head = [];
+    const tail = [];
+    const headDepth = new Map(); // column a module of `head` would take
+    const left = new Set(chain);
+    const live = () => pairs.filter(([f, t]) => left.has(f) && left.has(t));
+    const feeders = id => pairs.filter(([f, t]) => t === id && headDepth.has(f)).map(([f]) => headDepth.get(f));
+    const depthOf = id => Math.max(-1, ...feeders(id)) + 1;
+    const toHead = id => { headDepth.set(id, depthOf(id)); head.push(id); left.delete(id); };
+    while (left.size) {
+      const current = live();
+      const sink = [...left].find(id => !current.some(([f]) => f === id));
+      if (sink !== undefined) { tail.unshift(sink); left.delete(sink); continue; }
+      const source = [...left].find(id => !current.some(([, t]) => t === id));
+      if (source !== undefined) { toHead(source); continue; }
+      const score = id => current.filter(([f]) => f === id).length - current.filter(([, t]) => t === id).length;
+      // ties: the module that would sit nearest the start of the chain comes first (short flows)
+      const pick = [...left].sort((a, b) =>
+        feeders(b).length - feeders(a).length || depthOf(a) - depthOf(b) || score(b) - score(a) || a.localeCompare(b))[0];
+      toHead(pick);
+    }
+    const rank = new Map([...head, ...tail].map((id, i) => [id, i]));
+    const forward = pairs.filter(([f, t]) => rank.get(f) < rank.get(t)); // backward flows ignored for layering
+    const layer = new Map(chain.map(id => [id, 0]));
+    const indegree = new Map(chain.map(id => [id, 0]));
+    forward.forEach(([, to]) => indegree.set(to, indegree.get(to) + 1));
+    const queue = chain.filter(id => indegree.get(id) === 0);
+    while (queue.length) {
+      const node = queue.shift();
+      forward.filter(([from]) => from === node).forEach(([, to]) => {
+        layer.set(to, Math.max(layer.get(to), layer.get(node) + 1));
+        indegree.set(to, indegree.get(to) - 1);
+        if (indegree.get(to) === 0) queue.push(to);
+      });
+    }
+
+    const cell = {}; // id -> { col, row }
+    const columnCount = chain.length ? Math.max(...chain.map(id => layer.get(id))) + 1 : 0;
+    for (let col = 0; col < columnCount; col++) {
+      const members = chain.filter(id => layer.get(id) === col);
+      // Keep each module level with the modules feeding it, so most flows stay straight.
+      const desired = id => {
+        const rows = forward.filter(([, to]) => to === id).map(([from]) => cell[from]?.row).filter(row => row !== undefined);
+        return rows.length ? rows.reduce((sum, row) => sum + row, 0) / rows.length : 0;
+      };
+      const taken = new Set();
+      members
+        .map(id => ({ id, want: desired(id) }))
+        .sort((a, b) => a.want - b.want || a.id.localeCompare(b.id))
+        .forEach(({ id, want }) => {
+          const base = Math.max(0, Math.round(want - 0.01)); // halfway: prefer the upper row
+          let row = base;
+          for (let step = 0; taken.has(row); step++) {
+            const down = base + step + 1;
+            const up = base - step - 1;
+            row = !taken.has(down) ? down : (up >= 0 && !taken.has(up) ? up : row);
+            if (!taken.has(row)) break;
+          }
+          taken.add(row);
+          cell[id] = { col, row };
+        });
+    }
+
+    // Power-only modules: after the chain on the same row when there is room, else on rows below.
+    if (loose.length) {
+      if (!chain.length) {
+        const perRow = loose.length <= MAX_COLUMNS ? loose.length : Math.ceil(loose.length / Math.ceil(loose.length / MAX_COLUMNS));
+        loose.forEach((id, index) => { cell[id] = { col: index % perRow, row: Math.floor(index / perRow) }; });
+      } else if (columnCount + loose.length <= MAX_COLUMNS) {
+        loose.forEach((id, index) => { cell[id] = { col: columnCount + index, row: 0 }; });
+      } else {
+        const firstRow = Math.max(...chain.map(id => cell[id].row)) + 1;
+        const perRow = Math.max(columnCount, Math.min(MAX_COLUMNS, loose.length));
+        loose.forEach((id, index) => { cell[id] = { col: index % perRow, row: firstRow + Math.floor(index / perRow) }; });
+      }
+    }
+
+    // 3) Coordinates -----------------------------------------------------------------
+    const boxes = {};
+    const bodyTop = MARGIN + (supply.length ? NODE_H + TIER_GAP : 0);
+    Object.entries(cell).forEach(([id, { col, row }]) => {
+      boxes[id] = { x: MARGIN + col * (NODE_W + COL_GAP), y: bodyTop + row * (NODE_H + ROW_GAP), w: NODE_W, h: NODE_H };
+    });
+    const centerX = box => box.x + box.w / 2;
+    const bodyIds = Object.keys(boxes);
+    const bodyRight = bodyIds.length ? Math.max(...bodyIds.map(id => boxes[id].x + boxes[id].w)) : MARGIN + NODE_W;
+    // Each supply sits above the middle of the modules it powers.
+    let cursor = -Infinity;
+    supply
+      .map(id => {
+        const targets = links.filter(link => link.from === id && boxes[link.to]).map(link => centerX(boxes[link.to]));
+        const want = targets.length ? (Math.min(...targets) + Math.max(...targets)) / 2 : (MARGIN + bodyRight) / 2;
+        return { id, want };
+      })
+      .sort((a, b) => a.want - b.want)
+      .forEach(({ id, want }) => {
+        const x = Math.max(MARGIN, want - NODE_W / 2, cursor + COL_GAP);
+        boxes[id] = { x: Math.round(x), y: MARGIN, w: NODE_W, h: NODE_H };
+        cursor = x + NODE_W;
+      });
+    const all = Object.values(boxes);
+    const width = Math.max(...all.map(box => box.x + box.w)) + MARGIN;
+    const height = Math.max(...all.map(box => box.y + box.h)) + MARGIN;
+
+    // 4) Ports: which side each link leaves / enters by ----------------------------------
+    const sidesFor = link => {
+      const A = boxes[link.from];
+      const B = boxes[link.to];
+      const right = B.x - (A.x + A.w) > 0;
+      const left = A.x - (B.x + B.w) > 0;
+      const below = B.y - (A.y + A.h) > 0;
+      const above = A.y - (B.y + B.h) > 0;
+      if (!isChainLink(link)) {
+        if (below) return ['bottom', 'top'];
+        if (above) return ['top', 'bottom'];
+        return right ? ['right', 'left'] : ['left', 'right'];
+      }
+      if (right) return ['right', 'left'];
+      if (below) return ['bottom', 'top'];
+      if (above) return ['top', 'bottom'];
+      return ['bottom', 'bottom']; // flow back along the same row: loop underneath
+    };
+    links.forEach(link => { [link.fromSide, link.toSide] = sidesFor(link); });
+
+    // Links leaving one module with the same flow by the same side form one group (shared port + trunk).
+    const groupSizes = {};
+    links.forEach(link => {
+      link.groupKey = `${link.from}|${String(link.flow).toLowerCase()}|${link.fromSide}`;
+      groupSizes[link.groupKey] = (groupSizes[link.groupKey] || 0) + 1;
+    });
+    links.forEach(link => { if (groupSizes[link.groupKey] === 1) link.groupKey = `link${link.index}`; });
+
+    const NORMAL = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+    const portLists = {};
+    const addPort = (id, side, key, other, assign) => {
+      const listKey = `${id}|${side}`;
+      const list = portLists[listKey] = portLists[listKey] || [];
+      let entry = list.find(item => item.key === key);
+      if (!entry) list.push(entry = { key, others: [], assign: [] });
+      entry.others.push(other);
+      entry.assign.push(assign);
+    };
+    links.forEach(link => {
+      addPort(link.from, link.fromSide, `g:${link.groupKey}`, boxes[link.to], point => { link.a = point; });
+      addPort(link.to, link.toSide, `l:${link.index}`, boxes[link.from], point => { link.b = point; });
+    });
+    Object.entries(portLists).forEach(([listKey, list]) => {
+      const [id, side] = listKey.split('|');
+      const box = boxes[id];
+      const along = side === 'top' || side === 'bottom';
+      const coord = entry => {
+        const values = entry.others.map(other => along ? centerX(other) : other.y + other.h / 2);
+        return values.reduce((sum, value) => sum + value, 0) / values.length;
+      };
+      list.sort((p, q) => coord(p) - coord(q));
+      list.forEach((entry, i) => {
+        entry.f = 0.5 + (i - (list.length - 1) / 2) * Math.min(0.24, 0.8 / Math.max(1, list.length));
+      });
+    });
+    const pointOn = (box, side, f) => ({
+      top: { x: Math.round(box.x + box.w * f), y: box.y },
+      bottom: { x: Math.round(box.x + box.w * f), y: box.y + box.h },
+      left: { x: box.x, y: Math.round(box.y + box.h * f) },
+      right: { x: box.x + box.w, y: Math.round(box.y + box.h * f) },
+    }[side]);
+    // Leaving ports first (evenly spread), then arriving ports, moved level with their source
+    // port when that makes the link one straight line and leaves room for the others.
+    Object.entries(portLists).forEach(([listKey, list]) => {
+      const [id, side] = listKey.split('|');
+      list.filter(entry => entry.key.startsWith('g:')).forEach(entry => {
+        const point = pointOn(boxes[id], side, entry.f);
+        entry.assign.forEach(assign => assign(point));
+      });
+    });
+    Object.entries(portLists).forEach(([listKey, list]) => {
+      const [id, side] = listKey.split('|');
+      const box = boxes[id];
+      const along = side === 'top' || side === 'bottom';
+      const start = along ? box.x : box.y;
+      const length = along ? box.w : box.h;
+      const lo = start + length * 0.15;
+      const hi = start + length * 0.85;
+      const GAP = 12;
+      const fixed = list.filter(entry => entry.key.startsWith('g:')).map(entry => start + length * entry.f);
+      const free = value => fixed.every(other => Math.abs(other - value) >= GAP);
+      const arriving = list.filter(entry => entry.key.startsWith('l:'));
+      const facing = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[side];
+      // 1) straight links: arrive level with the source port
+      arriving
+        .map(entry => {
+          const link = links[Number(entry.key.slice(2))];
+          const want = link.fromSide === facing && link.a ? (along ? link.a.x : link.a.y) : null;
+          return { entry, want };
+        })
+        .filter(({ want }) => want !== null && want >= lo && want <= hi)
+        .sort((p, q) => p.want - q.want)
+        .forEach(({ entry, want }) => {
+          if (free(want)) { entry.at = want; fixed.push(want); }
+        });
+      // 2) the others: the free spot nearest their evenly spread slot
+      arriving.filter(entry => entry.at === undefined).forEach(entry => {
+        const ideal = start + length * entry.f;
+        let best = ideal;
+        for (let step = 0; step <= length; step += 2) {
+          const options = [ideal + step, ideal - step].filter(v => v >= lo && v <= hi);
+          const hit = options.find(free);
+          if (hit !== undefined) { best = hit; break; }
+        }
+        entry.at = best;
+        fixed.push(best);
+      });
+      arriving.forEach(entry => {
+        const point = along
+          ? { x: Math.round(entry.at), y: pointOn(box, side, 0).y }
+          : { x: pointOn(box, side, 0).x, y: Math.round(entry.at) };
+        entry.assign.forEach(assign => assign(point));
+      });
+    });
+    const stubOf = (point, side) => ({ x: point.x + NORMAL[side][0] * STUB, y: point.y + NORMAL[side][1] * STUB });
+
+    // 5) Routing grid: port stubs, box outlines and corridor lanes ------------------------
+    // Candidate lines closer than MIN_SEP to a more important one are dropped, so two routes
+    // never run a few pixels apart (and no tiny jogs appear next to a port).
+    const MIN_SEP = 7;
+    const xs = new Set();
+    const ys = new Set();
+    const xLevel = new Map();
+    const yLevel = new Map();
+    const tag = (map, value, level) => map.set(value, Math.max(map.get(value) ?? -1, level));
+    tag(xLevel, Math.round(MARGIN / 2), 0); tag(xLevel, Math.round(width - MARGIN / 2), 0);
+    // no lane above the power supplies: a route looping over them reads worse than a crossing
+    if (!supply.length) tag(yLevel, Math.round(MARGIN / 2), 0);
+    tag(yLevel, Math.round(height - MARGIN / 2), 0);
+    all.forEach(box => {
+      tag(xLevel, box.x - CLEAR, 1); tag(xLevel, box.x + box.w + CLEAR, 1);
+      tag(yLevel, box.y - CLEAR, 1); tag(yLevel, box.y + box.h + CLEAR, 1);
+    });
+    const addLanes = (map, start, end) => {
+      const span = end - start - 2 * CLEAR;
+      if (span < 0) return;
+      const count = Math.max(1, Math.floor(span / LANE) + 1);
+      const first = (start + end) / 2 - ((count - 1) * LANE) / 2;
+      for (let i = 0; i < count; i++) tag(map, Math.round(first + i * LANE), 0);
+    };
+    const corridors = (key, size, limit) => {
+      const bands = all.map(box => [box[key], box[key] + box[size]]).sort((p, q) => p[0] - q[0]);
+      const merged = [];
+      bands.forEach(([s, e]) => {
+        const last = merged[merged.length - 1];
+        if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+        else merged.push([s, e]);
+      });
+      const out = [];
+      let prev = 0;
+      merged.forEach(([s, e]) => { out.push([prev, s]); prev = e; });
+      out.push([prev, limit]);
+      return out;
+    };
+    corridors('x', 'w', width).forEach(([s, e]) => addLanes(xLevel, s, e));
+    corridors('y', 'h', height).forEach(([s, e]) => addLanes(yLevel, s, e));
+    // Lanes between body columns / rows too (supply boxes can hide them from the merge above)
+    const columns = [...new Set(bodyIds.map(id => boxes[id].x))].sort((a, b) => a - b);
+    columns.forEach((x, i) => { if (i) addLanes(xLevel, columns[i - 1] + NODE_W, x); });
+    const rowsY = [...new Set(bodyIds.map(id => boxes[id].y))].sort((a, b) => a - b);
+    rowsY.forEach((y, i) => { if (i) addLanes(yLevel, rowsY[i - 1] + NODE_H, y); });
+    links.forEach(link => {
+      [[link.a, link.fromSide], [link.b, link.toSide]].forEach(([point, side]) => {
+        const stub = stubOf(point, side);
+        tag(xLevel, stub.x, 2);
+        tag(yLevel, stub.y, 2);
+      });
+    });
+    const keepSpaced = (levels, out) => {
+      const kept = [];
+      [...levels.entries()]
+        .sort((p, q) => q[1] - p[1] || p[0] - q[0])
+        .forEach(([value, level]) => {
+          if (level < 2 && kept.some(other => Math.abs(other - value) < MIN_SEP)) return;
+          kept.push(value);
+        });
+      kept.forEach(value => out.add(value));
+    };
+    keepSpaced(xLevel, xs);
+    keepSpaced(yLevel, ys);
+
+    const blockers = all.map(box => ({ x1: box.x - CLEAR + 1, y1: box.y - CLEAR + 1, x2: box.x + box.w + CLEAR - 1, y2: box.y + box.h + CLEAR - 1 }));
+    const inside = (x, y) => blockers.some(r => x > r.x1 && x < r.x2 && y > r.y1 && y < r.y2);
+    const blocked = (x1, y1, x2, y2) => blockers.some(r => (y1 === y2)
+      ? (y1 > r.y1 && y1 < r.y2 && Math.max(x1, x2) > r.x1 && Math.min(x1, x2) < r.x2)
+      : (x1 > r.x1 && x1 < r.x2 && Math.max(y1, y2) > r.y1 && Math.min(y1, y2) < r.y2));
+
+    const gridX = [...xs].filter(x => x >= 2 && x <= width - 2).sort((a, b) => a - b);
+    const topLimit = supply.length ? MARGIN + NODE_H / 2 : 2; // nothing routed above the power supplies
+    const gridY = [...ys].filter(y => y >= topLimit && y <= height - 2).sort((a, b) => a - b);
+    const points = [];
+    const pointAt = new Map();
+    gridY.forEach(y => gridX.forEach(x => {
+      if (inside(x, y)) return;
+      pointAt.set(`${x},${y}`, points.length);
+      points.push({ x, y });
+    }));
+    // neighbours[i][dir]: 0 east, 1 west, 2 south, 3 north
+    const neighbours = points.map(() => [-1, -1, -1, -1]);
+    const link2 = (i, j, dirIJ, dirJI) => {
+      const p = points[i];
+      const q = points[j];
+      if (blocked(p.x, p.y, q.x, q.y)) return;
+      neighbours[i][dirIJ] = j;
+      neighbours[j][dirJI] = i;
+    };
+    gridY.forEach(y => {
+      const row = gridX.map(x => pointAt.get(`${x},${y}`)).filter(i => i !== undefined);
+      for (let k = 1; k < row.length; k++) link2(row[k - 1], row[k], 0, 1);
+    });
+    gridX.forEach(x => {
+      const col = gridY.map(y => pointAt.get(`${x},${y}`)).filter(i => i !== undefined);
+      for (let k = 1; k < col.length; k++) link2(col[k - 1], col[k], 2, 3);
+    });
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const dirOf = ([dx, dy]) => (dx > 0 ? 0 : dx < 0 ? 1 : dy > 0 ? 2 : 3);
+    const opposite = d => d ^ 1;
+    const horizontal = d => d < 2;
+
+    // Occupancy of routed links, by group
+    const segUse = new Map();   // "i-j" -> Set(group)
+    const pointUse = new Map(); // i -> { h: Set, v: Set }
+    const segKey = (i, j) => (i < j ? `${i}-${j}` : `${j}-${i}`);
+    const usesOther = (set, group) => set && [...set].some(g => g !== group);
+
+    const BEND = 36;
+    const CROSS = 260; // a crossing costs more than a short detour around the modules
+    const TOUCH = 600;
+    const OVERLAP = 5000;
+
+    function heapPush(heap, item) {
+      heap.push(item);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const parent = (i - 1) >> 1;
+        if (heap[parent][0] <= heap[i][0]) break;
+        [heap[parent], heap[i]] = [heap[i], heap[parent]];
+        i = parent;
+      }
+    }
+    function heapPop(heap) {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length) {
+        heap[0] = last;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1;
+          const r = l + 1;
+          let m = i;
+          if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+          if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+          if (m === i) break;
+          [heap[m], heap[i]] = [heap[i], heap[m]];
+          i = m;
+        }
+      }
+      return top;
+    }
+
+    function routeLink(link) {
+      const start = pointAt.get(`${stubOf(link.a, link.fromSide).x},${stubOf(link.a, link.fromSide).y}`);
+      const goalPoint = stubOf(link.b, link.toSide);
+      const goal = pointAt.get(`${goalPoint.x},${goalPoint.y}`);
+      const startDir = dirOf(NORMAL[link.fromSide]);
+      const goalDir = dirOf([-NORMAL[link.toSide][0], -NORMAL[link.toSide][1]]);
+      if (start === undefined || goal === undefined) return null;
+      const group = link.groupKey;
+      const best = new Float64Array(points.length * 4).fill(Infinity);
+      const from = new Int32Array(points.length * 4).fill(-1);
+      const heap = [[0, start * 4 + startDir]];
+      best[start * 4 + startDir] = 0;
+      let found = -1;
+      let foundCost = Infinity;
+      while (heap.length) {
+        const [cost, state] = heapPop(heap);
+        if (cost > best[state] || cost >= foundCost) continue;
+        const p = state >> 2;
+        const dir = state & 3;
+        if (p === goal) {
+          const finish = cost + (dir === goalDir ? 0 : dir === opposite(goalDir) ? OVERLAP : BEND);
+          if (finish < foundCost) { foundCost = finish; found = state; }
+          continue;
+        }
+        const use = pointUse.get(p);
+        for (let d = 0; d < 4; d++) {
+          const q = neighbours[p][d];
+          if (q < 0 || d === opposite(dir)) continue;
+          const length = Math.abs(points[q].x - points[p].x) + Math.abs(points[q].y - points[p].y);
+          const shared = segUse.get(segKey(p, q));
+          let step = shared && shared.has(group) ? length * 0.05 : length;
+          if (usesOther(shared, group)) step += OVERLAP;
+          if (d !== dir) {
+            step += BEND;
+            if (use && (usesOther(use.h, group) || usesOther(use.v, group))) step += TOUCH;
+          } else if (use && usesOther(horizontal(d) ? use.v : use.h, group)) {
+            step += CROSS;
+          }
+          const next = q * 4 + d;
+          if (cost + step < best[next]) {
+            best[next] = cost + step;
+            from[next] = state;
+            heapPush(heap, [cost + step, next]);
+          }
+        }
+      }
+      if (found < 0) return null;
+      const chainIdx = [];
+      for (let s = found; s >= 0; s = from[s]) chainIdx.push(s >> 2);
+      chainIdx.reverse();
+      // record occupancy
+      for (let k = 0; k < chainIdx.length; k++) {
+        const p = chainIdx[k];
+        const use = pointUse.get(p) || { h: new Set(), v: new Set() };
+        const prev = chainIdx[k - 1];
+        const next = chainIdx[k + 1];
+        [prev, next].forEach(o => {
+          if (o === undefined) return;
+          (points[o].y === points[p].y ? use.h : use.v).add(group);
+        });
+        if (k === 0) (horizontal(startDir) ? use.h : use.v).add(group);
+        if (k === chainIdx.length - 1) (horizontal(goalDir) ? use.h : use.v).add(group);
+        pointUse.set(p, use);
+        if (next !== undefined) {
+          const key = segKey(p, next);
+          const set = segUse.get(key) || new Set();
+          set.add(group);
+          segUse.set(key, set);
+        }
+      }
+      return chainIdx;
+    }
+
+    // Resource flows first, shortest first (they keep the straight lines), then the groups. Inside a
+    // group the farthest module is routed first, so the nearer ones branch off its trunk.
+    const portDistance = link => Math.abs(link.a.x - link.b.x) + Math.abs(link.a.y - link.b.y);
+    const order = [...links].sort((p, q) =>
+      (isChainLink(q) - isChainLink(p)) ||
+      (groupSizes[p.groupKey] || 1) - (groupSizes[q.groupKey] || 1) ||
+      p.groupKey.localeCompare(q.groupKey) ||
+      ((groupSizes[p.groupKey] || 1) > 1 ? portDistance(q) - portDistance(p) : portDistance(p) - portDistance(q)));
+    const routes = [];
+    const gridPaths = {};
+    order.forEach(link => {
+      const chainIdx = routeLink(link);
+      const middle = chainIdx ? chainIdx.map(i => points[i]) : [stubOf(link.a, link.fromSide), stubOf(link.b, link.toSide)];
+      const raw = [link.a, ...middle, link.b];
+      const simple = raw.filter((p, i) => {
+        if (i === 0 || i === raw.length - 1) return true;
+        const prev = raw[i - 1];
+        const next = raw[i + 1];
+        if (p.x === prev.x && p.y === prev.y) return false;
+        return !((prev.x === p.x && p.x === next.x) || (prev.y === p.y && p.y === next.y));
+      });
+      if (!chainIdx) {
+        // no free path (should not happen): fall back to an elbow
+        simple.splice(2, 0, { x: simple[1].x, y: simple[2].y });
+      }
+      gridPaths[link.index] = chainIdx || [];
+      routes.push({ link, points: simple });
+    });
+
+    // 6) Junction dots where a power trunk branches ---------------------------------------
+    const junctions = [];
+    const byGroup = {};
+    links.forEach(link => { (byGroup[link.groupKey] = byGroup[link.groupKey] || []).push(link); });
+    Object.values(byGroup).filter(list => list.length > 1).forEach(list => {
+      const degree = new Map();
+      const seen = new Set();
+      list.forEach(link => {
+        const path = gridPaths[link.index];
+        for (let k = 1; k < path.length; k++) {
+          const key = segKey(path[k - 1], path[k]);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          degree.set(path[k - 1], (degree.get(path[k - 1]) || 0) + 1);
+          degree.set(path[k], (degree.get(path[k]) || 0) + 1);
+        }
+        const last = path[path.length - 1];
+        if (last !== undefined) degree.set(last, (degree.get(last) || 0) + 1); // the drop into the module
+      });
+      degree.forEach((count, p) => {
+        if (count >= 3) junctions.push({ x: points[p].x, y: points[p].y, flow: list[0].flow, from: list[0].from });
+      });
+    });
+
+    // 7) One label per group, on its longest free straight run ----------------------------
+    const labels = [];
+    const labelBoxes = [];
+    const segmentsOf = group => routes
+      .filter(route => route.link.groupKey !== group)
+      .flatMap(route => route.points.slice(1).map((q, k) => [route.points[k], q]));
+    const hitsLine = (r, segments) => segments.some(([p, q]) =>
+      Math.max(p.x, q.x) >= r.x1 && Math.min(p.x, q.x) <= r.x2 && Math.max(p.y, q.y) >= r.y1 && Math.min(p.y, q.y) <= r.y2);
+    const clashes = (r, segments) => all.some(b => r.x1 < b.x + b.w + 3 && r.x2 > b.x - 3 && r.y1 < b.y + b.h + 3 && r.y2 > b.y - 3) ||
+      labelBoxes.some(o => r.x1 < o.x2 + 4 && r.x2 > o.x1 - 4 && r.y1 < o.y2 && r.y2 > o.y1) ||
+      hitsLine(r, segments);
+    Object.values(byGroup).forEach(list => {
+      const others = segmentsOf(list[0].groupKey);
+      const text = String(list[0].flow || 'Flow');
+      const textW = text.length * 6.6 + 6;
+      const candidates = [];
+      list.forEach(link => {
+        const pts = routes.find(route => route.link === link).points;
+        // inner runs only (not the lead-in / lead-out), unless the link is one straight line
+        const first = pts.length > 3 ? 1 : 0;
+        const last = pts.length > 3 ? pts.length - 2 : pts.length - 1;
+        for (let k = first; k < last; k++) {
+          const p = pts[k];
+          const q = pts[k + 1];
+          const len = Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+          candidates.push({ p, q, len, horizontalRun: p.y === q.y });
+        }
+      });
+      candidates.sort((u, v) => (v.horizontalRun - u.horizontalRun) || v.len - u.len);
+      for (const { p, q, horizontalRun } of candidates) {
+        const spots = [0.5, 0.3, 0.7].flatMap(t => {
+          const mx = p.x + (q.x - p.x) * t;
+          const my = p.y + (q.y - p.y) * t;
+          return horizontalRun
+            ? [{ x: mx, y: my - 6, anchor: 'middle' }, { x: mx, y: my + 14, anchor: 'middle' }]
+            : [{ x: mx + 7, y: my + 4, anchor: 'start' }, { x: mx - 7, y: my + 4, anchor: 'end' }];
+        });
+        const spot = spots.find(s => {
+          const x1 = s.anchor === 'middle' ? s.x - textW / 2 : s.anchor === 'start' ? s.x : s.x - textW;
+          return !clashes({ x1, x2: x1 + textW, y1: s.y - 11, y2: s.y + 3 }, others);
+        });
+        if (spot) {
+          const x1 = spot.anchor === 'middle' ? spot.x - textW / 2 : spot.anchor === 'start' ? spot.x : spot.x - textW;
+          labelBoxes.push({ x1, x2: x1 + textW, y1: spot.y - 11, y2: spot.y + 3 });
+          labels.push({ ...spot, text, flow: list[0].flow, from: list[0].from, tos: list.map(link => link.to) });
+          break;
+        }
+      }
+    });
+
+    return { width, height, boxes, routes, junctions, labels };
+  }
+
+  // SVG path through orthogonal points with rounded corners
+  function roundedOrthogonalPath(points, radius = 9) {
+    if (!points.length) return '';
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length - 1; i++) {
+      const prev = points[i - 1];
+      const p = points[i];
+      const next = points[i + 1];
+      const lenIn = Math.abs(p.x - prev.x) + Math.abs(p.y - prev.y);
+      const lenOut = Math.abs(next.x - p.x) + Math.abs(next.y - p.y);
+      const r = Math.min(radius, lenIn / 2, lenOut / 2);
+      const ax = p.x - Math.sign(p.x - prev.x) * r;
+      const ay = p.y - Math.sign(p.y - prev.y) * r;
+      const bx = p.x + Math.sign(next.x - p.x) * r;
+      const by = p.y + Math.sign(next.y - p.y) * r;
+      d += ` L ${ax} ${ay} Q ${p.x} ${p.y} ${bx} ${by}`;
+    }
+    const last = points[points.length - 1];
+    return `${d} L ${last.x} ${last.y}`;
+  }
+
+  // Draws the Mission Operations Graph: the modules are placed by computeOperationsGraphLayout() on a
+  // "stage" scaled to fit the board, the links are orthogonal SVG paths drawn under the modules.
   function renderLiveGraph(data) {
     const container = document.getElementById('opsGraph');
-    const svgLayer  = document.getElementById('linkLayer');
+    const svgLayer = document.getElementById('linkLayer');
     if (!container || !svgLayer) return;
-
+    window._opsGraphRenderData = data;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
     const graphData = data?.raw_active_nodes ? data : buildOperationsGraphDisplayData(data || {});
 
-    container.querySelectorAll('.node').forEach(n => n.remove());
+    let stage = container.querySelector('.ops-stage');
+    if (!stage) {
+      stage = document.createElement('div');
+      stage.className = 'ops-stage';
+      container.appendChild(stage);
+    }
+    if (svgLayer.parentElement !== stage) stage.appendChild(svgLayer);
+    stage.querySelectorAll('.node').forEach(node => node.remove());
+    container.querySelector('.ops-empty')?.remove();
+    container.classList.remove('has-focus');
     svgLayer.innerHTML = '<defs></defs>';
     const defs = svgLayer.querySelector('defs');
 
@@ -10372,136 +11342,157 @@ let up42MoonImg = null;
     const conns = normalizeSysmlConnections(graphData.connections || [], nodes);
     renderOpsLegend({ ...graphData, connections: conns });
 
-    const cW = container.offsetWidth || 700;
-    const cH = container.offsetHeight || 470;
-    const NODE_W = 118;
-    const NODE_H = 58;
-    svgLayer.setAttribute('viewBox', `0 0 ${cW} ${cH}`);
-    svgLayer.setAttribute('preserveAspectRatio', 'none');
-
-    const resolvedPx = computeLiveGraphLayout(nodes, conns, cW, cH, NODE_W, NODE_H);
-
-    function getNodeCenter(px) {
-      return {
-        x: px.x + NODE_W / 2,
-        y: px.y + NODE_H / 2
-      };
+    const boardWidth = container.clientWidth || 700;
+    if (!nodes.length) {
+      stage.style.display = 'none';
+      container.style.height = '220px';
+      const empty = document.createElement('div');
+      empty.className = 'ops-empty';
+      empty.textContent = systems.length
+        ? 'No active module. Turn a module on to see it in the graph.'
+        : 'Run Graph to build the mission network from the SysML model.';
+      container.appendChild(empty);
+      return;
     }
+    stage.style.display = '';
 
-    function getAnchors(pxA, pxB) {
-      const a = getNodeCenter(pxA);
-      const b = getNodeCenter(pxB);
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        return {
-          a: { x: a.x + (dx >= 0 ? NODE_W / 2 : -NODE_W / 2), y: a.y },
-          b: { x: b.x + (dx >= 0 ? -NODE_W / 2 : NODE_W / 2), y: b.y }
-        };
+    const NODE_W = 148;
+    const NODE_H = 64;
+    const COL_GAP = 72; // room for a flow label between two modules
+    const MARGIN = 28;
+    // As many columns as fit while the text stays readable (scaled to about 85 % at most)
+    const maxColumns = Math.max(3, Math.floor((boardWidth / 0.85 - 2 * MARGIN + COL_GAP) / (NODE_W + COL_GAP)));
+    const layout = computeOperationsGraphLayout(
+      nodes,
+      conns.map(conn => ({ from: conn.fromName, to: conn.toName, flow: conn.flow || 'Interface', conn })),
+      {
+        nodeW: NODE_W, nodeH: NODE_H, colGap: COL_GAP, rowGap: 56, tierGap: 84, margin: MARGIN, maxColumns,
+        isPower: isPowerFlow, isComm: isCommunicationFlow,
       }
+    );
+    const scale = Math.min(1, (boardWidth - 16) / layout.width);
+    const boardHeight = Math.max(200, Math.round(layout.height * scale + 16));
+    container.style.height = `${boardHeight}px`;
+    stage.style.width = `${layout.width}px`;
+    stage.style.height = `${layout.height}px`;
+    stage.style.transform =
+      `translate(${Math.round((boardWidth - layout.width * scale) / 2)}px, ${Math.round((boardHeight - layout.height * scale) / 2)}px) scale(${scale})`;
+    svgLayer.setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
+    svgLayer.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
-      return {
-        a: { x: a.x, y: a.y + (dy >= 0 ? NODE_H / 2 : -NODE_H / 2) },
-        b: { x: b.x, y: b.y + (dy >= 0 ? -NODE_H / 2 : NODE_H / 2) }
-      };
+    const connected = new Set(conns.flatMap(conn => [conn.fromName, conn.toName]));
+    const neighboursOf = name => new Set(conns.flatMap(conn =>
+      conn.fromName === name ? [conn.toName] : conn.toName === name ? [conn.fromName] : []));
+
+    // Hovering a module highlights its flows and dims the rest of the graph
+    function focusNode(name) {
+      const near = name ? neighboursOf(name) : new Set();
+      container.classList.toggle('has-focus', Boolean(name));
+      svgLayer.querySelectorAll('.ops-link').forEach(el => {
+        el.classList.toggle('is-hot', Boolean(name) && (el.dataset.from === name || el.dataset.to === name));
+      });
+      svgLayer.querySelectorAll('.ops-junction, .ops-link-label').forEach(el => {
+        const tos = (el.dataset.to || '').split('|');
+        el.classList.toggle('is-hot', Boolean(name) && (el.dataset.from === name || tos.includes(name)));
+      });
+      stage.querySelectorAll('.node').forEach(el => {
+        el.classList.toggle('is-hot', Boolean(name) && (el.dataset.id === name || near.has(el.dataset.id)));
+      });
     }
 
-    conns.forEach(c => {
-      const fromName = c.fromName;
-      const toName = c.toName;
-      const flow = c.flow || 'Power';
-      const pxA = resolvedPx[fromName];
-      const pxB = resolvedPx[toName];
-      if (!pxA || !pxB) return;
-
-      const color = getOperationsFlowColor(flow);
-      const markerId = `arrowhead-${String(flow).replace(/[^A-Za-z0-9_-]/g, '_')}`;
-
-      if (!defs.querySelector(`#${markerId}`)) {
-        const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
-        marker.setAttribute('id', markerId);
-        marker.setAttribute('viewBox', '0 0 10 10');
-        marker.setAttribute('refX', '8');
-        marker.setAttribute('refY', '5');
-        marker.setAttribute('markerWidth', '6');
-        marker.setAttribute('markerHeight', '6');
-        marker.setAttribute('orient', 'auto-start-reverse');
-        marker.innerHTML = `<path d="M2 1L8 5L2 9" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const svgEl = (tag, attrs = {}) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+      return el;
+    };
+    const markerFor = (flow, color) => {
+      const id = `ops-arrow-${String(flow).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+      if (!defs.querySelector(`#${id}`)) {
+        const marker = svgEl('marker', {
+          id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9',
+          markerUnits: 'userSpaceOnUse', orient: 'auto',
+        });
+        marker.appendChild(svgEl('path', { d: 'M1 1L9 5L1 9z', fill: color }));
         defs.appendChild(marker);
       }
+      return id;
+    };
 
-      const { a, b } = getAnchors(pxA, pxB);
-      const sameEndpoints = conns
-        .filter(other => other.fromName === fromName && other.toName === toName)
-        .sort((left, right) => String(left.flow || '').localeCompare(String(right.flow || '')));
-      const parallelIndex = Math.max(0, sameEndpoints.indexOf(c));
-      const parallelOffset = parallelIndex - (sameEndpoints.length - 1) / 2;
-      const isPowerConnection = isPowerFlow(flow);
-      const sameSourcePower = conns
-        .filter(other => other.fromName === fromName && isPowerFlow(other.flow))
-        .sort((left, right) => String(left.toName || '').localeCompare(String(right.toName || '')));
-      const sourcePowerIndex = Math.max(0, sameSourcePower.indexOf(c));
-      const mostlyVertical = Math.abs(b.y - a.y) > Math.abs(b.x - a.x) * 0.45;
-      let cx1;
-      let cy1;
-      let cx2;
-      let cy2;
+    // Power first, so resource flows are drawn over the power bus
+    [...layout.routes]
+      .sort((p, q) => isPowerFlow(q.link.flow) - isPowerFlow(p.link.flow))
+      .forEach(({ link, points }) => {
+        const color = getOperationsFlowColor(link.flow);
+        const d = roundedOrthogonalPath(points);
+        const group = svgEl('g', { class: 'ops-link' });
+        group.dataset.from = link.from;
+        group.dataset.to = link.to;
+        const via = link.conn?.viaTransporter;
+        const title = svgEl('title');
+        title.textContent = `${getSystemDisplayName(link.from)} → ${getSystemDisplayName(link.to)} · ${link.flow}` +
+          (via ? ` (carried by ${getSystemDisplayName(via)})` : '');
+        group.appendChild(title);
+        group.appendChild(svgEl('path', { d, class: 'ops-link-glow', stroke: color }));
+        group.appendChild(svgEl('path', {
+          d, class: 'ops-link-line', stroke: color, 'marker-end': `url(#${markerFor(link.flow, color)})`,
+        }));
+        group.appendChild(svgEl('path', { d, class: 'ops-link-pulse' }));
+        svgLayer.appendChild(group);
+      });
 
-      if (mostlyVertical) {
-        // Connect the separate infrastructure/resource rows through the open
-        // centre of the graph, rather than looping above the cards.
-        const laneOffset = (sourcePowerIndex - (sameSourcePower.length - 1) / 2) * 26 + parallelOffset * 14;
-        cx1 = a.x + laneOffset;
-        cy1 = a.y + (b.y - a.y) * 0.36;
-        cx2 = b.x + laneOffset;
-        cy2 = b.y - (b.y - a.y) * 0.36;
-      } else {
-        const laneBend = 24 + parallelOffset * 16;
-        cx1 = a.x + (b.x - a.x) * 0.35;
-        cy1 = a.y + laneBend;
-        cx2 = a.x + (b.x - a.x) * 0.65;
-        cy2 = b.y + laneBend;
-      }
-
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', `M ${a.x} ${a.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`);
-      path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', color);
-      path.setAttribute('stroke-width', '3');
-      path.setAttribute('stroke-opacity', '0.95');
-      path.setAttribute('stroke-linecap', 'round');
-      path.setAttribute('vector-effect', 'non-scaling-stroke');
-      path.setAttribute('filter', 'drop-shadow(0 0 6px rgba(0,0,0,0.35))');
-      path.setAttribute('marker-end', `url(#${markerId})`);
-      svgLayer.appendChild(path);
-
-      if (!isPowerConnection || sameSourcePower.length === 1) {
-        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        txt.setAttribute('x', (a.x + 3 * cx1 + 3 * cx2 + b.x) / 8);
-        txt.setAttribute('y', (a.y + 3 * cy1 + 3 * cy2 + b.y) / 8 - 8);
-        txt.setAttribute('text-anchor', 'middle');
-        txt.setAttribute('fill', color);
-        txt.setAttribute('font-size', '11');
-        txt.setAttribute('font-weight', '700');
-        txt.setAttribute('opacity', '0.95');
-        txt.textContent = flow;
-        svgLayer.appendChild(txt);
-      }
+    layout.junctions.forEach(junction => {
+      const dot = svgEl('circle', { cx: junction.x, cy: junction.y, r: '3.6', class: 'ops-junction', fill: getOperationsFlowColor(junction.flow) });
+      dot.dataset.from = junction.from;
+      svgLayer.appendChild(dot);
+    });
+    layout.labels.forEach(label => {
+      const text = svgEl('text', {
+        x: label.x, y: label.y, 'text-anchor': label.anchor, class: 'ops-link-label', fill: getOperationsFlowColor(label.flow),
+      });
+      text.dataset.from = label.from;
+      text.dataset.to = label.tos.join('|');
+      text.textContent = label.text;
+      svgLayer.appendChild(text);
     });
 
     nodes.forEach(name => {
-      const px = resolvedPx[name];
-      if (!px) return;
-
+      const box = layout.boxes[name];
+      if (!box) return;
+      const moduleClass = getModuleClass(name);
       const div = document.createElement('div');
-      div.className = 'node active';
-      div.style.zIndex = '2';
-      div.style.left = px.x + 'px';
-      div.style.top = px.y + 'px';
-      div.innerHTML = `<div class="node-title">${getSystemDisplayName(name)}</div><div class="node-tag">${name}</div>`;
-      container.appendChild(div);
+      div.className = 'node active' + (connected.has(name) ? '' : ' is-isolated');
+      div.dataset.id = name;
+      div.style.left = `${box.x}px`;
+      div.style.top = `${box.y}px`;
+      div.style.width = `${box.w}px`;
+      div.style.height = `${box.h}px`;
+      div.style.setProperty('--cls', moduleClassStyle(moduleClass).color);
+      div.title = `${getSystemDisplayName(name)} · ${moduleClass}${connected.has(name) ? '' : ' · no active connection'}`;
+      div.innerHTML =
+        `<div class="node-title">${escapeHtml(getSystemDisplayName(name))}</div>` +
+        `<div class="node-tag">${moduleClassIconSvg(moduleClass, 'node-icon')}${escapeHtml(moduleClass)}</div>`;
+      div.addEventListener('mouseenter', () => focusNode(name));
+      div.addEventListener('mouseleave', () => focusNode(null));
+      stage.appendChild(div);
     });
   }
+
+  // Lay the graph out again when the board changes width (window resize, panel shown).
+  (function watchOperationsGraphWidth() {
+    const board = document.getElementById('opsGraph');
+    if (!board || !window.ResizeObserver) return;
+    let lastWidth = board.clientWidth;
+    let timer = null;
+    new ResizeObserver(() => {
+      const width = board.clientWidth;
+      if (Math.abs(width - lastWidth) < 4) return;
+      lastWidth = width;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (window._opsGraphRenderData !== undefined) renderLiveGraph(window._opsGraphRenderData);
+      }, 120);
+    }).observe(board);
+  })();
 
   function populateStep3(data) {
     sysmlPartsCache = data.parts || {};
