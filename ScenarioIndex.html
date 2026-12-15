@@ -2852,19 +2852,16 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       <div class="assembly-scroll" style="flex:1;">
         <div class="tree-box" id="assemblyTree"></div>
       </div>
-      <!-- Global publish button at bottom of left panel -->
+      <!-- Publish every module that has a new, unpublished CAD -->
       <div style="padding:14px;border-top:1px solid var(--border);">
-        <button id="publishAllBtn" class="btn btn-primary" style="width:100%;padding:13px;" onclick="publishAll()">
-          🚀 Save &amp; Publish All
+        <button id="publishAllBtn" class="btn btn-primary" style="width:100%;padding:13px;" onclick="publishAll(s3PendingModules())" disabled>
+          🚀 Publish all
         </button>
         <div id="publishStatus" class="mini-note" style="margin-top:8px;text-align:center;"></div>
-        <!-- Dot legend -->
-        <div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--text2);">
-          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4a5568;margin-right:6px;"></span>No file</span>
-          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#00ff9d;margin-right:6px;"></span>File ready</span>
-          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffd166;margin-right:6px;"></span>Uploading</span>
-          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#00d4ff;margin-right:6px;"></span>Uploaded</span>
-          <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#a855f7;margin-right:6px;"></span>3D preview ready</span>
+        <div class="s3-legend">
+          <span><span class="module-dot s3-state-published"></span>Published</span>
+          <span><span class="module-dot s3-state-pending"></span>Not published yet</span>
+          <span><span class="module-dot s3-state-none"></span>No CAD</span>
         </div>
       </div>
     </div>
@@ -2881,11 +2878,35 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       <div class="assembly-scroll consequence-scroll">
         <div class="form-grid">
 
-          <!-- 3D Viewer -->
+          <!-- CAD currently used by the selected module (filled by s3RenderCurrentCad) -->
+          <div class="full s3-card" id="s3CurrentCad">
+            <div class="s3-card-head">
+              <span class="s3-kicker">CAD in use</span>
+              <span class="s3-branch" id="s3CadBranch"></span>
+            </div>
+            <div class="s3-cad-row">
+              <span class="ccp-chip" id="s3CadChip" hidden></span>
+              <div class="s3-cad-main">
+                <div class="s3-cad-name" id="s3CadName">Select a module on the left.</div>
+                <div class="s3-cad-path" id="s3CadPath"></div>
+              </div>
+              <a class="s3-cad-link" id="s3CadLink" target="_blank" rel="noopener" hidden>Open on GitHub ↗</a>
+            </div>
+            <div class="s3-cad-pending" id="s3CadPending" hidden></div>
+          </div>
+
+          <!-- 3D Viewer (filled by showModelViewer) -->
           <div class="full" id="viewer3dWrap" style="display:none;"></div>
 
-          <!-- Drag & Drop -->
-          <div class="full">
+          <!-- Replace the CAD: upload a new file OR reuse one already stored -->
+          <div class="full s3-card">
+            <div class="s3-card-head"><span class="s3-kicker">Replace the CAD</span></div>
+            <div class="s3-tabs" role="tablist" aria-label="How to replace the CAD">
+              <button type="button" class="s3-tab active" role="tab" aria-selected="true" data-s3-tab="upload" onclick="s3SetCadTab('upload')">Upload a new file</button>
+              <button type="button" class="s3-tab" role="tab" aria-selected="false" data-s3-tab="reuse" onclick="s3SetCadTab('reuse')">Reuse a stored CAD</button>
+            </div>
+
+            <div class="s3-pane" data-s3-pane="upload" role="tabpanel">
             <div id="cadDropZone" style="
               border:2px dashed var(--border2); border-radius:12px;
               padding:24px 20px; text-align:center;
@@ -2903,14 +2924,18 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
               <input id="cadFileInput" type="file" accept=".usd,.usda,.usdc,.usdz,.step,.stp,.stl,.obj" style="display:none;" onchange="handleCadFile(event.target.files[0]); event.target.value = ''">
             </div>
             <div id="cadUploadStatus" class="mini-note" style="margin-top:8px;">No CAD file loaded yet.</div>
-            <button id="publishCurrentCadBtn" class="btn btn-primary" type="button" disabled style="width:100%;margin-top:10px;" onclick="publishCurrentCad()">Upload &amp; Publish this CAD</button>
-            <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
-              <select id="cadReuseSelect" style="flex:1;min-width:0;" onchange="rememberCadReuseSelection(this.value)">
-                <option value="">Load a CAD from a scenario or the CAD library...</option>
-              </select>
-              <button id="cadReuseBtn" class="btn btn-secondary" type="button" disabled onclick="loadCadFromScenario()">Load</button>
+              <button id="publishCurrentCadBtn" class="btn btn-primary" type="button" disabled style="width:100%;margin-top:10px;" onclick="publishCurrentCad()">Publish this file</button>
             </div>
-            <div id="cadReuseStatus" class="mini-note" style="margin-top:5px;">Choose a CAD to copy into this scenario.</div>
+
+            <div class="s3-pane" data-s3-pane="reuse" role="tabpanel" hidden>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="cadReuseSelect" style="flex:1;min-width:0;" onchange="rememberCadReuseSelection(this.value)">
+                  <option value="">Load a CAD from a scenario or the CAD library...</option>
+                </select>
+                <button id="cadReuseBtn" class="btn btn-secondary" type="button" disabled onclick="loadCadFromScenario()">Use this CAD</button>
+              </div>
+              <div id="cadReuseStatus" class="mini-note" style="margin-top:5px;">Pick a CAD already stored for this module: the library default or one from another scenario.</div>
+            </div>
           </div>
 
           <!-- Hidden metadata fields kept for Step 3 logic/state -->
@@ -2919,50 +2944,50 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
           <input id="sourceFileName" type="hidden">
           <input id="cadMass" type="hidden">
 
-          <!-- Material -->
-          <div class="form-section-title">Material</div>
-          <div class="field span-12" id="materialFromUsdWrap" style="display:none;">
-            <label>Material detected in USD file</label>
-            <input id="materialFromUsd" type="text" readonly style="color:var(--accent2);">
-          </div>
-          <div class="field span-12" id="materialLibraryWrap">
-            <label>Select from material library</label>
-            <select id="materialSelect" onchange="onMaterialSelect(this.value)">
-              <option value="">— loading library… —</option>
-            </select>
-          </div>
-          <div id="materialPropsWrap" style="display:none; grid-column:span 12;">
-            <div id="materialPropsTitle" class="form-section-title">Material Look</div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;">
-              <div class="field"><label>Main Color</label><input id="matDiffuse" type="text" readonly></div>
-              <div class="field"><label>Glow Color</label><input id="matEmissive" type="text" readonly></div>
-              <div class="field"><label>Metal Level</label><input id="matMetallic" type="text" readonly></div>
-              <div class="field"><label>Surface Detail</label><input id="matNormal" type="text" readonly></div>
-              <div class="field"><label>Shadow Depth</label><input id="matOcclusion" type="text" readonly></div>
-              <div class="field"><label>Matte Level</label><input id="matRoughness" type="text" readonly></div>
-            </div>
-          </div>
-
-          <!-- Units -->
-          <div class="form-section-title">Units</div>
-          <div class="field span-3"><label>metersPerUnit</label><input id="metersPerUnit" type="number" value="1"></div>
-          <div class="field span-3"><label>upAxis</label><select id="upAxis"><option>Z</option><option>Y</option><option>X</option></select></div>
-          <div class="field span-3"><label>massUnit</label><select id="massUnit"><option>kg</option><option>g</option><option>lb</option></select></div>
-          <div class="field span-3"><label>lengthUnit</label><select id="lengthUnit"><option>m</option><option>cm</option><option>mm</option></select></div>
-
-          <!-- SysML Attributes -->
+          <!-- SysML attributes and ports of the selected module (filled by renderSysmlAttributes) -->
           <div class="custom-attrs" id="sysmlAttrs" style="display:none;"></div>
 
-          <!-- Per-module save -->
-          <div class="form-section-title">Actions</div>
-          <div class="field span-6">
-            <button class="btn btn-secondary" style="width:100%;padding:11px;" onclick="saveModuleMeta()">
-              💾 Save metadata for this module
-            </button>
-          </div>
+          <!-- Material and units: optional, saved automatically and sent with the next publish -->
+          <details class="full s3-advanced" id="s3Advanced">
+            <summary>
+              <span>Material &amp; units</span>
+              <span class="s3-summary-note">Advanced · saved automatically, sent with the next publish</span>
+            </summary>
+            <div class="form-grid s3-advanced-grid">
+              <div class="form-section-title">Material</div>
+            <div class="field span-12" id="materialFromUsdWrap" style="display:none;">
+              <label>Material detected in USD file</label>
+              <input id="materialFromUsd" type="text" readonly style="color:var(--accent2);">
+            </div>
+            <div class="field span-12" id="materialLibraryWrap">
+              <label>Select from material library</label>
+              <select id="materialSelect" onchange="onMaterialSelect(this.value)">
+                <option value="">— loading library… —</option>
+              </select>
+            </div>
+            <div id="materialPropsWrap" style="display:none; grid-column:span 12;">
+              <div id="materialPropsTitle" class="form-section-title">Material Look</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;">
+                <div class="field"><label>Main Color</label><input id="matDiffuse" type="text" readonly></div>
+                <div class="field"><label>Glow Color</label><input id="matEmissive" type="text" readonly></div>
+                <div class="field"><label>Metal Level</label><input id="matMetallic" type="text" readonly></div>
+                <div class="field"><label>Surface Detail</label><input id="matNormal" type="text" readonly></div>
+                <div class="field"><label>Shadow Depth</label><input id="matOcclusion" type="text" readonly></div>
+                <div class="field"><label>Matte Level</label><input id="matRoughness" type="text" readonly></div>
+              </div>
+            </div>
+
+              <div class="form-section-title">Units</div>
+              <div class="field span-3"><label>Scale <code>metersPerUnit</code></label><input id="metersPerUnit" type="number" value="1"></div>
+              <div class="field span-3"><label>Up axis <code>upAxis</code></label><select id="upAxis"><option>Z</option><option>Y</option><option>X</option></select></div>
+              <div class="field span-3"><label>Mass unit</label><select id="massUnit"><option>kg</option><option>g</option><option>lb</option></select></div>
+              <div class="field span-3"><label>Length unit</label><select id="lengthUnit"><option>m</option><option>cm</option><option>mm</option></select></div>
+              <div class="mini-note full">Scale = how many metres one unit of the CAD file represents. Scale and up axis are detected from the CAD when possible (the fields are then locked). The orientation in the scene is set in the CAD axes panel next to the 3D preview.</div>
+            </div>
+          </details>
 
           <div class="success-banner" id="saveBanner" style="display:none;">
-            ✓ Metadata saved and CAD file uploaded to repo.
+            ✓ Saved.
           </div>
 
         </div>
@@ -11893,8 +11918,9 @@ let up42MoonImg = null;
     const button = document.getElementById('publishCurrentCadBtn');
     if (!button) return;
     const file = currentModuleName ? moduleFiles[currentModuleName] : null;
-    button.disabled = !file;
-    button.textContent = file ? 'Upload & Publish selected CAD' : 'Upload & Publish this CAD';
+    const pending = !!file && s3IsPending(currentModuleName);
+    button.disabled = !pending;
+    button.textContent = pending ? `Publish ${file.name}` : (file ? `${file.name} published ✓` : 'Publish this file');
   }
 
   const CAD_FILE_EXTENSION = /\.(?:usd|usda|usdc|usdz|step|stp|stl|obj)$/i;
@@ -11907,11 +11933,114 @@ let up42MoonImg = null;
     const entries = await listGithubDirectory(path);
     return entries.filter(isCadFile).map(entry => ({
       fileName: entry.name,
-      cadPath: entry.path || `${path}/${entry.name}`
+      cadPath: entry.path || `${path}/${entry.name}`,
+      sha: entry.sha || null
     }));
   }
 
+  // Fast CAD catalog: one Git Trees API call returns every file under
+  // clean_database/cad_models, instead of listing ~80 folders one by one.
+  // The tree is cached by its sha, so later refreshes only re-check that sha.
+  let cadModelsTreeCache = null; // { sha, tree }
+
+  async function fetchCadModelsTree(treeSha) {
+    const token = sessionStorage.getItem('gh_pat');
+    if (!token || !treeSha) return null;
+    if (cadModelsTreeCache?.sha === treeSha) return cadModelsTreeCache.tree;
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${treeSha}?recursive=1`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        }
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data.truncated || !Array.isArray(data.tree)) return null;
+      cadModelsTreeCache = { sha: treeSha, tree: data.tree };
+      return data.tree;
+    } catch (error) {
+      console.warn('[fetchCadModelsTree]', error);
+      return null;
+    }
+  }
+
+  // Builds the same groups as getCadCatalogGroupsByListing() from a recursive tree.
+  function cadCatalogGroupsFromTree(tree, scenarioNames) {
+    const basePath = 'clean_database/cad_models';
+    const libraryItems = [];
+    const roots = new Map();
+    const rootOf = name => {
+      if (!roots.has(name)) roots.set(name, { directFiles: [], childFiles: [], hasChildDirs: false });
+      return roots.get(name);
+    };
+
+    for (const node of tree) {
+      const parts = String(node.path || '').split('/');
+      if (node.type === 'tree') {
+        if (parts.length === 1) rootOf(parts[0]);
+        else if (parts.length === 2) rootOf(parts[0]).hasChildDirs = true;
+        continue;
+      }
+      const fileName = parts[parts.length - 1];
+      if (node.type !== 'blob' || !CAD_FILE_EXTENSION.test(fileName)) continue;
+      const file = { fileName, cadPath: `${basePath}/${node.path}`, sha: node.sha || null };
+      if (parts.length === 1) {
+        libraryItems.push({ ...file, displayName: fileName, sourceLabel: 'CAD library', moduleName: null });
+      } else if (parts.length === 2) {
+        rootOf(parts[0]).directFiles.push(file);
+      } else if (parts.length === 3) {
+        rootOf(parts[0]).childFiles.push({ ...file, child: parts[1] });
+      }
+    }
+
+    const scenarioGroups = [];
+    for (const [rootName, root] of roots) {
+      if (rootName.startsWith('.')) continue;
+      if (scenarioNames.has(rootName) || root.hasChildDirs) {
+        const items = [
+          ...root.directFiles.map(file => ({
+            ...file, displayName: file.fileName, sourceLabel: rootName, moduleName: null
+          })),
+          ...root.childFiles.map(({ child, ...file }) => ({
+            ...file, displayName: `${child} / ${file.fileName}`, sourceLabel: rootName, moduleName: child
+          }))
+        ];
+        if (items.length) scenarioGroups.push({ label: `Scenario: ${rootName}`, items });
+        continue;
+      }
+      root.directFiles.forEach(file => libraryItems.push({
+        ...file, displayName: `${rootName} / ${file.fileName}`, sourceLabel: 'CAD library', moduleName: rootName
+      }));
+    }
+
+    return [
+      ...scenarioGroups.sort((left, right) => left.label.localeCompare(right.label)),
+      ...(libraryItems.length ? [{ label: 'CAD library: clean_database/cad_models', items: libraryItems }] : [])
+    ];
+  }
+
   async function getCadCatalogGroups() {
+    const [databaseRoot, scenarioRoot] = await Promise.all([
+      listGithubDirectory('clean_database'),
+      listGithubDirectory('clean_database/json')
+    ]);
+    const cadModelsDir = databaseRoot.find(entry => entry?.type === 'dir' && entry.name === 'cad_models');
+    const tree = await fetchCadModelsTree(cadModelsDir?.sha);
+    if (!tree) return getCadCatalogGroupsByListing();
+
+    const scenarioNames = new Set(
+      scenarioRoot.filter(entry => entry?.type === 'dir').map(entry => entry.name)
+    );
+    return cadCatalogGroupsFromTree(tree, scenarioNames);
+  }
+
+  // Slow fallback (one request per folder), used only if the tree API is unavailable.
+  async function getCadCatalogGroupsByListing() {
     const [cadRoot, scenarioRoot] = await Promise.all([
       listGithubDirectory('clean_database/cad_models'),
       listGithubDirectory('clean_database/json')
@@ -11929,7 +12058,9 @@ let up42MoonImg = null;
         fileName: entry.name,
         displayName: entry.name,
         cadPath: entry.path || `clean_database/cad_models/${entry.name}`,
-        sourceLabel: 'CAD library'
+        sourceLabel: 'CAD library',
+        moduleName: null,
+        sha: entry.sha || null
       });
     });
 
@@ -11945,7 +12076,9 @@ let up42MoonImg = null;
           fileName: entry.name,
           displayName: entry.name,
           cadPath: entry.path || `${rootPath}/${entry.name}`,
-          sourceLabel: rootEntry.name
+          sourceLabel: rootEntry.name,
+          moduleName: null,
+          sha: entry.sha || null
         }));
 
         for (const child of childDirectories) {
@@ -11955,7 +12088,8 @@ let up42MoonImg = null;
             scenarioItems.push({
               ...file,
               displayName: `${child.name} / ${file.fileName}`,
-              sourceLabel: rootEntry.name
+              sourceLabel: rootEntry.name,
+              moduleName: child.name
             });
           });
         }
@@ -11971,7 +12105,9 @@ let up42MoonImg = null;
           fileName: entry.name,
           displayName: `${rootEntry.name} / ${entry.name}`,
           cadPath: entry.path || `${rootPath}/${entry.name}`,
-          sourceLabel: 'CAD library'
+          sourceLabel: 'CAD library',
+          moduleName: rootEntry.name,
+          sha: entry.sha || null
         });
       });
     }
@@ -11982,12 +12118,21 @@ let up42MoonImg = null;
     ];
   }
 
+  // Incremented on every refresh so that only the latest one fills the list:
+  // overlapping refreshes (e.g. the same module selected twice while GitHub is
+  // still listing files) used to append their options twice.
+  let cadReuseRefreshSeq = 0;
+
   async function refreshCadReuseOptions(moduleName = currentModuleName) {
     const select = document.getElementById('cadReuseSelect');
     if (!select) return;
+    const refreshId = ++cadReuseRefreshSeq;
+    const resetOptions = () => {
+      select.innerHTML = '<option value="">Load a CAD from a scenario or the CAD library...</option>';
+      cadReuseOptions = [];
+    };
 
-    select.innerHTML = '<option value="">Load a CAD from a scenario or the CAD library...</option>';
-    cadReuseOptions = [];
+    resetOptions();
     updateCadReuseButton();
 
     if (!moduleName) {
@@ -11998,12 +12143,32 @@ let up42MoonImg = null;
     setCadReuseStatus('Loading available CAD files...');
     const groups = await getCadCatalogGroups();
 
-    if (moduleName !== currentModuleName) return;
+    if (refreshId !== cadReuseRefreshSeq || moduleName !== currentModuleName) return;
+    resetOptions();
     const rememberedPath = moduleMetaCache[moduleName]?.pendingCadCatalogPath || '';
+
+    // The same CAD is often copied into every scenario. Offer each distinct file
+    // (same git blob sha = same content) only once, preferring the CAD library copy,
+    // then the remembered selection, then the first scenario in alphabetical order.
+    const moduleCandidates = groups.flatMap(group =>
+      group.items.filter(candidate => candidate.moduleName === moduleName));
+    const rank = candidate =>
+      candidate.sourceLabel === 'CAD library' ? 0 : (candidate.cadPath === rememberedPath ? 1 : 2);
+    const keptByContent = new Map();
+    [...moduleCandidates]
+      .sort((left, right) => rank(left) - rank(right) || left.cadPath.localeCompare(right.cadPath))
+      .forEach(candidate => {
+        const key = candidate.sha || candidate.cadPath;
+        if (!keptByContent.has(key)) keptByContent.set(key, candidate);
+      });
+    const keptCandidates = new Set(keptByContent.values());
+
     groups.forEach(group => {
       const optionGroup = document.createElement('optgroup');
       optionGroup.label = group.label;
+      // Only offer CAD files stored for the selected module (e.g. habitats for HabitationModule).
       group.items
+        .filter(candidate => keptCandidates.has(candidate))
         .sort((left, right) => left.displayName.localeCompare(right.displayName))
         .forEach(candidate => {
           const option = document.createElement('option');
@@ -12023,7 +12188,7 @@ let up42MoonImg = null;
       setCadReuseStatus(
         cadReuseOptions.length
           ? `${cadReuseOptions.length} CAD file${cadReuseOptions.length === 1 ? '' : 's'} available for ${moduleName}.`
-          : 'No CAD file is available in clean_database/cad_models.'
+          : `No CAD file has been stored for ${moduleName} yet. Upload one above.`
       );
     }
     updateCadReuseButton();
@@ -12341,12 +12506,13 @@ let up42MoonImg = null;
     const status = document.getElementById('cadUploadStatus');
     if (status) {
       status.textContent =
-        `File ready: ${file.name} (${(file.size / 1024).toFixed(0)} KB) - preview outdated until publish finishes.`;
+        `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) is loaded in your browser, not published yet. ` +
+        `Click "Publish ${file.name}" to store it and refresh the preview.`;
     }
 
     const wrap = document.getElementById('viewer3dWrap');
     if (wrap && wrap.style.display !== 'none') {
-      if (status) status.textContent = `File ready: ${file.name} - Upload & Publish to regenerate preview.`;
+      if (status) status.textContent = `${file.name} is loaded in your browser, not published yet. Click "Publish ${file.name}" to store it and refresh the preview.`;
     }
   }
 
@@ -12870,7 +13036,7 @@ let up42MoonImg = null;
     });
   }
 
-  function saveModuleMeta() {
+  function saveModuleMeta(options = {}) {
     if (!currentModuleName) return;
     const existing = moduleMetaCache[currentModuleName] || {};
 
@@ -12883,6 +13049,9 @@ let up42MoonImg = null;
       massUnit: document.getElementById('massUnit')?.value || 'kg',
       lengthUnit: document.getElementById('lengthUnit')?.value || 'm'
     };
+    // Material and unit fields save automatically on change (silent); they are
+    // written to the asset JSON with the next publish.
+    if (options.silent) return;
 
     updateModuleDot(currentModuleName, 'uploading');
     setTimeout(() => updateModuleDot(currentModuleName, moduleFiles[currentModuleName] ? 'ready' : 'pending'), 600);
@@ -12922,18 +13091,174 @@ let up42MoonImg = null;
     s('lengthUnit', saved.lengthUnit);
   }
 
-  function updateModuleDot(moduleName, state) {
-    const colors = {
-      pending: '#4a5568',
-      ready: '#00ff9d',
-      uploading: '#ffd166',
-      done: '#00d4ff',
-      preview: '#a855f7',
-      error: '#ff7a8a'
-    };
+  // ── Step 3 module status ────────────────────────────────────────────
+  // Callers still report the detailed pipeline states (pending, ready, uploading,
+  // done, preview, error). The list shows them as: published / not published yet /
+  // no CAD, plus a transient "publishing" or "error" state.
+  const s3TransientState = Object.create(null);
+  const s3KnownCadPaths = Object.create(null); // `${scenario}/${module}` -> source CAD path
+  let s3SummarySeq = 0;
 
-    const dot = document.querySelector(`[data-module="${moduleName}"] .module-dot`);
-    if (dot) dot.style.background = colors[state] || colors.pending;
+  function s3CadKey(moduleName) {
+    return `${getCadScenarioSlug()}/${moduleName}`;
+  }
+
+  function s3IsPending(moduleName) {
+    return !!moduleFiles[moduleName] && cadPreviewState[moduleName]?.previewStale !== false;
+  }
+
+  function s3PendingModules() {
+    return Object.keys(moduleFiles).filter(s3IsPending);
+  }
+
+  function s3StoredCadPath(moduleName) {
+    const cached = moduleMetaCache[moduleName] || {};
+    const path = cached.sourceCadPath || s3KnownCadPaths[s3CadKey(moduleName)] || '';
+    if (path) return path;
+    const fileName = cached.cadSourceFile || '';
+    return fileName ? `${cadFolderPath(moduleName)}/${fileName}` : '';
+  }
+
+  function s3ModuleState(moduleName) {
+    if (s3TransientState[moduleName]) return s3TransientState[moduleName];
+    if (s3IsPending(moduleName)) return 'pending';
+    return s3StoredCadPath(moduleName) ? 'published' : 'none';
+  }
+
+  function s3FormatOf(path) {
+    const ext = (String(path).match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+    const kind = /^usd[acz]?$/.test(ext) ? 'usd' : (ext === 'step' || ext === 'stp') ? 'step' : 'mesh';
+    return { label: ext.toUpperCase() || 'CAD', kind };
+  }
+
+  function s3GithubFileUrl(path) {
+    const ref = String(GH_REF).split('/').map(encodeURIComponent).join('/');
+    const file = String(path).split('/').map(encodeURIComponent).join('/');
+    return `https://github.com/${GH_OWNER}/${GH_REPO}/blob/${ref}/${file}`;
+  }
+
+  function s3RefreshModuleRow(moduleName) {
+    const row = [...document.querySelectorAll('#assemblyTree .tree-node-row')]
+      .find(candidate => candidate.getAttribute('data-module') === moduleName);
+    if (!row) return;
+    const state = s3ModuleState(moduleName);
+    const dot = row.querySelector('.module-dot');
+    if (dot) {
+      dot.style.background = '';
+      dot.className = `module-dot s3-state-${state}`;
+    }
+    const sub = row.querySelector('.tree-cad');
+    if (sub) {
+      const stored = s3StoredCadPath(moduleName).split('/').pop();
+      const texts = {
+        uploading: 'Publishing…',
+        error: 'Publish failed - try again',
+        pending: `${moduleFiles[moduleName]?.name || 'New file'} · not published`,
+        published: stored,
+        none: 'No CAD yet'
+      };
+      sub.textContent = texts[state] || '';
+      sub.className = `tree-cad ${state}`;
+      sub.title = sub.textContent;
+    }
+  }
+
+  function s3RenderCurrentCad(moduleName = currentModuleName) {
+    const nameEl = document.getElementById('s3CadName');
+    const pathEl = document.getElementById('s3CadPath');
+    const chipEl = document.getElementById('s3CadChip');
+    const linkEl = document.getElementById('s3CadLink');
+    const pendingEl = document.getElementById('s3CadPending');
+    const branchEl = document.getElementById('s3CadBranch');
+    if (!nameEl || !pathEl || !chipEl || !linkEl || !pendingEl) return;
+
+    if (branchEl) branchEl.textContent = `branch ${GH_REF}`;
+    pendingEl.hidden = true;
+
+    if (!moduleName) {
+      nameEl.textContent = 'Select a module on the left.';
+      pathEl.textContent = '';
+      chipEl.hidden = true;
+      linkEl.hidden = true;
+      return;
+    }
+
+    const stored = s3StoredCadPath(moduleName);
+    if (stored) {
+      const format = s3FormatOf(stored);
+      chipEl.hidden = false;
+      chipEl.className = `ccp-chip ${format.kind}`;
+      chipEl.textContent = format.label;
+      nameEl.textContent = stored.split('/').pop();
+      pathEl.textContent = stored;
+      linkEl.hidden = false;
+      linkEl.href = s3GithubFileUrl(stored);
+    } else {
+      chipEl.hidden = true;
+      linkEl.hidden = true;
+      nameEl.textContent = `No CAD stored for ${moduleName} yet`;
+      pathEl.textContent = 'Upload a file or reuse a stored CAD below.';
+    }
+
+    const state = s3ModuleState(moduleName);
+    const file = moduleFiles[moduleName];
+    if (state === 'uploading') {
+      pendingEl.hidden = false;
+      pendingEl.textContent = `Publishing ${file?.name || 'the new CAD'}… the CAD above stays in use until the conversion finishes.`;
+    } else if (state === 'pending' && file) {
+      pendingEl.hidden = false;
+      pendingEl.textContent =
+        `New file waiting: ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB) is only in your browser. ` +
+        `Click "Publish ${file.name}" below to store it; until then the CAD above stays in use.`;
+    } else if (state === 'error') {
+      pendingEl.hidden = false;
+      pendingEl.textContent = 'The last publish failed. Check the status below and try again.';
+    }
+  }
+
+  // Reads each module's preview metadata to learn which CAD file it uses, so the
+  // module list can show it without selecting every module.
+  async function s3LoadModuleCadSummary(moduleNames) {
+    const seq = ++s3SummarySeq;
+    const slug = getCadScenarioSlug();
+    await Promise.all(moduleNames.map(async moduleName => {
+      try {
+        const meta = await fetchCadMetaWithSha(moduleName, Date.now());
+        if (seq !== s3SummarySeq || slug !== getCadScenarioSlug()) return;
+        const data = meta?.data || {};
+        let path = data.source_cad_path || data.source_metadata?.source_file || '';
+        if (path && !path.includes('/')) path = `${cadFolderPath(moduleName)}/${path}`;
+        if (path) s3KnownCadPaths[`${slug}/${moduleName}`] = path;
+        s3RefreshModuleRow(moduleName);
+        if (moduleName === currentModuleName) s3RenderCurrentCad(moduleName);
+      } catch (error) {
+        console.warn('[Step 3] CAD summary', moduleName, error);
+      }
+    }));
+    if (seq === s3SummarySeq) updatePublishCounter();
+  }
+
+  function s3SetCadTab(tab) {
+    const chosen = tab === 'reuse' ? 'reuse' : 'upload';
+    document.querySelectorAll('[data-s3-tab]').forEach(button => {
+      const active = button.getAttribute('data-s3-tab') === chosen;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-s3-pane]').forEach(pane => {
+      pane.hidden = pane.getAttribute('data-s3-pane') !== chosen;
+    });
+    try { sessionStorage.setItem('s3CadTab', chosen); } catch {}
+  }
+
+  function updateModuleDot(moduleName, state) {
+    if (state === 'uploading' || state === 'done') s3TransientState[moduleName] = 'uploading';
+    else if (state === 'error') s3TransientState[moduleName] = 'error';
+    else delete s3TransientState[moduleName];
+
+    s3RefreshModuleRow(moduleName);
+    if (moduleName === currentModuleName) s3RenderCurrentCad(moduleName);
+    updatePublishCounter();
   }
 
   function updatePublishCounter() {
@@ -12946,13 +13271,20 @@ let up42MoonImg = null;
         };
     const visibleModules = getGraphActiveNodeList(graphData);
     const total = visibleModules.length;
-    const ready = visibleModules.filter(name => !!moduleFiles[name]).length;
+    const withCad = visibleModules.filter(name => s3StoredCadPath(name) || moduleFiles[name]).length;
+    const pending = s3PendingModules().length;
 
     const counter = document.getElementById('step3Counter');
-    if (counter) counter.textContent = `${ready} / ${total} files ready`;
+    if (counter) {
+      counter.textContent = `${withCad} / ${total} modules have a CAD` +
+        (pending ? ` · ${pending} not published` : '');
+    }
 
     const btn = document.getElementById('publishAllBtn');
-    if (btn) btn.disabled = ready === 0;
+    if (btn && btn.textContent.trim() !== 'Publishing...') {
+      btn.disabled = pending === 0;
+      btn.textContent = pending ? `🚀 Publish all (${pending})` : '🚀 Publish all';
+    }
   }
 
   function populateStep3(data, options = {}) {
@@ -12972,9 +13304,11 @@ let up42MoonImg = null;
       row.setAttribute('data-module', name);
       row.style.cssText = 'display:flex;align-items:center;';
       row.innerHTML = `
-        <span class="module-dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;
-          background:${moduleFiles[name] ? '#00ff9d' : '#4a5568'};margin-right:8px;flex-shrink:0;transition:background 0.3s;"></span>
-        <div class="tree-label" style="flex:1;">${name}</div>
+        <span class="module-dot s3-state-none"></span>
+        <div style="flex:1;min-width:0;">
+          <div class="tree-label">${name}</div>
+          <div class="tree-cad none"></div>
+        </div>
         <div class="tree-type">${part.ports?.length ?? 0} ports</div>
       `;
 
@@ -12993,7 +13327,11 @@ let up42MoonImg = null;
 
         if (moduleFiles[name]) {
           const s = document.getElementById('cadUploadStatus');
-          if (s) s.textContent = `File ready: ${moduleFiles[name].name}`;
+          if (s) {
+            s.textContent = s3IsPending(name)
+              ? `${moduleFiles[name].name} is loaded in your browser, not published yet.`
+              : `${moduleFiles[name].name} published.`;
+          }
 
           const n = document.getElementById('sourceFileName');
           if (n) n.value = moduleFiles[name].name;
@@ -13004,10 +13342,13 @@ let up42MoonImg = null;
 
         restoreModuleMeta(name);
         updateCurrentCadPublishButton();
+        s3RenderCurrentCad(name);
       };
 
       box.appendChild(row);
+      s3RefreshModuleRow(name);
     });
+    s3LoadModuleCadSummary(nodes.filter(name => sysmlPartsCache[name]));
 
     const preferredModule = options.preferredModule || currentModuleName;
     const rows = [...box.querySelectorAll('.tree-node-row')];
@@ -13240,8 +13581,9 @@ let up42MoonImg = null;
       }
     }
 
-    btn.textContent = 'Save & Publish All';
+    btn.textContent = '🚀 Publish all';
     btn.disabled = false;
+    updatePublishCounter();
     updateCurrentCadPublishButton();
 
     if (pubStatus) {
@@ -16392,6 +16734,386 @@ window.addEventListener('load', () => {
     window.addEventListener('resize', onScroll);
     window.addEventListener('load', update);
     update();
+  })();
+</script>
+
+<!-- ── CAD picker: styled dropdown layered on the native #cadReuseSelect (kept as source of truth) ── -->
+<style id="cadPickerStyle">
+  #cadReuseSelect.ccp-native {
+    position: absolute !important; width: 1px !important; height: 1px !important;
+    opacity: 0 !important; pointer-events: none !important;
+  }
+  .ccp { position: relative; flex: 1; min-width: 0; font-family: var(--mono); }
+  .ccp-trigger {
+    width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; text-align: left; cursor: pointer; font: inherit; font-size: 12px;
+    color: var(--text); border: 1px solid rgba(153, 194, 243, 0.2); border-radius: 10px;
+    background: linear-gradient(180deg, rgba(8, 19, 33, 0.98), rgba(9, 18, 31, 0.98));
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .ccp-trigger:hover:not([disabled]) { border-color: rgba(160, 214, 255, 0.36); }
+  .ccp.open .ccp-trigger, .ccp-trigger:focus-visible {
+    outline: none; border-color: rgba(160, 214, 255, 0.46); box-shadow: 0 0 0 3px rgba(82, 183, 255, 0.12);
+  }
+  .ccp-trigger[disabled] { opacity: .55; cursor: default; }
+  .ccp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ccp-name { color: #e9f2ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccp-name.placeholder { color: var(--text3); }
+  .ccp-sub { font-size: 10px; letter-spacing: .4px; color: #7d8aa3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ccp-sub:empty { display: none; }
+  .ccp-chevron {
+    flex: none; width: 8px; height: 8px; margin: 0 4px 4px 0;
+    border-right: 1.5px solid #9fb0c8; border-bottom: 1.5px solid #9fb0c8;
+    transform: rotate(45deg); transition: transform 150ms ease, margin 150ms ease;
+  }
+  .ccp.open .ccp-chevron { transform: rotate(-135deg); margin: 4px 4px 0 0; }
+  .ccp-panel {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; display: none;
+    background: #0d1422; border: 1px solid #2a3347; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  }
+  .ccp.up .ccp-panel { top: auto; bottom: calc(100% + 6px); }
+  .ccp.open .ccp-panel { display: block; animation: ccpIn 140ms ease-out; }
+  @keyframes ccpIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .ccp-search {
+    display: block; width: 100%; padding: 11px 12px; border: 0; border-bottom: 1px solid #1e2535;
+    background: transparent; color: var(--text); font: inherit; font-size: 12px; outline: none;
+  }
+  .ccp-search::placeholder { color: #66748c; }
+  .ccp-list { max-height: 300px; overflow-y: auto; padding: 6px; }
+  .ccp-group { padding: 9px 8px 5px; font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: #7d8aa3; }
+  .ccp-opt { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .ccp-opt.active { background: rgba(0, 212, 255, 0.10); }
+  .ccp-opt[aria-selected="true"] .ccp-name { color: var(--accent); }
+  .ccp-check { flex: none; width: 14px; text-align: center; color: var(--accent); visibility: hidden; }
+  .ccp-opt[aria-selected="true"] .ccp-check { visibility: visible; }
+  .ccp-chip {
+    flex: none; min-width: 46px; padding: 3px 6px; border-radius: 5px; border: 1px solid;
+    text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: .6px;
+  }
+  .ccp-chip[hidden] { display: none; }
+  .ccp-chip.usd  { color: #7fdcff; border-color: rgba(0, 212, 255, 0.35);  background: rgba(0, 212, 255, 0.08); }
+  .ccp-chip.step { color: #ffc27a; border-color: rgba(255, 179, 71, 0.35); background: rgba(255, 179, 71, 0.08); }
+  .ccp-chip.mesh { color: #c9a7ff; border-color: rgba(170, 130, 255, 0.35); background: rgba(170, 130, 255, 0.08); }
+  .ccp-tag {
+    flex: none; padding: 2px 7px; border-radius: 10px; font-size: 9.5px;
+    color: #7ee0b1; background: rgba(0, 255, 157, 0.08); border: 1px solid rgba(0, 255, 157, 0.25);
+  }
+  .ccp-empty { padding: 16px 10px; text-align: center; font-size: 11px; color: #7d8aa3; }
+</style>
+
+<script>
+  (function cadPickerEnhancer() {
+    const select = document.getElementById('cadReuseSelect');
+    if (!select) return;
+
+    const root = document.createElement('div');
+    root.className = 'ccp';
+    root.innerHTML = `
+      <button type="button" class="ccp-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="ccp-chip" hidden></span>
+        <span class="ccp-main"><span class="ccp-name"></span><span class="ccp-sub"></span></span>
+        <span class="ccp-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="ccp-panel">
+        <input class="ccp-search" type="search" placeholder="Filter by file or scenario…" aria-label="Filter CAD files">
+        <div class="ccp-list" role="listbox" aria-label="Available CAD files"></div>
+      </div>`;
+    select.insertAdjacentElement('beforebegin', root);
+    select.classList.add('ccp-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+
+    const trigger = root.querySelector('.ccp-trigger');
+    const triggerChip = trigger.querySelector('.ccp-chip');
+    const triggerName = trigger.querySelector('.ccp-name');
+    const triggerSub = trigger.querySelector('.ccp-sub');
+    const search = root.querySelector('.ccp-search');
+    const list = root.querySelector('.ccp-list');
+
+    let items = [];
+    let visible = [];
+    let activeIndex = -1;
+
+    const scenarioSlug = () => {
+      try { return typeof currentScenarioSlug !== 'undefined' ? currentScenarioSlug : null; } catch { return null; }
+    };
+
+    function formatOf(path) {
+      const ext = (String(path).match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+      const kind = /^usd[acz]?$/.test(ext) ? 'usd' : (ext === 'step' || ext === 'stp') ? 'step' : 'mesh';
+      return { label: ext.toUpperCase() || 'CAD', kind };
+    }
+
+    function readItems() {
+      const read = [];
+      for (const node of select.children) {
+        const groupLabel = node.tagName === 'OPTGROUP' ? node.label : '';
+        const options = node.tagName === 'OPTGROUP' ? [...node.children] : [node];
+        for (const option of options) {
+          if (!option.value || read.some(item => item.value === option.value)) continue;
+          const isLibrary = /^CAD library/i.test(groupLabel);
+          const source = isLibrary ? 'CAD library' : groupLabel.replace(/^Scenario:\s*/i, '');
+          read.push({
+            value: option.value,
+            file: option.value.split('/').pop(),
+            source,
+            isLibrary,
+            format: formatOf(option.value),
+          });
+        }
+      }
+      // Library defaults first, then the current scenario, then the other scenarios.
+      const slug = scenarioSlug();
+      const order = item => item.isLibrary ? 0 : (item.source === slug ? 1 : 2);
+      return read.sort((a, b) => order(a) - order(b) || a.source.localeCompare(b.source) || a.file.localeCompare(b.file));
+    }
+
+    function describeSource(item) {
+      if (item.isLibrary) return 'CAD library · default model';
+      return item.source === scenarioSlug() ? `Scenario · ${item.source} (this scenario)` : `Scenario · ${item.source}`;
+    }
+
+    function renderTrigger() {
+      const selected = items.find(item => item.value === select.value);
+      trigger.disabled = items.length === 0;
+      if (selected) {
+        triggerChip.hidden = false;
+        triggerChip.className = `ccp-chip ${selected.format.kind}`;
+        triggerChip.textContent = selected.format.label;
+        triggerName.className = 'ccp-name';
+        triggerName.textContent = selected.file;
+        triggerSub.textContent = describeSource(selected);
+      } else {
+        triggerChip.hidden = true;
+        triggerName.className = 'ccp-name placeholder';
+        triggerName.textContent = items.length
+          ? `Choose a stored CAD (${items.length} available)`
+          : 'No stored CAD for this module';
+        triggerSub.textContent = '';
+      }
+    }
+
+    function renderList() {
+      const query = search.value.trim().toLowerCase();
+      visible = items.filter(item =>
+        !query || item.file.toLowerCase().includes(query) || item.source.toLowerCase().includes(query));
+      list.textContent = '';
+      if (!visible.length) {
+        const empty = document.createElement('div');
+        empty.className = 'ccp-empty';
+        empty.textContent = items.length ? 'No CAD matches this filter.' : 'No CAD stored for this module yet.';
+        list.appendChild(empty);
+        activeIndex = -1;
+        return;
+      }
+      if (activeIndex < 0 || activeIndex >= visible.length) {
+        activeIndex = Math.max(0, visible.findIndex(item => item.value === select.value));
+      }
+      let lastGroup = null;
+      const slug = scenarioSlug();
+      visible.forEach((item, index) => {
+        const group = item.isLibrary ? 'CAD library' : 'Scenarios';
+        if (group !== lastGroup) {
+          const heading = document.createElement('div');
+          heading.className = 'ccp-group';
+          heading.textContent = group;
+          list.appendChild(heading);
+          lastGroup = group;
+        }
+        const row = document.createElement('div');
+        row.className = 'ccp-opt' + (index === activeIndex ? ' active' : '');
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', String(item.value === select.value));
+        row.dataset.index = String(index);
+
+        const check = document.createElement('span');
+        check.className = 'ccp-check';
+        check.textContent = '✓';
+        const chip = document.createElement('span');
+        chip.className = `ccp-chip ${item.format.kind}`;
+        chip.textContent = item.format.label;
+        const main = document.createElement('span');
+        main.className = 'ccp-main';
+        const name = document.createElement('span');
+        name.className = 'ccp-name';
+        name.textContent = item.file;
+        const sub = document.createElement('span');
+        sub.className = 'ccp-sub';
+        sub.textContent = item.isLibrary ? 'Default model' : item.source;
+        main.append(name, sub);
+        row.append(check, chip, main);
+        if (!item.isLibrary && item.source === slug) {
+          const tag = document.createElement('span');
+          tag.className = 'ccp-tag';
+          tag.textContent = 'this scenario';
+          row.appendChild(tag);
+        }
+        row.addEventListener('mousemove', () => setActive(index, false));
+        row.addEventListener('click', () => choose(item));
+        list.appendChild(row);
+      });
+    }
+
+    function setActive(index, scroll = true) {
+      if (index === activeIndex) return;
+      activeIndex = index;
+      list.querySelectorAll('.ccp-opt').forEach(row =>
+        row.classList.toggle('active', Number(row.dataset.index) === activeIndex));
+      if (scroll) list.querySelector('.ccp-opt.active')?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function open() {
+      if (trigger.disabled || root.classList.contains('open')) return;
+      const rect = trigger.getBoundingClientRect();
+      root.classList.toggle('up', window.innerHeight - rect.bottom < 360 && rect.top > window.innerHeight - rect.bottom);
+      root.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      search.value = '';
+      activeIndex = -1;
+      renderList();
+      search.focus();
+      list.querySelector('.ccp-opt.active')?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function close(focusTrigger = false) {
+      if (!root.classList.contains('open')) return;
+      root.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (focusTrigger) trigger.focus();
+    }
+
+    function choose(item) {
+      if (select.value !== item.value) {
+        select.value = item.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      renderTrigger();
+      close(true);
+    }
+
+    function refresh() {
+      items = readItems();
+      renderTrigger();
+      if (root.classList.contains('open')) renderList();
+    }
+
+    trigger.addEventListener('click', () => root.classList.contains('open') ? close() : open());
+    trigger.addEventListener('keydown', event => {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) { event.preventDefault(); open(); }
+    });
+    search.addEventListener('input', () => { activeIndex = 0; renderList(); });
+    search.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); if (visible.length) setActive((activeIndex + 1) % visible.length); }
+      else if (event.key === 'ArrowUp') { event.preventDefault(); if (visible.length) setActive((activeIndex - 1 + visible.length) % visible.length); }
+      else if (event.key === 'Enter') { event.preventDefault(); if (visible[activeIndex]) choose(visible[activeIndex]); }
+      else if (event.key === 'Escape') { event.preventDefault(); close(true); }
+      else if (event.key === 'Tab') { close(); }
+    });
+    document.addEventListener('mousedown', event => { if (!root.contains(event.target)) close(); });
+    select.addEventListener('change', renderTrigger);
+    new MutationObserver(refresh).observe(select, { childList: true, subtree: true, attributes: true });
+    refresh();
+  })();
+</script>
+<!-- ── Step 3 (Model Submission) layout: CAD in use, upload/reuse tabs, module states ── -->
+<style id="step3UiStyle">
+  .s3-card {
+    grid-column: span 12; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--border2); background: rgba(8, 19, 33, 0.55);
+  }
+  .s3-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .s3-kicker { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); }
+  .s3-branch { font-size: 10px; color: #d4a72c; letter-spacing: .4px; }
+  .s3-cad-row { display: flex; align-items: center; gap: 12px; }
+  .s3-cad-main { flex: 1; min-width: 0; }
+  .s3-cad-name { font-size: 13px; color: #e9f2ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s3-cad-path { margin-top: 3px; font-size: 10.5px; color: #7d8aa3; overflow-wrap: anywhere; }
+  .s3-cad-link {
+    flex: none; padding: 6px 10px; border-radius: 7px; font-size: 11px; text-decoration: none;
+    color: var(--accent); border: 1px solid rgba(0, 212, 255, 0.3);
+  }
+  .s3-cad-link:hover { background: rgba(0, 212, 255, 0.08); }
+  .s3-cad-link[hidden], .s3-cad-pending[hidden] { display: none; }
+  .s3-cad-pending {
+    margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: 11px; line-height: 1.6;
+    color: #ffc27a; background: rgba(255, 179, 71, 0.08); border: 1px solid rgba(255, 179, 71, 0.3);
+  }
+  .s3-tabs {
+    display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 10px;
+    background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border);
+  }
+  .s3-tab {
+    padding: 7px 12px; border: 0; border-radius: 7px; cursor: pointer;
+    font: inherit; font-size: 11.5px; color: var(--text3); background: transparent;
+  }
+  .s3-tab:hover { color: #e9f2ff; }
+  .s3-tab.active { color: #e9f2ff; background: rgba(0, 212, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.35); }
+  .s3-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .s3-pane[hidden] { display: none; }
+  .s3-advanced { grid-column: span 12; border: 1px solid var(--border); border-radius: 12px; background: rgba(8, 19, 33, 0.35); }
+  .s3-advanced > summary {
+    list-style: none; cursor: pointer; padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #e9f2ff;
+  }
+  .s3-advanced > summary::-webkit-details-marker { display: none; }
+  .s3-advanced > summary::before { content: '▸'; color: var(--text3); transition: transform .15s ease; }
+  .s3-advanced[open] > summary::before { transform: rotate(90deg); }
+  .s3-summary-note { font-size: 10.5px; color: #7d8aa3; }
+  .s3-advanced-grid { padding: 0 16px 16px; }
+  .s3-advanced-grid > .form-section-title:first-child { margin-top: 0; }
+  .field label code { text-transform: none; letter-spacing: 0; font-size: 10px; color: #7d8aa3; }
+
+  #assemblyTree .module-dot, .s3-legend .module-dot {
+    display: inline-block; flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 8px; transition: background .3s ease;
+  }
+  .s3-legend .module-dot { width: 8px; height: 8px; margin-right: 6px; vertical-align: middle; }
+  .module-dot.s3-state-published { background: #00ff9d; }
+  .module-dot.s3-state-pending   { background: #ffb347; }
+  .module-dot.s3-state-uploading { background: #ffd166; animation: s3Pulse 1s ease-in-out infinite; }
+  .module-dot.s3-state-error     { background: #ff7a8a; }
+  .module-dot.s3-state-none      { background: transparent; box-shadow: inset 0 0 0 1.5px #5b6578; }
+  @keyframes s3Pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .module-dot.s3-state-uploading { animation: none; } }
+  .tree-cad {
+    margin-top: 2px; font-size: 10px; color: #7d8aa3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tree-cad.pending { color: #ffc27a; }
+  .tree-cad.uploading { color: #ffd166; }
+  .tree-cad.error { color: #ff7a8a; }
+  .s3-legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10px; color: var(--text2); }
+
+  /* SysML attributes and ports (read-only rows built by renderSysmlAttributes) */
+  #sysmlAttrs {
+    padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--border2); background: rgba(8, 19, 33, 0.35);
+  }
+  #sysmlAttrs > .form-section-title:first-child { margin-top: 0 !important; padding-top: 0; border-top: 0; }
+  #sysmlAttrs .sysml-attr-row input {
+    width: 100%; min-width: 0; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: rgba(8, 19, 33, 0.7);
+    font: inherit; font-size: 11.5px; color: #e9f2ff; opacity: 1 !important; outline: none;
+  }
+  #sysmlAttrs .sysml-attr-row input:first-child { color: #9fb0c8; }
+  #sysmlAttrs .sysml-attr-row input:last-child { color: #7d8aa3; }
+</style>
+
+<script>
+  (function step3UiInit() {
+    // Material and unit fields: keep them in the module cache as soon as they change,
+    // so the next publish writes them to the asset JSON (replaces "Save metadata").
+    ['materialSelect', 'metersPerUnit', 'upAxis', 'massUnit', 'lengthUnit'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => {
+        if (typeof saveModuleMeta === 'function') saveModuleMeta({ silent: true });
+      });
+    });
+
+    let savedTab = 'upload';
+    try { savedTab = sessionStorage.getItem('s3CadTab') || 'upload'; } catch {}
+    if (typeof s3SetCadTab === 'function') s3SetCadTab(savedTab);
+    if (typeof s3RenderCurrentCad === 'function') s3RenderCurrentCad();
   })();
 </script>
 </html>
