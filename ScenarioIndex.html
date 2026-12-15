@@ -4472,6 +4472,9 @@ let pendingScenarioEntryMode = null;
 let repositoryScenarioCache = [];
 let repositoryScenarioLoadMessage = '';
 let latestRunScenarioSnapshot = null;
+// slug -> { graph: true, des_results: true }: outputs already stored for each scenario
+// (outputs/scenarios/<slug>/). null until the saved-scenario picker has checked them.
+let scenarioOutputsAvailability = null;
 let savedScenarioComparisonSnapshots = [];
 let savedScenarioComparisonSelection = [];
 let savedScenarioComparisonBaselineSlug = null;
@@ -4831,6 +4834,21 @@ function restoreDesFormValues(values) {
   });
 }
 
+// Everything the user configures for a scenario (what a DES run depends on), without identity or results.
+function captureScenarioConfig() {
+  return {
+    site_id: upSelectedSite?.id || null,
+    active_nodes: getActiveSysmlNodes(),
+    instance_counts: cloneScenarioValue(up42InstanceCounts),
+    placements: cloneScenarioValue(up42Placements),
+    orientations: cloneScenarioValue(up42Orientations),
+    terrain_routes: cloneScenarioValue(up42Routes),
+    scenario_logic: cloneScenarioValue(up42Scenario),
+    power_models: cloneScenarioValue(scenarioPowerModels),
+    des_form: collectDesFormValues(),
+  };
+}
+
 function captureScenarioSnapshot(name = '') {
   const resolvedName = currentScenarioName || normalizeScenarioFileStem(name) || 'Scenario';
   return {
@@ -4841,16 +4859,8 @@ function captureScenarioSnapshot(name = '') {
     sysml_file: currentSysmlFile || scenarioSysmlPath(currentScenarioSlug),
     mode: currentScenarioMode || 'new',
     saved_at: new Date().toISOString(),
-    site_id: upSelectedSite?.id || null,
-    active_nodes: getActiveSysmlNodes(),
-    instance_counts: cloneScenarioValue(up42InstanceCounts),
-    placements: cloneScenarioValue(up42Placements),
-    orientations: cloneScenarioValue(up42Orientations),
-    terrain_routes: cloneScenarioValue(up42Routes),
-    scenario_logic: cloneScenarioValue(up42Scenario),
-    power_models: cloneScenarioValue(scenarioPowerModels),
-    des_form: collectDesFormValues(),
-    results: cloneScenarioValue(desData),
+    ...captureScenarioConfig(),
+    results: desResultsForSnapshot(),
   };
 }
 
@@ -4895,7 +4905,10 @@ function restoreScenarioSnapshot(snapshot) {
   setInputValueIfPresent('up42RegolithRoverCount', up42Scenario.roverCounts?.regolith ?? 1);
   setInputValueIfPresent('up42LoxRoverCount', up42Scenario.roverCounts?.lox ?? 1);
   restoreDesFormValues(snapshot.des_form || {});
-  if (snapshot.results) renderDesResults(cloneScenarioValue(snapshot.results));
+  // DES results are restored afterwards by loadSavedScenarioDesResults(); until then, don't leave the
+  // previous scenario's results on screen.
+  latestRunScenarioSnapshot = null;
+  resetDesResultsForRun('Loading the saved results for this scenario...');
   setScenarioModeUI(snapshot.mode === 'isru' ? 'isru' : 'new', snapshot.name || 'Saved scenario', 'saved');
   renderUp42ModuleList();
   syncScenarioInterfacesFromSysML();
@@ -4920,6 +4933,23 @@ async function openSavedScenarioPicker() {
   renderSavedScenarioList();
   await fetchRepositoryScenarios();
   renderSavedScenarioList();
+  scenarioOutputsAvailability = await fetchScenarioOutputsAvailability(
+    getAvailableScenarios().map(snapshot => snapshot.scenario_slug || snapshot.id)
+  );
+  renderSavedScenarioList();
+}
+
+// Tags under a saved scenario's name: which outputs of its last runs are already stored.
+function savedScenarioOutputTags(snapshot) {
+  if (!scenarioOutputsAvailability) return '';
+  const outputs = scenarioOutputsAvailability[snapshot.scenario_slug || snapshot.id] || {};
+  const tag = (text, color, title) =>
+    `<span title="${escapeHtml(title)}" style="display:inline-block;padding:1px 6px;border-radius:999px;border:1px solid ${color}55;color:${color};font-size:8px;font-weight:600;letter-spacing:0.02em;">${escapeHtml(text)}</span>`;
+  const tags = [];
+  if (outputs.graph) tags.push(tag('Graph', '#4cc9f0', 'A graph from the last Run Graph is stored and loads with the scenario.'));
+  if (outputs.des_results) tags.push(tag('DES results', '#7ee0b1', 'Results from the last DES run are stored and load with the scenario.'));
+  if (!tags.length) tags.push(tag('No results yet', '#8b98a9', 'Run Graph and the DES have not been run for this scenario yet.'));
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">${tags.join('')}</div>`;
 }
 
 function closeSavedScenarioPicker() {
@@ -4951,6 +4981,7 @@ function renderSavedScenarioList() {
       <div style="min-width:0;">
         <div style="font-size:11px;font-weight:700;color:var(--text1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(snapshot.name || 'Unnamed scenario')}</div>
         <div style="font-size:8px;color:var(--text3);margin-top:2px;">${escapeHtml(snapshot.site_id || snapshot.mode || 'No site')} · ${new Date(snapshot.saved_at).toLocaleString()}</div>
+        ${savedScenarioOutputTags(snapshot)}
       </div>
       <button type="button" class="btn btn-secondary" style="padding:6px 9px;font-size:9px;" onclick="loadSavedScenario('${jsString(snapshot.id)}')">Load</button>
       ${deleteControl}
@@ -4963,7 +4994,12 @@ async function loadSavedScenario(id) {
   if (snapshot?._sourcePath && !snapshot.scenario_logic) {
     snapshot = await loadScenarioSnapshotFromPath(snapshot._sourcePath, snapshot.scenario_slug || id) || snapshot;
   }
-  if (snapshot) restoreScenarioSnapshot(snapshot);
+  if (snapshot) {
+    restoreScenarioSnapshot(snapshot);
+    // Show the outputs of this scenario's last runs, if any (they still update on the next run).
+    loadSavedScenarioGraph(snapshot);
+    loadSavedScenarioDesResults(snapshot);
+  }
   closeSavedScenarioPicker();
 }
 
@@ -9034,6 +9070,8 @@ let up42MoonImg = null;
       <div style="padding:12px 14px;border-bottom:1px solid var(--border);">
         <div style="font-size:12px;font-weight:600;color:var(--text1);">Simulation Results</div>
         <div style="font-size:9px;color:var(--text3);margin-top:2px;">Mission outputs and performance metrics after the DES run.</div>
+        <!-- Where the results on screen come from (saved run) and whether the scenario changed since -->
+        <div id="desResultsNotice" role="status" aria-live="polite" style="display:none;margin-top:8px;padding:7px 10px;border-radius:8px;font-size:10px;line-height:1.45;"></div>
       </div>
       <div id="desMetricsWrap" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:0;">
         <div style="color:var(--text3);font-size:11px;text-align:center;margin-top:40px;">Run the simulation to see results.</div>
@@ -9803,6 +9841,112 @@ let up42MoonImg = null;
       setGraphStatus('Network error - see console.', '#ff7a8a');
       console.error(e);
     }
+  }
+
+  // Reads outputs/scenarios/<slug>/<fileName> written by a previous Run Graph / DES run: from the
+  // active branch on GitHub first, then from the copy served next to the page (no token, private repo).
+  // Returns null when the scenario has no such output.
+  async function readScenarioOutputFile(slug, fileName) {
+    const path = `outputs/scenarios/${encodeURIComponent(slug)}/${fileName}`;
+    const token = sessionStorage.getItem('gh_pat');
+    try {
+      const meta = await getGithubContent(path, token);
+      if (meta?.content) return JSON.parse(githubContentToText(meta));
+      if (meta?.url) {
+        // Files over 1 MB come without inline content: ask for the raw file instead.
+        const raw = await fetch(meta.url, {
+          headers: {...githubHeaders(token), 'Accept': 'application/vnd.github.raw'},
+          cache: 'no-store'
+        });
+        if (raw.ok) return await raw.json();
+      }
+    } catch (error) {
+      console.warn(`[SCENARIO OUTPUT] GitHub read failed for ${path}; trying the local copy.`, error);
+    }
+    try {
+      const response = await fetch(`${path}?ts=${Date.now()}`, {cache: 'no-store'});
+      return response.ok ? await response.json() : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Which scenarios already have a stored graph and/or DES results: { slug: { graph, des_results } }.
+  // Two GitHub calls in all (the outputs folder, then its scenarios tree); falls back to probing the
+  // files served next to the page.
+  async function fetchScenarioOutputsAvailability(slugs = []) {
+    const found = {};
+    const mark = (slug, kind) => { (found[slug] = found[slug] || {})[kind] = true; };
+    const token = sessionStorage.getItem('gh_pat');
+    try {
+      const outputs = await getGithubContent('outputs', token);
+      if (Array.isArray(outputs)) {
+        const scenariosDir = outputs.find(entry => entry.type === 'dir' && entry.name === 'scenarios');
+        if (!scenariosDir) return found;
+        const res = await fetch(
+          `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${scenariosDir.sha}?recursive=1`,
+          {headers: githubHeaders(token), cache: 'no-store'}
+        );
+        if (res.ok) {
+          const tree = await res.json();
+          (tree.tree || []).forEach(item => {
+            const match = item.type === 'blob' && item.path.match(/^([^/]+)\/(graph|des_results)\.json$/);
+            if (match) mark(match[1], match[2]);
+          });
+          return found;
+        }
+      }
+    } catch (error) {
+      console.warn('[SCENARIO OUTPUT] Unable to list stored outputs on GitHub; checking local files.', error);
+    }
+    await Promise.all([...new Set(slugs.filter(Boolean))].flatMap(slug => ['graph', 'des_results'].map(async kind => {
+      try {
+        const res = await fetch(`outputs/scenarios/${encodeURIComponent(slug)}/${kind}.json`, {method: 'HEAD', cache: 'no-store'});
+        if (res.ok) mark(slug, kind);
+      } catch (error) { /* not served: leave unmarked */ }
+    })));
+    return found;
+  }
+
+  function formatOutputTimestamp(value) {
+    const date = value ? new Date(Number(value) || value) : null;
+    return date && !Number.isNaN(date.getTime())
+      ? date.toLocaleString([], {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'})
+      : 'unknown date';
+  }
+
+  // Restores the graph saved by this scenario's last Run Graph (outputs/scenarios/<slug>/graph.json),
+  // so loading a saved scenario does not require dispatching the workflow again. Applied only when the
+  // saved graph was built with the same active modules as the loaded scenario.
+  async function loadSavedScenarioGraph(snapshot) {
+    const slug = currentScenarioSlug;
+    if (!slug) return false;
+
+    setGraphStatus('Loading the saved graph for this scenario...', 'var(--text2)');
+    const data = await readScenarioOutputFile(slug, 'graph.json');
+    if (slug !== currentScenarioSlug) return false; // another scenario was loaded meanwhile
+    if (!data || (data.scenario_slug && data.scenario_slug !== slug)) {
+      setGraphStatus('No saved graph for this scenario yet. Click Run Graph.', '#ffd36e');
+      return false;
+    }
+
+    // Compare the node list stored in graph.json itself (getGraphActiveNodeList
+    // depends on the parts cache of the previously displayed scenario).
+    const rawGraphNodes = Array.isArray(data.active_nodes)
+      ? data.active_nodes
+      : (Array.isArray(data.active_nodes?.list) ? data.active_nodes.list : []);
+    const graphNodes = [...new Set(rawGraphNodes.filter(Boolean))].sort();
+    const expectedNodes = Array.isArray(snapshot?.active_nodes) ? [...new Set(snapshot.active_nodes)].sort() : [];
+    if (expectedNodes.length && graphNodes.join('|') !== expectedNodes.join('|')) {
+      setGraphStatus('The saved graph was built with different active modules. Click Run Graph to update it.', '#ffd36e');
+      return false;
+    }
+
+    applyGraphResult(data);
+    const when = formatOutputTimestamp(data.written_at);
+    setGraphStatus(`Saved graph loaded (${when}). Click Run Graph again after changing the modules or the SysML model.`, '#7ee0b1');
+    console.log('[SAVED GRAPH] restored', slug, 'from', when);
+    return true;
   }
 
   async function fetchGraphResult(runTimestamp) {
@@ -13562,7 +13706,6 @@ let up42MoonImg = null;
     button.disabled = true;
     button.textContent = 'Saving...';
     const snapshot = captureScenarioSnapshot(currentScenarioName);
-    if (latestRunScenarioSnapshot && desData) snapshot.results = cloneScenarioValue(desData);
     const scenarios = getSavedScenarios();
     const existingIndex = scenarios.findIndex(item => item.id === snapshot.id);
     if (existingIndex >= 0) scenarios[existingIndex] = snapshot;
@@ -13819,12 +13962,13 @@ let up42MoonImg = null;
     }
   }
 
-  function resetDesResultsForRun() {
+  function resetDesResultsForRun(message = 'Simulation running. New results will appear here when the workflow completes.') {
     desData = null;
     desLogTimes = [];
+    stopDesResultsFreshness();
     const metrics = document.getElementById('desMetricsWrap');
     if (metrics) {
-      metrics.innerHTML = '<div style="color:var(--text3);font-size:11px;text-align:center;margin-top:40px;">Simulation running. New results will appear here when the workflow completes.</div>';
+      metrics.innerHTML = `<div style="color:var(--text3);font-size:11px;text-align:center;margin-top:40px;">${escapeHtml(message)}</div>`;
     }
     const timeSeriesSection = document.getElementById('desTimeSeriesSection');
     const timeSeriesWrap = document.getElementById('desTimeSeriesWrap');
@@ -14050,11 +14194,113 @@ let up42MoonImg = null;
         return false;
       }
       renderDesResults(data);
+      trackDesResultsFreshness('run');
       return true;
     } catch (e) {
       console.error('[DES]', e);
       return false;
     }
+  }
+
+  // Shows the results of this scenario's last DES run (outputs/scenarios/<slug>/des_results.json) when a
+  // saved scenario is loaded. They stay on screen until the next run replaces them, and are flagged
+  // as out of date as soon as the user changes the scenario.
+  async function loadSavedScenarioDesResults(snapshot) {
+    const slug = currentScenarioSlug;
+    if (!slug) return false;
+    const stored = await readScenarioOutputFile(slug, 'des_results.json');
+    // Another scenario was loaded meanwhile, or a DES run started: leave the screen to it.
+    if (slug !== currentScenarioSlug || desData || document.getElementById('runDesBtn')?.disabled) return false;
+    // Results embedded in the scenario file by an older save are used only when no run output exists.
+    const data = stored && (!stored.scenario_slug || stored.scenario_slug === slug)
+      ? stored
+      : (snapshot?.results && Object.keys(snapshot.results).length ? cloneScenarioValue(snapshot.results) : null);
+    if (!data) {
+      resetDesResultsForRun('No DES results stored for this scenario yet. Click Run DES Simulation.');
+      setDesStatus('', '');
+      return false;
+    }
+    renderDesResults(data);
+    trackDesResultsFreshness('saved', formatOutputTimestamp(data.written_at));
+    return true;
+  }
+
+  // ── Freshness of the DES results on screen ───────────────────────────────
+  // The results describe the configuration they were shown with. The page itself also adjusts the
+  // configuration right after a scenario or a graph loads (SysML sync, module list), so only a change
+  // that follows the user's own input marks the results as out of date.
+  const desResultsFreshness = { origin: null, when: '', baseline: null, stale: false, timer: null, lastUserInputAt: 0 };
+
+  function scenarioConfigFingerprint() {
+    try { return JSON.stringify(captureScenarioConfig()); } catch (error) { return null; }
+  }
+
+  function setDesResultsNotice(kind, html = '') {
+    const el = document.getElementById('desResultsNotice');
+    if (!el) return;
+    const palette = {
+      saved: ['rgba(76,201,240,0.08)', 'rgba(76,201,240,0.35)', '#9ad7ff'],
+      stale: ['rgba(255,211,74,0.1)', 'rgba(255,211,74,0.45)', '#ffd36e'],
+    }[kind];
+    if (!palette) {
+      el.style.display = 'none';
+      el.innerHTML = '';
+      return;
+    }
+    el.style.background = palette[0];
+    el.style.border = `1px solid ${palette[1]}`;
+    el.style.color = palette[2];
+    el.innerHTML = html;
+    el.style.display = 'block';
+  }
+
+  function trackDesResultsFreshness(origin, when = '') {
+    stopDesResultsFreshness();
+    // lastUserInputAt restarts at 0: the click that loaded the scenario is not a change to these results.
+    Object.assign(desResultsFreshness, { origin, when, baseline: scenarioConfigFingerprint(), stale: false, lastUserInputAt: 0 });
+    desResultsFreshness.timer = setInterval(checkDesResultsFreshness, 1000);
+    if (origin === 'saved') {
+      setDesResultsNotice('saved', `<b>Saved results from the last DES run</b> (${escapeHtml(when)}). Change the scenario and click Run DES Simulation to get new results.`);
+      if (desData?.status !== 'error') setDesStatus(`Saved results loaded (${when}).`, '#9ad7ff');
+    }
+  }
+
+  function stopDesResultsFreshness() {
+    clearInterval(desResultsFreshness.timer);
+    Object.assign(desResultsFreshness, { origin: null, when: '', baseline: null, stale: false, timer: null });
+    setDesResultsNotice(null);
+  }
+
+  function checkDesResultsFreshness() {
+    if (!desResultsFreshness.timer || desResultsFreshness.stale || !desData) return;
+    const current = scenarioConfigFingerprint();
+    if (current === null || current === desResultsFreshness.baseline) return;
+    if (Date.now() - desResultsFreshness.lastUserInputAt > 3000) {
+      desResultsFreshness.baseline = current; // adjusted by the page, not by the user
+      return;
+    }
+    desResultsFreshness.stale = true;
+    clearInterval(desResultsFreshness.timer);
+    const source = desResultsFreshness.origin === 'saved'
+      ? `saved run (${escapeHtml(desResultsFreshness.when)})`
+      : 'last run';
+    setDesResultsNotice('stale', `<b>Results out of date:</b> the scenario changed since this ${source}. Click Run DES Simulation to update them.`);
+    setDesStatus('Scenario changed since these results. Run the DES again to update them.', '#ffd36e');
+  }
+
+  ['pointerup', 'keyup', 'input', 'change'].forEach(type => {
+    document.addEventListener(type, event => {
+      if (!event.isTrusted || !desResultsFreshness.timer) return;
+      desResultsFreshness.lastUserInputAt = Date.now();
+      setTimeout(checkDesResultsFreshness, 300);
+    }, true);
+  });
+
+  // Results stored inside a saved scenario: only those of a run made in this session, and only while
+  // they still match the configuration. Results loaded from a previous run stay in outputs/ only.
+  function desResultsForSnapshot() {
+    if (!desData || desResultsFreshness.origin !== 'run' || desResultsFreshness.stale) return null;
+    return cloneScenarioValue(desData);
   }
 
   let desData = null;
