@@ -1,8 +1,8 @@
 {
-  "written_at": 1795727408440,
-  "scenario_name": "ISRU_MissionV3",
-  "scenario_slug": "ISRU_MissionV3",
-  "sysml_file": "clean_database/sysml/ISRU_MissionV3.sysml",
+  "written_at": 1797346070324,
+  "scenario_name": "ISRU_MissionTESTV3",
+  "scenario_slug": "ISRU_MissionTESTV3",
+  "sysml_file": "clean_database/sysml/ISRU_MissionTESTV3.sysml",
   "active_nodes": [
     "HabitationModule",
     "ISRUPlant",
