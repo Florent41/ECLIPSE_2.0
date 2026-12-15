@@ -1,0 +1,2010 @@
+{
+  "written_at": 1797357959153,
+  "status": "success",
+  "warnings": [],
+  "inputs": {
+    "active_nodes": [
+      "HabitationModule",
+      "ISRUPlant",
+      "LOXRover",
+      "LaunchLandingZone",
+      "RegolithRover",
+      "SolarPowerSystem"
+    ],
+    "sysml_active_nodes": [
+      "ISRUPlant",
+      "LaunchLandingZone",
+      "PropellantDepot",
+      "LOXRover",
+      "SolarPowerSystem",
+      "RegolithRover",
+      "ISRUExcavation"
+    ],
+    "sysml_json_path": "clean_database/json/ISRU_MissionV2/ISRU_MissionV2.json",
+    "Num_Regolith_Rovers": 1,
+    "Num_LOX_Rovers": 1,
+    "Num_ISRU_Plants": 1,
+    "Regolith_Haul_Distance": 0.98,
+    "LOX_Haul_Distance": 0.92,
+    "Rover_Energy_Consumption": 0.00034,
+    "Rover_Travel_Time": 0.5,
+    "ISRU_Plant_Processing_Rate": 1600.0,
+    "LOX_Transport_Threshold": 100.0,
+    "scenario_config": "{\"engine\":{\"mode\":\"isru\",\"schema_version\":1},\"scenario\":{\"name\":\"ISRU_MissionV2\",\"slug\":\"ISRU_MissionV2\",\"sysml_file\":\"clean_database/sysml/ISRU_MissionV2.sysml\",\"json_asset_root\":\"clean_database/json/ISRU_MissionV2/assets\"},\"simulation\":{\"duration_hr\":10},\"rovers\":{\"regolith\":{\"count\":1,\"max_capacity_kg\":4000},\"lox\":{\"count\":1,\"max_capacity_kg\":4000},\"capacity_by_flow_kg\":{\"regolith\":4000,\"lox\":4000},\"energy_kwh_per_km_per_kg\":0.00034,\"flat_speed_kph\":2,\"slope_speed_penalty_per_deg\":0.05,\"travel_time_hr_per_km\":0.5,\"max_capacity_kg\":4000},\"regolith\":{\"rover_load_kg\":4000,\"plant_batch_kg\":4000,\"plant_input_capacity_kg\":20000,\"dispatch_policy\":\"least_fill_ratio\",\"dispatch_poll_dt_hr\":0.1},\"isru\":{\"plant_count\":1,\"processing_rate_kg_hr\":1600,\"conversion_efficiency\":0.002527902017,\"lox_transport_threshold_kg\":100,\"lox_delivery_poll_dt_hr\":1,\"lox_storage_energy_kwh_per_kg_hr\":0.31,\"lox_storage_energy_dt_hr\":1},\"power\":{\"ignore_power\":false,\"mode\":\"power_constrained\",\"management_dt_hr\":1,\"supply\":{\"power_output_kw\":1000,\"battery_capacity_kwh\":500,\"initial_battery_charge_kwh\":500},\"continuous_load_kw\":{\"habitation\":null,\"communications\":null,\"landing_zone_utilities\":null},\"landing_zone_chilling_kw_per_kg\":null,\"spikes\":{\"habitation\":[],\"communications\":[],\"landing_zone\":[]},\"module_models\":{\"HabitationModule\":{\"mode\":\"average\",\"average_kw\":5,\"points\":[{\"time_hr\":0,\"power_kw\":5},{\"time_hr\":10,\"power_kw\":5}],\"equation\":\"\",\"spike_energy_kwh\":20,\"spike_time_hr\":10},\"LaunchLandingZone\":{\"mode\":\"equation\",\"average_kw\":3,\"points\":[{\"time_hr\":0,\"power_kw\":3},{\"time_hr\":10,\"power_kw\":3}],\"equation\":\"PowerIn = 3 + LOXStored * 0.31\",\"spike_energy_kwh\":50,\"spike_time_hr\":1},\"ISRUPlant\":{\"mode\":\"average\",\"average_kw\":0,\"points\":[{\"time_hr\":0,\"power_kw\":0},{\"time_hr\":10,\"power_kw\":0}],\"equation\":\"\",\"spike_energy_kwh\":0,\"spike_time_hr\":0},\"PropellantDepot\":{\"mode\":\"average\",\"average_kw\":0,\"points\":[{\"time_hr\":0,\"power_kw\":0},{\"time_hr\":10,\"power_kw\":0}],\"equation\":\"\",\"spike_energy_kwh\":0,\"spike_time_hr\":0},\"ISRUExcavation\":{\"mode\":\"average\",\"average_kw\":0,\"points\":[{\"time_hr\":0,\"power_kw\":0},{\"time_hr\":10,\"power_kw\":0}],\"equation\":\"\",\"spike_energy_kwh\":0,\"spike_time_hr\":0},\"LOXRover\":{\"mode\":\"average\",\"average_kw\":0,\"points\":[{\"time_hr\":0,\"power_kw\":0},{\"time_hr\":10,\"power_kw\":0}],\"equation\":\"\",\"spike_energy_kwh\":0,\"spike_time_hr\":0},\"RegolithRover\":{\"mode\":\"average\",\"average_kw\":0,\"points\":[{\"time_hr\":0,\"power_kw\":0},{\"time_hr\":10,\"power_kw\":0}],\"equation\":\"\",\"spike_energy_kwh\":0,\"spike_time_hr\":0}}},\"scenario_builder\":{\"scenario_mode\":\"isru\",\"instances\":[{\"id\":\"ISRUPlant\",\"type\":\"ISRUPlant\",\"placed\":true,\"position_canvas\":{\"cx\":408.1002156220206,\"cy\":229.21742488344228},\"orientation_deg\":0},{\"id\":\"LaunchLandingZone\",\"type\":\"LaunchLandingZone\",\"placed\":true,\"position_canvas\":{\"cx\":566.1383626405386,\"cy\":178.20728819430641},\"orientation_deg\":0},{\"id\":\"PropellantDepot\",\"type\":\"PropellantDepot\",\"placed\":true,\"position_canvas\":{\"cx\":259.06424153493714,\"cy\":331.237698261714},\"orientation_deg\":0},{\"id\":\"SolarPowerSystem\",\"type\":\"SolarPowerSystem\",\"placed\":true,\"position_canvas\":{\"cx\":661.1612991390145,\"cy\":323.23610819282993},\"orientation_deg\":0},{\"id\":\"ISRUExcavation\",\"type\":\"ISRUExcavation\",\"placed\":true,\"position_canvas\":{\"cx\":307.0758305025882,\"cy\":393.25002129556543},\"orientation_deg\":0}],\"rover_counts\":{\"regolith\":1,\"lox\":1},\"rover_payloads_kg\":{\"regolith\":4000,\"lox\":4000},\"module_classes\":{\"HabitationModule\":\"Consumer\",\"ISRUPlant\":\"Processor\",\"LaunchLandingZone\":\"Consumer\",\"PropellantDepot\":\"Consumer\",\"LOXRover\":\"Transporter\",\"SolarPowerSystem\":\"PowerGenerator\",\"RegolithRover\":\"Transporter\",\"ISRUExcavation\":\"Source\"},\"power_mode\":\"power_constrained\",\"ignore_power\":false,\"sysml_interfaces\":[{\"id\":\"sysml_interface_1\",\"from_type\":\"SolarPowerSystem\",\"to_type\":\"PropellantDepot\",\"flow\":\"Power\",\"from_port\":\"Power_PowerPortOutToPropellantDepot\",\"to_port\":\"Propellant_PowerPortIn\",\"from_instances\":[\"SolarPowerSystem\"],\"to_instances\":[\"PropellantDepot\"]},{\"id\":\"sysml_interface_2\",\"from_type\":\"SolarPowerSystem\",\"to_type\":\"ISRUPlant\",\"flow\":\"Power\",\"from_port\":\"Power_PowerPortOutToISRUPlant\",\"to_port\":\"ISRU_PowerPortIn\",\"from_instances\":[\"SolarPowerSystem\"],\"to_instances\":[\"ISRUPlant\"]},{\"id\":\"sysml_interface_3\",\"from_type\":\"SolarPowerSystem\",\"to_type\":\"LaunchLandingZone\",\"flow\":\"Power\",\"from_port\":\"Power_PowerPortOutToLaunchLandingZone\",\"to_port\":\"LaunchZone_PowerPortIn\",\"from_instances\":[\"SolarPowerSystem\"],\"to_instances\":[\"LaunchLandingZone\"]},{\"id\":\"sysml_interface_4\",\"from_type\":\"SolarPowerSystem\",\"to_type\":\"ISRUExcavation\",\"flow\":\"Power\",\"from_port\":\"Power_PowerPortOutToISRUExcavation\",\"to_port\":\"Excavation_PowerPortIn\",\"from_instances\":[\"SolarPowerSystem\"],\"to_instances\":[\"ISRUExcavation\"]}],\"transport_links\":[{\"id\":\"ISRUPlantToRover_RoverToPropellantDepot\",\"flow\":\"LOX\",\"from_type\":\"ISRUPlant\",\"to_type\":\"PropellantDepot\",\"rover_type\":\"LOXRover\",\"from_instances\":[\"ISRUPlant\"],\"to_instances\":[\"PropellantDepot\"]},{\"id\":\"ISRUExcavationToRegolithRover_RegolithRoverToISRUPlant\",\"flow\":\"Regolith\",\"from_type\":\"ISRUExcavation\",\"to_type\":\"ISRUPlant\",\"rover_type\":\"RegolithRover\",\"from_instances\":[\"ISRUExcavation\"],\"to_instances\":[\"ISRUPlant\"]}],\"resource_routes\":[{\"id\":\"Regolith_1797357876606_0\",\"flow\":\"Regolith\",\"rover_type\":\"RegolithRover\",\"rover_id\":\"RegolithRover\",\"from\":\"ISRUExcavation\",\"to\":\"ISRUPlant\",\"stops\":[],\"distance_km\":0.984,\"mean_slope_deg\":8.257,\"max_slope_deg\":11.501},{\"id\":\"LOX_1797357869466_0\",\"flow\":\"LOX\",\"rover_type\":\"LOXRover\",\"rover_id\":\"LOXRover\",\"from\":\"ISRUPlant\",\"to\":\"PropellantDepot\",\"stops\":[],\"distance_km\":0.917,\"mean_slope_deg\":7.99,\"max_slope_deg\":12.293}],\"module_equations\":{\"ISRUExcavation\":\"RegolithOut = RequestedRegolith\\nEnergyConsumed = excavationEnergyCoeff * RegolithOut\\nPowerOut = 0\",\"RegolithRover\":\"RegolithOut = min(RegolithIn, RoverCapacity)\\nTravelTime = Distance * hoursPerKm\\nEnergyConsumed = Distance * CargoMass * energyPerKmPerKg\\nPowerOut = 0\",\"ISRUPlant\":\"LOXOut = RegolithIn * conversionEfficiency\\nProcessingTime = RegolithIn / processingRate\\nBeneficiatedIlmenite = RegolithIn * ilmeniteRecoveryFraction * regHeadGrade\\nBeneficiatedRegolith = BeneficiatedIlmenite / (beneficiationRegolithMultiplier * regHeadGrade)\\nGangueMass = RegolithIn - BeneficiatedRegolith\\nWaterMass = BeneficiatedIlmenite * waterRecoveryFraction * waterMolarMass / ilmeniteMolarMass\\nOxygenMass = WaterMass * oxygenMolarMass / (2 * waterMolarMass)\\nExcavationEnergy = excavationEnergyCoeff * RegolithIn\\nTransportEnergy = transportEnergyCoeff * RegolithIn * transportDist\\nBeneficiationEnergy = RegolithIn * lunarGravity * liftHeight / joulesPerKWh + GangueMass * gangueTransportEnergyCoeff * gangueTransportDist\\nReactorEnergy = reactorEnergyCoeff * BeneficiatedRegolith\\nElectrolysisEnergy = electrolysisEnergyCoeff * WaterMass\\nLiquefactionEnergy = liquefactionEnergyCoeff * OxygenMass\\nEnergyConsumed = ExcavationEnergy + TransportEnergy + BeneficiationEnergy + ReactorEnergy + ElectrolysisEnergy + LiquefactionEnergy\\nPowerOut = 0\",\"LOXRover\":\"LOXOut = min(LOXIn, RoverCapacity)\\nTravelTime = Distance * hoursPerKm\\nEnergyConsumed = Distance * CargoMass * energyPerKmPerKg\\nPowerOut = 0\",\"PropellantDepot\":\"LOXStored = LOXStored + LOXIn\\nPowerIn = 0\\nPowerOut = 0\",\"SolarPowerSystem\":\"PowerOut = powerOutput\\nPowerIn = 0\",\"HabitationModule\":\"PowerIn = constantPowerRate\",\"LaunchLandingZone\":\"PowerIn = utilitiesPowerRate + LOXStored * chillingPowerPerKgLox\\nPowerOut = 0\"}}}",
+    "Rover_Flat_Speed": "2",
+    "Rover_Slope_Speed_Penalty": "0.05"
+  },
+  "sysml_active_nodes": [
+    "ISRUPlant",
+    "LaunchLandingZone",
+    "PropellantDepot",
+    "LOXRover",
+    "SolarPowerSystem",
+    "RegolithRover",
+    "ISRUExcavation"
+  ],
+  "des_active_nodes": [
+    "HabitationModule",
+    "ISRUPlant",
+    "LOXRover",
+    "LaunchLandingZone",
+    "RegolithRover",
+    "SolarPowerSystem"
+  ],
+  "results": {
+    "Sim_Metrics": {
+      "Simulation_Run_Time": 0.0201,
+      "Active_Nodes": [
+        "HabitationModule",
+        "ISRUPlant",
+        "LOXRover",
+        "LaunchLandingZone",
+        "RegolithRover",
+        "SolarPowerSystem"
+      ],
+      "Simulation_Duration_hr": 10
+    },
+    "Scenario_Config": {
+      "engine": {
+        "mode": "isru",
+        "schema_version": 1
+      },
+      "simulation": {
+        "duration_hr": 10
+      },
+      "regolith": {
+        "rover_load_kg": 4000,
+        "plant_batch_kg": 4000,
+        "plant_input_capacity_kg": 20000,
+        "dispatch_policy": "least_fill_ratio",
+        "dispatch_poll_dt_hr": 0.1
+      },
+      "isru": {
+        "plant_count": 1,
+        "processing_rate_kg_hr": 1600,
+        "conversion_efficiency": 0.002527902017,
+        "lox_transport_threshold_kg": 100,
+        "lox_delivery_poll_dt_hr": 1,
+        "lox_storage_energy_kwh_per_kg_hr": 0.31,
+        "lox_storage_energy_dt_hr": 1
+      },
+      "rovers": {
+        "regolith": {
+          "count": 1,
+          "max_capacity_kg": 4000
+        },
+        "lox": {
+          "count": 1,
+          "max_capacity_kg": 4000
+        },
+        "energy_kwh_per_km_per_kg": 0.00034,
+        "flat_speed_kph": 2,
+        "slope_speed_penalty_per_deg": 0.05,
+        "travel_time_hr_per_km": 0.5,
+        "max_capacity_kg": 4000,
+        "capacity_by_flow_kg": {
+          "regolith": 4000,
+          "lox": 4000
+        }
+      },
+      "routes": {
+        "use_sysml_distances": true,
+        "regolith_distance_km": 1.319,
+        "lox_distance_km": 2.652,
+        "distance_source": "clean_database/json/ISRU_MissionV2/ISRU_MissionV2.json"
+      },
+      "power": {
+        "management_dt_hr": 1,
+        "supply": {
+          "power_output_kw": 1000,
+          "battery_capacity_kwh": 500,
+          "initial_battery_charge_kwh": 500
+        },
+        "continuous_load_kw": {
+          "habitation": null,
+          "communications": null,
+          "landing_zone_utilities": null
+        },
+        "landing_zone_chilling_kw_per_kg": null,
+        "spikes": {
+          "habitation": [],
+          "communications": [],
+          "landing_zone": []
+        },
+        "module_models": {
+          "HabitationModule": {
+            "mode": "average",
+            "average_kw": 5,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 5
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 5
+              }
+            ],
+            "equation": "",
+            "spike_energy_kwh": 20,
+            "spike_time_hr": 10
+          },
+          "LaunchLandingZone": {
+            "mode": "equation",
+            "average_kw": 3,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 3
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 3
+              }
+            ],
+            "equation": "PowerIn = 3 + LOXStored * 0.31",
+            "spike_energy_kwh": 50,
+            "spike_time_hr": 1
+          },
+          "ISRUPlant": {
+            "mode": "average",
+            "average_kw": 0,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 0
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 0
+              }
+            ],
+            "equation": "",
+            "spike_energy_kwh": 0,
+            "spike_time_hr": 0
+          },
+          "PropellantDepot": {
+            "mode": "average",
+            "average_kw": 0,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 0
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 0
+              }
+            ],
+            "equation": "",
+            "spike_energy_kwh": 0,
+            "spike_time_hr": 0
+          },
+          "ISRUExcavation": {
+            "mode": "average",
+            "average_kw": 0,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 0
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 0
+              }
+            ],
+            "equation": "",
+            "spike_energy_kwh": 0,
+            "spike_time_hr": 0
+          },
+          "LOXRover": {
+            "mode": "average",
+            "average_kw": 0,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 0
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 0
+              }
+            ],
+            "equation": "",
+            "spike_energy_kwh": 0,
+            "spike_time_hr": 0
+          },
+          "RegolithRover": {
+            "mode": "average",
+            "average_kw": 0,
+            "points": [
+              {
+                "time_hr": 0,
+                "power_kw": 0
+              },
+              {
+                "time_hr": 10,
+                "power_kw": 0
+              }
+            ],
+            "equation": "",
+            "spike_energy_kwh": 0,
+            "spike_time_hr": 0
+          }
+        },
+        "ignore_power": false,
+        "mode": "power_constrained"
+      },
+      "scenario": {
+        "name": "ISRU_MissionV2",
+        "slug": "ISRU_MissionV2",
+        "sysml_file": "clean_database/sysml/ISRU_MissionV2.sysml",
+        "json_asset_root": "clean_database/json/ISRU_MissionV2/assets"
+      },
+      "scenario_builder": {
+        "scenario_mode": "isru",
+        "instances": [
+          {
+            "id": "ISRUPlant",
+            "type": "ISRUPlant",
+            "placed": true,
+            "position_canvas": {
+              "cx": 408.1002156220206,
+              "cy": 229.21742488344228
+            },
+            "orientation_deg": 0
+          },
+          {
+            "id": "LaunchLandingZone",
+            "type": "LaunchLandingZone",
+            "placed": true,
+            "position_canvas": {
+              "cx": 566.1383626405386,
+              "cy": 178.20728819430641
+            },
+            "orientation_deg": 0
+          },
+          {
+            "id": "PropellantDepot",
+            "type": "PropellantDepot",
+            "placed": true,
+            "position_canvas": {
+              "cx": 259.06424153493714,
+              "cy": 331.237698261714
+            },
+            "orientation_deg": 0
+          },
+          {
+            "id": "SolarPowerSystem",
+            "type": "SolarPowerSystem",
+            "placed": true,
+            "position_canvas": {
+              "cx": 661.1612991390145,
+              "cy": 323.23610819282993
+            },
+            "orientation_deg": 0
+          },
+          {
+            "id": "ISRUExcavation",
+            "type": "ISRUExcavation",
+            "placed": true,
+            "position_canvas": {
+              "cx": 307.0758305025882,
+              "cy": 393.25002129556543
+            },
+            "orientation_deg": 0
+          }
+        ],
+        "rover_counts": {
+          "regolith": 1,
+          "lox": 1
+        },
+        "rover_payloads_kg": {
+          "regolith": 4000,
+          "lox": 4000
+        },
+        "module_classes": {
+          "HabitationModule": "Consumer",
+          "ISRUPlant": "Processor",
+          "LaunchLandingZone": "Consumer",
+          "PropellantDepot": "Consumer",
+          "LOXRover": "Transporter",
+          "SolarPowerSystem": "PowerGenerator",
+          "RegolithRover": "Transporter",
+          "ISRUExcavation": "Source"
+        },
+        "power_mode": "power_constrained",
+        "ignore_power": false,
+        "sysml_interfaces": [
+          {
+            "id": "sysml_interface_1",
+            "from_type": "SolarPowerSystem",
+            "to_type": "PropellantDepot",
+            "flow": "Power",
+            "from_port": "Power_PowerPortOutToPropellantDepot",
+            "to_port": "Propellant_PowerPortIn",
+            "from_instances": [
+              "SolarPowerSystem"
+            ],
+            "to_instances": [
+              "PropellantDepot"
+            ]
+          },
+          {
+            "id": "sysml_interface_2",
+            "from_type": "SolarPowerSystem",
+            "to_type": "ISRUPlant",
+            "flow": "Power",
+            "from_port": "Power_PowerPortOutToISRUPlant",
+            "to_port": "ISRU_PowerPortIn",
+            "from_instances": [
+              "SolarPowerSystem"
+            ],
+            "to_instances": [
+              "ISRUPlant"
+            ]
+          },
+          {
+            "id": "sysml_interface_3",
+            "from_type": "SolarPowerSystem",
+            "to_type": "LaunchLandingZone",
+            "flow": "Power",
+            "from_port": "Power_PowerPortOutToLaunchLandingZone",
+            "to_port": "LaunchZone_PowerPortIn",
+            "from_instances": [
+              "SolarPowerSystem"
+            ],
+            "to_instances": [
+              "LaunchLandingZone"
+            ]
+          },
+          {
+            "id": "sysml_interface_4",
+            "from_type": "SolarPowerSystem",
+            "to_type": "ISRUExcavation",
+            "flow": "Power",
+            "from_port": "Power_PowerPortOutToISRUExcavation",
+            "to_port": "Excavation_PowerPortIn",
+            "from_instances": [
+              "SolarPowerSystem"
+            ],
+            "to_instances": [
+              "ISRUExcavation"
+            ]
+          }
+        ],
+        "transport_links": [
+          {
+            "id": "ISRUPlantToRover_RoverToPropellantDepot",
+            "flow": "LOX",
+            "from_type": "ISRUPlant",
+            "to_type": "PropellantDepot",
+            "rover_type": "LOXRover",
+            "from_instances": [
+              "ISRUPlant"
+            ],
+            "to_instances": [
+              "PropellantDepot"
+            ]
+          },
+          {
+            "id": "ISRUExcavationToRegolithRover_RegolithRoverToISRUPlant",
+            "flow": "Regolith",
+            "from_type": "ISRUExcavation",
+            "to_type": "ISRUPlant",
+            "rover_type": "RegolithRover",
+            "from_instances": [
+              "ISRUExcavation"
+            ],
+            "to_instances": [
+              "ISRUPlant"
+            ]
+          }
+        ],
+        "resource_routes": [
+          {
+            "id": "Regolith_1797357876606_0",
+            "flow": "Regolith",
+            "rover_type": "RegolithRover",
+            "rover_id": "RegolithRover",
+            "from": "ISRUExcavation",
+            "to": "ISRUPlant",
+            "stops": [],
+            "distance_km": 0.984,
+            "mean_slope_deg": 8.257,
+            "max_slope_deg": 11.501
+          },
+          {
+            "id": "LOX_1797357869466_0",
+            "flow": "LOX",
+            "rover_type": "LOXRover",
+            "rover_id": "LOXRover",
+            "from": "ISRUPlant",
+            "to": "PropellantDepot",
+            "stops": [],
+            "distance_km": 0.917,
+            "mean_slope_deg": 7.99,
+            "max_slope_deg": 12.293
+          }
+        ],
+        "module_equations": {
+          "ISRUExcavation": "RegolithOut = RequestedRegolith\nEnergyConsumed = excavationEnergyCoeff * RegolithOut\nPowerOut = 0",
+          "RegolithRover": "RegolithOut = min(RegolithIn, RoverCapacity)\nTravelTime = Distance * hoursPerKm\nEnergyConsumed = Distance * CargoMass * energyPerKmPerKg\nPowerOut = 0",
+          "ISRUPlant": "LOXOut = RegolithIn * conversionEfficiency\nProcessingTime = RegolithIn / processingRate\nBeneficiatedIlmenite = RegolithIn * ilmeniteRecoveryFraction * regHeadGrade\nBeneficiatedRegolith = BeneficiatedIlmenite / (beneficiationRegolithMultiplier * regHeadGrade)\nGangueMass = RegolithIn - BeneficiatedRegolith\nWaterMass = BeneficiatedIlmenite * waterRecoveryFraction * waterMolarMass / ilmeniteMolarMass\nOxygenMass = WaterMass * oxygenMolarMass / (2 * waterMolarMass)\nExcavationEnergy = excavationEnergyCoeff * RegolithIn\nTransportEnergy = transportEnergyCoeff * RegolithIn * transportDist\nBeneficiationEnergy = RegolithIn * lunarGravity * liftHeight / joulesPerKWh + GangueMass * gangueTransportEnergyCoeff * gangueTransportDist\nReactorEnergy = reactorEnergyCoeff * BeneficiatedRegolith\nElectrolysisEnergy = electrolysisEnergyCoeff * WaterMass\nLiquefactionEnergy = liquefactionEnergyCoeff * OxygenMass\nEnergyConsumed = ExcavationEnergy + TransportEnergy + BeneficiationEnergy + ReactorEnergy + ElectrolysisEnergy + LiquefactionEnergy\nPowerOut = 0",
+          "LOXRover": "LOXOut = min(LOXIn, RoverCapacity)\nTravelTime = Distance * hoursPerKm\nEnergyConsumed = Distance * CargoMass * energyPerKmPerKg\nPowerOut = 0",
+          "PropellantDepot": "LOXStored = LOXStored + LOXIn\nPowerIn = 0\nPowerOut = 0",
+          "SolarPowerSystem": "PowerOut = powerOutput\nPowerIn = 0",
+          "HabitationModule": "PowerIn = constantPowerRate",
+          "LaunchLandingZone": "PowerIn = utilitiesPowerRate + LOXStored * chillingPowerPerKgLox\nPowerOut = 0"
+        }
+      }
+    },
+    "MoEs": {
+      "Total_LOX_Produced_kg": 40.45,
+      "Total_LOX_Delivered_kg": 0.0,
+      "Total_LOX_Remaining_at_Plants_kg": 40.45,
+      "Total_Regolith_Received_kg": 16000.0,
+      "Total_ISRU_Energy_Consumed_kWh": 1017.92,
+      "Total_Regolith_Rover_Energy_kWh": 12.04,
+      "Total_LOX_Rover_Energy_kWh": 0.0,
+      "Total_System_Demand_kWh": 1140.16
+    },
+    "ISRU_Plants": {
+      "ISRU_Plant_1": {
+        "Scenario_Instance": "ISRUPlant",
+        "Regolith_Input_Stored_kg": 20000.0,
+        "Regolith_Route_km": 0.984,
+        "Scenario_Equations": "LOXOut = RegolithIn * conversionEfficiency\nProcessingTime = RegolithIn / processingRate\nBeneficiatedIlmenite = RegolithIn * ilmeniteRecoveryFraction * regHeadGrade\nBeneficiatedRegolith = BeneficiatedIlmenite / (beneficiationRegolithMultiplier * regHeadGrade)\nGangueMass = RegolithIn - BeneficiatedRegolith\nWaterMass = BeneficiatedIlmenite * waterRecoveryFraction * waterMolarMass / ilmeniteMolarMass\nOxygenMass = WaterMass * oxygenMolarMass / (2 * waterMolarMass)\nExcavationEnergy = excavationEnergyCoeff * RegolithIn\nTransportEnergy = transportEnergyCoeff * RegolithIn * transportDist\nBeneficiationEnergy = RegolithIn * lunarGravity * liftHeight / joulesPerKWh + GangueMass * gangueTransportEnergyCoeff * gangueTransportDist\nReactorEnergy = reactorEnergyCoeff * BeneficiatedRegolith\nElectrolysisEnergy = electrolysisEnergyCoeff * WaterMass\nLiquefactionEnergy = liquefactionEnergyCoeff * OxygenMass\nEnergyConsumed = ExcavationEnergy + TransportEnergy + BeneficiationEnergy + ReactorEnergy + ElectrolysisEnergy + LiquefactionEnergy\nPowerOut = 0",
+        "Equation_Outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        },
+        "LOX_Stored_kg": 40.45,
+        "Energy_Consumed_kWh": 1017.92,
+        "Total_Operational_Hours": 10.0,
+        "Regolith_Received_kg": 16000.0,
+        "Total_LOX_Production_kg": 40.45
+      },
+      "Fleet_Totals": {
+        "Num_Plants": 1,
+        "LOX_Stored_kg": 40.45,
+        "Energy_Consumed_kWh": 1017.92,
+        "Total_Operational_Hours": 10.0,
+        "Regolith_Received_kg": 16000.0,
+        "Total_LOX_Production_kg": 40.45
+      }
+    },
+    "Regolith_Cargo_Rovers": {
+      "Regolith Cargo Rover 1": {
+        "Total_Distance_km": 17.71,
+        "Energy_Consumed_kWh": 12.04,
+        "Battery_Charge_kWh": 87.96,
+        "Battery_Capacity_kWh": 100.0,
+        "Current_Load_kg": 0
+      },
+      "Fleet_Totals": {
+        "Num_Rovers": 1,
+        "Total_Distance_km": 17.71,
+        "Energy_Consumed_kWh": 12.04
+      }
+    },
+    "LOX_Cargo_Rovers": {
+      "LOX Cargo Rover 1": {
+        "Total_Distance_km": 0.0,
+        "Energy_Consumed_kWh": 0.0,
+        "Battery_Charge_kWh": 100.0,
+        "Battery_Capacity_kWh": 100.0,
+        "Current_Load_kg": 0
+      },
+      "Fleet_Totals": {
+        "Num_Rovers": 1,
+        "Total_Distance_km": 0.0,
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "Solar_Power_System": {
+      "Total_Generated_kWh": 9000.0,
+      "From_Battery_kWh": 0.0,
+      "Battery_Charge_kWh": 500.0,
+      "Battery_Capacity_kWh": 500.0
+    },
+    "Power_Manager": {
+      "Energy_Generated_Time_Array_kWh": [
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0,
+        1000.0
+      ],
+      "Total_Demand_Time_Array_kWh": [
+        298.42727274359527,
+        11.160598501079999,
+        251.53587124467532,
+        14.29519700216,
+        14.29519700216,
+        254.6704697457553,
+        17.42979550324,
+        257.7790682468353,
+        20.56439400432
+      ],
+      "Generation_Equation_Outputs": {
+        "PowerOut": 1000.0,
+        "PowerIn": 0.0
+      },
+      "Consumer_Equation_Outputs": {
+        "LZ-Alpha": {
+          "PowerIn": 3.0
+        }
+      }
+    },
+    "Habitat": {
+      "Name": "Habitat-1",
+      "Energy_Consumed_kWh": 45.0
+    },
+    "Landing_Zone": {
+      "Name": "LZ-Alpha",
+      "LOX_Stored_kg": 0.0,
+      "Energy_Consumed_kWh": 77.0
+    },
+    "Propellant_Depots": {
+      "PropellantDepot": {
+        "LOX_Stored_kg": 0.0,
+        "Energy_Consumed_kWh": 0.0,
+        "Equation_Outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      }
+    },
+    "LOX_Cargo_Rover": {
+      "Name": "LOX Cargo Rover 1",
+      "Total_Distance_km": 0.0,
+      "Energy_Consumed_kWh": 0.0,
+      "Battery_Charge_kWh": 100.0,
+      "Battery_Capacity_kWh": 100.0,
+      "Current_Load_kg": 0
+    }
+  },
+  "log": {
+    "0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {}
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 0,
+        "total_LOX_production": 0,
+        "regolith_recieved": 0
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 0.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 0,
+        "current_energy_production": 0,
+        "generation_equation_outputs": {},
+        "consumer_equation_outputs": {}
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 0.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 0.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {}
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "1.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.052,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 10.111608068,
+        "total_energy_consumed": 237.2406742425153,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 2.5,
+        "total_LOX_production": 10.111608068,
+        "regolith_recieved": 4000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 0.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 0,
+        "current_energy_production": 0,
+        "generation_equation_outputs": {},
+        "consumer_equation_outputs": {}
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 0.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 0.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {}
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 97.32352,
+        "total_distance_traveled": 2.952,
+        "total_energy_consumed": 2.67648,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "2.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.078,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 10.111608068,
+        "total_energy_consumed": 240.3752727435953,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 2.5,
+        "total_LOX_production": 10.111608068,
+        "regolith_recieved": 4000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 1000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 298.42727274359527,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 5.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 53.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 95.98528,
+        "total_distance_traveled": 4.92,
+        "total_energy_consumed": 4.0147200000000005,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "3.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.104,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 20.223216136,
+        "total_energy_consumed": 480.7505454871906,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 5.0,
+        "total_LOX_production": 20.223216136,
+        "regolith_recieved": 8000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 2000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 11.160598501079999,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 10.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 56.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 94.64704,
+        "total_distance_traveled": 6.888,
+        "total_energy_consumed": 5.35296,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "4.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.13,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 20.223216136,
+        "total_energy_consumed": 487.0197424893506,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 5.0,
+        "total_LOX_production": 20.223216136,
+        "regolith_recieved": 8000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 3000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 251.53587124467532,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 15.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 59.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 93.3088,
+        "total_distance_traveled": 8.856,
+        "total_energy_consumed": 6.6912,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "5.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.156,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 20.223216136,
+        "total_energy_consumed": 493.28893949151063,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 5.0,
+        "total_LOX_production": 20.223216136,
+        "regolith_recieved": 8000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 4000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 14.29519700216,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 20.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 62.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 91.97056,
+        "total_distance_traveled": 10.824,
+        "total_energy_consumed": 8.029440000000001,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "6.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.182,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 30.334824204,
+        "total_energy_consumed": 736.7988107361859,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 7.5,
+        "total_LOX_production": 30.334824204,
+        "regolith_recieved": 12000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 5000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 14.29519700216,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 25.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 65.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 90.63232,
+        "total_distance_traveled": 12.792,
+        "total_energy_consumed": 9.367680000000002,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "7.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.208,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 30.334824204,
+        "total_energy_consumed": 746.2026062394259,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 7.5,
+        "total_LOX_production": 30.334824204,
+        "regolith_recieved": 12000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 6000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 254.6704697457553,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 30.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 68.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 4000.0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 89.29408000000001,
+        "total_distance_traveled": 14.76,
+        "total_energy_consumed": 10.705920000000003,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "8.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.208,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 40.446432272,
+        "total_energy_consumed": 992.8470759851812,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 10.0,
+        "total_LOX_production": 40.446432272,
+        "regolith_recieved": 16000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 7000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 17.42979550324,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 35.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 71.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 89.29408000000001,
+        "total_distance_traveled": 15.744,
+        "total_energy_consumed": 10.705920000000003,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "9.0": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.23399999999999999,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 40.446432272,
+        "total_energy_consumed": 1005.3854699895012,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 10.0,
+        "total_LOX_production": 40.446432272,
+        "regolith_recieved": 16000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 8000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 257.7790682468353,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 40.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 74.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 87.95584000000001,
+        "total_distance_traveled": 17.712000000000003,
+        "total_energy_consumed": 12.044160000000003,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    },
+    "10": {
+      "ISRUExcavation": {
+        "Name": "ISRUExcavation",
+        "total_energy_consumed": 0.23399999999999999,
+        "scenario_equation_outputs": {
+          "RegolithOut": 4000.0,
+          "EnergyConsumed": 0.026,
+          "PowerOut": 0.0
+        }
+      },
+      "ISRU_Plant_1": {
+        "Name": "ISRU_Plant_1",
+        "processingRate": 1600,
+        "conversionEfficiency": 0.002527902017,
+        "regHeadGrade": 0.1,
+        "LOX_Stored": 40.446432272,
+        "total_energy_consumed": 1017.9238639938212,
+        "excavationEnergyCoeff": 6.5e-06,
+        "transportEnergyCoeff": 0.00036,
+        "liftHeight": 1.0,
+        "gangueTransportDist": 1.0,
+        "reactorEnergyCoeff": 0.385,
+        "electrolysisEnergyCoeff": 8.26,
+        "liquefactionEnergyCoeff": 1.17,
+        "processing_uptime": 10.0,
+        "total_LOX_production": 40.446432272,
+        "regolith_recieved": 16000.0,
+        "scenario_equation_outputs": {
+          "LOXOut": 10.111608068,
+          "ProcessingTime": 2.5,
+          "BeneficiatedIlmenite": 202.0,
+          "BeneficiatedRegolith": 336.66666666666663,
+          "GangueMass": 3663.3333333333335,
+          "WaterMass": 11.273948211719729,
+          "OxygenMass": 10.012474655592907,
+          "ExcavationEnergy": 0.026,
+          "TransportEnergy": 1.4400000000000002,
+          "BeneficiationEnergy": 1.3206000000000002,
+          "ReactorEnergy": 129.61666666666665,
+          "ElectrolysisEnergy": 93.12281222880496,
+          "LiquefactionEnergy": 11.714595347043701,
+          "EnergyConsumed": 237.2406742425153,
+          "PowerOut": 0.0
+        }
+      },
+      "Solar_Power_System": {
+        "Name": "Solar_Power_System",
+        "power_degradation_factor": 1.0,
+        "current_power_output": 1000.0,
+        "battery_degradation_factor": 1.0,
+        "battery_capacity": 500.0,
+        "battery_charge": 500.0,
+        "total_energy_generated": 9000.0,
+        "total_energy_from_battery": 0.0
+      },
+      "Power_Manager": {
+        "Name": "Power_Manager",
+        "current_energy_demand": 20.56439400432,
+        "current_energy_production": 1000.0,
+        "generation_equation_outputs": {
+          "PowerOut": 1000.0,
+          "PowerIn": 0.0
+        },
+        "consumer_equation_outputs": {
+          "LZ-Alpha": {
+            "PowerIn": 3.0
+          }
+        }
+      },
+      "Habitat-1": {
+        "Name": "Habitat-1",
+        "Energy_Consumed_kWh": 45.0,
+        "Constant_Power_Rate": 0.0,
+        "Spike_Events_Array": []
+      },
+      "LZ-Alpha": {
+        "Name": "LZ-Alpha",
+        "LOX_Capacity": 50000.0,
+        "LOX_Stored": 0.0,
+        "utilities_power_rate": 0.0,
+        "Energy_Consumed_kWh": 77.0,
+        "chilling_power_per_kg_LOX": 0.0,
+        "Spike_Events_Array": []
+      },
+      "PropellantDepot": {
+        "Name": "PropellantDepot",
+        "LOX_Stored": 0.0,
+        "total_energy_consumed": 0.0,
+        "scenario_equation_outputs": {
+          "LOXStored": 0.0,
+          "PowerIn": 0.0,
+          "PowerOut": 0.0
+        }
+      },
+      "Regolith Cargo Rover 1": {
+        "Name": "Regolith Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 87.95584000000001,
+        "total_distance_traveled": 17.712000000000003,
+        "total_energy_consumed": 12.044160000000003,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOX Cargo Rover 1": {
+        "Name": "LOX Cargo Rover 1",
+        "rover_type": "cargo",
+        "max_capacity": 4000.0,
+        "current_load": 0,
+        "energy_per_km_per_kg": 0.00034,
+        "battery_capacity": 100.0,
+        "battery_charge": 100.0,
+        "total_distance_traveled": 0.0,
+        "total_energy_consumed": 0.0,
+        "hours_per_km": 0.5,
+        "flat_speed_kph": 2.0,
+        "slope_speed_penalty_per_deg": 0.05
+      },
+      "LOXRover Power Load": {
+        "Name": "LOXRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      },
+      "RegolithRover Power Load": {
+        "Name": "RegolithRover Power Load",
+        "Energy_Consumed_kWh": 0.0
+      }
+    }
+  },
+  "scenario_name": "ISRU_MissionV2",
+  "scenario_slug": "ISRU_MissionV2",
+  "request_id": "ISRU_MissionV2-1797357922022-wzujms",
+  "sysml_file": "clean_database/sysml/ISRU_MissionV2.sysml"
+}
