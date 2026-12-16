@@ -1,0 +1,68 @@
+name: Requirements - Add a requirement
+run-name: Add requirement ${{ inputs.request_id }}
+
+# Dispatched by section 1 of ScenarioIndex.html on the page's active branch (?branch=).
+# Writes the requirement into every clean_database/sysml/*.sysml model (they all share the same
+# requirements), regenerates the "requirements" key of each scenario JSON and commits on that branch.
+
+on:
+  workflow_dispatch:
+    inputs:
+      requirement:
+        description: 'The requirement as JSON (see S24/sysml/requirements_writer.py)'
+        required: true
+      request_id:
+        description: 'Identifier the page uses to find this run'
+        required: false
+        default: ''
+
+# One addition at a time per branch, so two people never get the same ID.
+concurrency:
+  group: add-requirement-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  add-requirement:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('setup.py', 'setup.cfg', 'pyproject.toml') }}
+
+      - name: Install dependencies
+        run: pip install -e .
+
+      - name: Add the requirement to every scenario model
+        env:
+          REQUIREMENT_JSON: ${{ inputs.requirement }}
+          COMMIT_MESSAGE_FILE: ${{ runner.temp }}/requirement_commit_message.txt
+        run: python -m S24.sysml.requirements_writer
+
+      - name: Commit on the active branch
+        env:
+          BRANCH_NAME: ${{ github.ref_name }}
+          COMMIT_MESSAGE_FILE: ${{ runner.temp }}/requirement_commit_message.txt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add clean_database/sysml clean_database/json
+          if git diff --staged --quiet; then
+            echo "::error::Nothing changed: the requirement was not written."
+            exit 1
+          fi
+          git commit -F "$COMMIT_MESSAGE_FILE"
+          git pull --rebase --autostash origin "$BRANCH_NAME"
+          git push origin HEAD:"$BRANCH_NAME"
