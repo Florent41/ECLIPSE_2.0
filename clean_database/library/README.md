@@ -130,6 +130,37 @@ A scenario assigns a model to a module instance or a rover:
 `python -X utf8 tools/compare_rover_models.py RegolithRover "maxCapacity >= 3000"` runs the same
 haul line once per matching rover model and prints trips, delivered mass and energy side by side.
 
+## Do connected modules fit together? (`S24/library/compatibility.py`)
+
+```
+python -X utf8 -m S24.library.compatibility ISRU_Mission
+python -X utf8 -m S24.library.compatibility ISRU_Mission --assign RegolithRover_1=regolith-haulage-inc-rhi-mule-m-50
+python -X utf8 -m S24.library.compatibility ISRU_Mission --candidates RegolithRover_1
+```
+
+Reads the mission JSON (`clean_database/json/<scenario>/<scenario>.json`): its parts, their library
+models, the SysML interfaces (power) and the operational routes (rover, distance). Two checks per link:
+
+- **Ports:** the source has an out port for the flow, the destination an in port, the rover an
+  in/out port. A solar array's `...PortOutTo<Type>` ports must name the destination's type.
+- **Rates:** from the rules in `flow_rates.json` (rate of each flow from the model's attributes,
+  e.g. a rover carries `maxCapacity / (2 × distance × hoursPerKm)` kg/h). Modules sharing a supply
+  (one solar array) are summed; a rover route is checked against the source's production and
+  against the destination's need.
+
+Status of each check, worst first: `missing_port`, `insufficient`, `uncertain` (ranges overlap, or
+some modules have no rate), `unrated` (values missing), `surplus` (supply ≥ 2× need),
+`compatible`. A mission fails on `missing_port` or `insufficient`. `--candidates` checks every
+library model of a module's type in place and ranks them by how well they cover the tightest rate.
+
+Limits: rates are per link and do not propagate (a plant short of regolith still counts its full LOX
+output); only types and flows with a rule are rated (no power rule yet for the ISRU plant, the
+excavation or the depot, whose demand depends on the simulation). When the template gives port
+ranges, they replace the rules.
+
+The generic DES engine runs the same check when a scenario assigns library models, and reports
+`missing_port`, `insufficient` and `uncertain` as validation warnings.
+
 ## Content rules per module type (`schema/`)
 
 One file per module type lists every attribute with its unit, status, category and whether a

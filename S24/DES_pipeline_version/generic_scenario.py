@@ -528,10 +528,29 @@ def validate_generic_scenario(options, raise_error=True, asset_root=ASSET_ROOT):
             if module.role == "generator" and module.instance_id not in outgoing_power:
                 messages.append(f"[WARNING] {module.instance_id} has no outgoing power interface.")
 
+    messages.extend(_compatibility_messages(blueprint, config))
+
     errors = [message for message in messages if message.startswith("[ERROR]")]
     if errors and raise_error:
         raise ValueError("\n".join(errors))
     return messages
+
+
+def _compatibility_messages(blueprint, config):
+    """Plan step e: when library models are assigned, check that connected modules fit together."""
+    has_models = blueprint.rover_models or any(spec.model_ref for spec in blueprint.modules.values())
+    if not has_models:
+        return []
+    from S24.library.compatibility import check_network, network_from_blueprint  # lazy, like the store
+
+    root = config.get("scenario", {}).get("library_repo_root")
+    root = Path(root) if root else None
+    report = check_network(network_from_blueprint(blueprint, root=root), root=root)
+    return [
+        f"[WARNING] Compatibility ({check.status}): {check.title}. {check.reason}."
+        for check in report.checks
+        if check.status in ("missing_port", "insufficient", "uncertain")
+    ]
 
 
 class GenericModuleRuntime:

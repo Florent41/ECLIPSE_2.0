@@ -1,0 +1,59 @@
+{
+  "description": "Rate of each flow at a module's ports, computed from its library attributes. Read by S24/library/compatibility.py (plan step e). Roles: supplies (out port), needs (in port), carries (rover between two modules; distance_km is the one-way route distance). Give 'value', or 'min' and 'max' when the rate varies during the mission. Attributes missing from a model take 'defaults'. When the template gives port ranges, they replace these rules.",
+  "rules": {
+    "SolarPowerSystem": {
+      "Power": {
+        "supplies": {
+          "value": "powerOutput * powerDegradationFactor",
+          "unit": "kW",
+          "defaults": {"powerDegradationFactor": 1}
+        }
+      }
+    },
+    "HabitationModule": {
+      "Power": {
+        "needs": {"value": "constantPowerRate", "unit": "kW"}
+      }
+    },
+    "LaunchLandingZone": {
+      "Power": {
+        "needs": {
+          "min": "utilitiesPowerRate",
+          "max": "utilitiesPowerRate + chillingPowerPerKgLox * loxCapacity",
+          "unit": "kW",
+          "note": "chilling power grows with the LOX stock, up to loxCapacity"
+        }
+      }
+    },
+    "ISRUPlant": {
+      "Regolith": {
+        "needs": {"value": "processingRate", "unit": "kg/h"}
+      },
+      "LOX": {
+        "supplies": {
+          "value": "processingRate * conversionEfficiency",
+          "unit": "kg/h",
+          "note": "at full processing rate"
+        }
+      }
+    },
+    "RegolithRover": {
+      "Regolith": {
+        "carries": {
+          "value": "maxCapacity / (2 * distance_km * hoursPerKm)",
+          "unit": "kg/h",
+          "note": "full outbound, empty return, no loading time"
+        }
+      }
+    },
+    "LOXRover": {
+      "LOX": {
+        "carries": {
+          "value": "maxCapacity / (2 * distance_km * hoursPerKm)",
+          "unit": "kg/h",
+          "note": "full outbound, empty return, no loading time"
+        }
+      }
+    }
+  }
+}
