@@ -26,7 +26,9 @@ from S24.library.store import load_model, store_file
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples" / "submissions"
-MISSION = ROOT / "clean_database" / "json" / "ISRU_Mission" / "ISRU_Mission.json"
+# Frozen copy of the mission with its rover routes (the live file is rewritten by Run Graph and Run DES).
+MISSION = ROOT / "tests" / "fixtures" / "ISRU_Mission_with_routes.json"
+LIVE_MISSION = ROOT / "clean_database" / "json" / "ISRU_Mission" / "ISRU_Mission.json"
 ROVER_A = "lunar-mobility-lab-lml-hauler-r-35"
 ROVER_C = "regolith-haulage-inc-rhi-mule-m-50"
 HABITAT = "habitat-systems-co-hsc-surface-habitat-h-4"
@@ -186,6 +188,11 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(base.nodes["RegolithRover_1"].model_ref, f"{ROVER_A}@v1")
         with self.assertRaisesRegex(ValueError, "is a HabitationModule"):
             assign_model(base, "RegolithRover_1", HABITAT, ROOT)
+
+    def test_live_mission_without_scenario_logic_still_reads(self):
+        network = network_from_mission(LIVE_MISSION, root=ROOT)
+        self.assertIn("SolarPowerSystem", network.nodes)
+        self.assertTrue(any(link.flow == "Power" for link in network.links))
 
     def test_candidates_ranked_by_how_well_they_fit(self):
         results = check_candidates(network_from_mission(MISSION, root=ROOT), "RegolithRover_1", root=ROOT)

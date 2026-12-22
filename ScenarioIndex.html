@@ -2596,7 +2596,15 @@ let nodeCounter = 0;
   }
 
   function getSysmlPartData(nodeId) {
-    return sysmlPartsCache[nodeId] || window._lastGraphData?.parts?.[nodeId] || {};
+    const part = sysmlPartsCache[nodeId] || window._lastGraphData?.parts?.[nodeId] || {};
+    // A library model chosen in "2. Mission Network Activation" replaces the SysML values of its type.
+    const selected = typeof getSelectedLibraryModel === 'function' ? getSelectedLibraryModel(nodeId) : null;
+    if (!selected) return part;
+    return {
+      ...part,
+      attributes: {...(part.attributes || {}), ...getLibraryModelAttributes(selected.entry)},
+      metadata: {...(part.metadata || {}), libraryModel: selected.ref, libraryModelChosenInPage: true},
+    };
   }
 
   function getSystemDisplayName(nodeId) {
@@ -2754,6 +2762,7 @@ function buildAssemblyTreeFromActiveSystems() {
             ${SCENARIO_MODULE_CLASSES.map(className => `<option value="${className}" ${className === moduleClass ? 'selected' : ''}>${className}</option>`).join('')}
           </select>
         </label>
+        ${typeof renderLibraryModelPicker === 'function' ? renderLibraryModelPicker(sys.id) : ''}
       `;
       wrap.appendChild(card);
     });
@@ -12797,6 +12806,164 @@ let up42MoonImg = null;
   };
   const MODULE_VALUE_TOLERANCE = 1e-6;
 
+  // ── Library models per module type ("Match model to module", first version) ──
+  // The page reads clean_database/library/index.json (written by S24/library/store.py).
+  // Choosing a model for a type replaces that type's SysML values everywhere in the page
+  // (DES settings in section 5 follow). Run DES sends the choice as library_models; the
+  // workflow writes each model into the scenario SysML and JSON before simulating.
+  const LIBRARY_INDEX_PATH = 'clean_database/library/index.json';
+  var libraryIndex = null;
+  var libraryIndexStatus = 'idle'; // idle | loading | ready | error
+
+  async function loadLibraryIndex() {
+    if (libraryIndexStatus === 'loading') return;
+    libraryIndexStatus = 'loading';
+    let data = null;
+    try {
+      const meta = await getGithubContent(LIBRARY_INDEX_PATH);
+      if (meta?.content) data = JSON.parse(githubContentToText(meta));
+    } catch (error) {
+      console.warn('[LIBRARY] GitHub index load failed; trying the local file.', error);
+    }
+    if (!data) {
+      try {
+        const response = await fetch(`${LIBRARY_INDEX_PATH}?ts=${Date.now()}`, {cache: 'no-store'});
+        if (response.ok) data = await response.json();
+      } catch (error) {
+        console.warn('[LIBRARY] Library index unavailable.', error);
+      }
+    }
+    libraryIndex = data && Array.isArray(data.models) ? data : {models: []};
+    libraryIndexStatus = data ? 'ready' : 'error';
+    refreshAfterLibraryModelChange();
+  }
+
+  function getLibraryModelsForType(moduleType) {
+    return (libraryIndex?.models || []).filter(model => model.module_type === moduleType);
+  }
+
+  function findLibraryModelVersion(ref) {
+    const [modelId, version] = String(ref || '').split('@');
+    const model = (libraryIndex?.models || []).find(item => item.model_id === modelId);
+    if (!model) return null;
+    const wanted = version || model.latest_version;
+    const entry = (model.versions || []).find(item => item.version === wanted);
+    return entry ? {model, entry, ref: `${model.model_id}@${entry.version}`} : null;
+  }
+
+  function getLibraryModelSelections() {
+    up42Scenario.libraryModelSelections = up42Scenario.libraryModelSelections || {};
+    return up42Scenario.libraryModelSelections;
+  }
+
+  function getSelectedLibraryModel(moduleType) {
+    const ref = up42Scenario?.libraryModelSelections?.[moduleType];
+    if (!ref || !libraryIndex) return null;
+    const found = findLibraryModelVersion(ref);
+    return found && found.model.module_type === moduleType ? found : null;
+  }
+
+  // Numeric values the model gives for its own attributes (not dimensions, not ranges).
+  function getLibraryModelAttributes(entry) {
+    const attributes = {};
+    Object.entries(entry?.values || {}).forEach(([name, item]) => {
+      const value = Number(item?.value);
+      if (!name.includes('.') && item?.value_min == null && item?.value_max == null
+          && typeof item?.value === 'number' && Number.isFinite(value)) {
+        attributes[name] = value;
+      }
+    });
+    return attributes;
+  }
+
+  function formatLibraryModelValues(entry) {
+    return Object.entries(entry?.values || {})
+      .filter(([, item]) => item?.category === 'performances')
+      .map(([name, item]) => {
+        const unit = item.unit && item.unit !== '—' ? ` ${item.unit}` : '';
+        const value = item.value_min != null || item.value_max != null
+          ? `${formatModuleNumber(item.value_min)}–${formatModuleNumber(item.value_max)}`
+          : (typeof item.value === 'number' ? formatModuleNumber(item.value) : String(item.value));
+        return `${escapeHtml(name)} ${escapeHtml(value)}${escapeHtml(unit)}`;
+      })
+      .join(' · ');
+  }
+
+  function shortProviderName(provider) {
+    return String(provider || '').replace(/\s*\(.*\)\s*$/, '');
+  }
+
+  function renderLibraryModelPicker(moduleType) {
+    const box = 'margin-top:8px;font-size:9px;color:var(--text3);';
+    if (libraryIndexStatus === 'idle' || libraryIndexStatus === 'loading') {
+      return `<div style="${box}">Library: loading…</div>`;
+    }
+    const models = getLibraryModelsForType(moduleType);
+    if (!models.length) {
+      return `<div style="${box}">Library: no ${escapeHtml(moduleType)} model yet.</div>`;
+    }
+    const selectedRef = getSelectedLibraryModel(moduleType)?.ref || '';
+    const sysmlModel = sysmlPartsCache[moduleType]?.metadata?.libraryModel;
+    const options = [
+      `<option value="">SysML values${sysmlModel ? ` (${escapeHtml(sysmlModel)})` : ''}</option>`,
+      ...models.flatMap(model => [...(model.versions || [])].reverse().map(entry => {
+        const ref = `${model.model_id}@${entry.version}`;
+        return `<option value="${escapeHtml(ref)}" ${ref === selectedRef ? 'selected' : ''}>${escapeHtml(model.model_name)} · ${escapeHtml(shortProviderName(model.provider))} · ${escapeHtml(entry.version)}</option>`;
+      })),
+    ].join('');
+    const selected = getSelectedLibraryModel(moduleType);
+    const summary = selected
+      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">Written into the scenario SysML when you run the DES.</span></div>`
+      : '';
+    return `<label style="display:grid;grid-template-columns:auto minmax(110px,1fr);gap:7px;align-items:center;${box}">
+        Library model
+        <select data-library-model-select="${escapeHtml(moduleType)}"
+          onchange="event.stopPropagation();setLibraryModelSelection('${jsString(moduleType)}',this.value)"
+          onclick="event.stopPropagation()"
+          style="width:100%;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;padding:5px;font-size:9px;">${options}</select>
+      </label>${summary}`;
+  }
+
+  // Manual DES edits made for the previous model do not carry over to the new one.
+  function clearModuleValueOverridesForType(moduleType) {
+    const overrides = getModuleValueOverrides();
+    if (getActiveRoverModuleIds().includes(moduleType)) {
+      Object.keys(DES_MODULE_SLIDERS).forEach(key => delete overrides[key]);
+    }
+    getRoverFlowDefinitions()
+      .filter(definition => definition.roverType === moduleType)
+      .forEach(definition => delete overrides[`roverPayload.${definition.key}`]);
+    Object.keys(overrides)
+      .filter(key => key === `power.${moduleType}` || key.startsWith(`power.${moduleType}_`))
+      .forEach(key => delete overrides[key]);
+  }
+
+  function setLibraryModelSelection(moduleType, ref) {
+    const selections = getLibraryModelSelections();
+    if (ref) selections[moduleType] = ref;
+    else delete selections[moduleType];
+    clearModuleValueOverridesForType(moduleType);
+    refreshAfterLibraryModelChange();
+  }
+
+  function refreshAfterLibraryModelChange() {
+    if (typeof renderSystems === 'function' && document.getElementById('systemGrid')) renderSystems();
+    if (typeof syncDesPowerDefaultsFromSysML === 'function') syncDesPowerDefaultsFromSysML();
+  }
+
+  // Library models chosen in the page for the modules of this run: {moduleType: "model_id@vN"}.
+  function getLibraryModelsForRun(activeNodes) {
+    const active = new Set(activeNodes || []);
+    const chosen = {};
+    Object.keys(getLibraryModelSelections()).forEach(moduleType => {
+      const selected = getSelectedLibraryModel(moduleType);
+      if (selected && (!active.size || active.has(moduleType))) chosen[moduleType] = selected.ref;
+    });
+    return chosen;
+  }
+
+  window.addEventListener('load', () => { loadLibraryIndex(); });
+
   function getModuleValueOverrides() {
     up42Scenario.moduleValueOverrides = up42Scenario.moduleValueOverrides || {};
     return up42Scenario.moduleValueOverrides;
@@ -13831,6 +13998,7 @@ let up42MoonImg = null;
     const scenarioConfig = buildDesScenarioConfig();
     const urbanPlanning = buildUrbanPlanningPayload();
     const cadAxisOverrides = getCadAxisOverrides();
+    const libraryModelsForRun = getLibraryModelsForRun(activeNodes);
     const inputs = {
       request_id: requestId,
       scenario_name: currentScenarioName || currentScenarioSlug,
@@ -13841,6 +14009,9 @@ let up42MoonImg = null;
       scenario_config: JSON.stringify(scenarioConfig),
       ...workflowSliderInputs,
       ...(urbanPlanning ? { urban_planning: JSON.stringify(urbanPlanning) } : {}),
+      ...(Object.keys(libraryModelsForRun).length
+        ? { library_models: JSON.stringify(libraryModelsForRun) }
+        : {}),
       ...(Object.keys(cadAxisOverrides).length
         ? { cad_axis_overrides: JSON.stringify(cadAxisOverrides) }
         : {}),
@@ -14019,7 +14190,9 @@ let up42MoonImg = null;
     const sysmlNodes = data.sysml_active_nodes || data.inputs?.sysml_active_nodes || [];
     const engineNodes = data.des_active_nodes || data.results?.Sim_Metrics?.Active_Nodes || [];
     const activeNodes = sysmlNodes.length ? sysmlNodes : engineNodes;
-    setDesStatus(`Complete - ${activeNodes.join(', ')}`, '#7ee0b1');
+    const usedLibraryModels = Object.entries(data.library_models || {})
+      .map(([part, ref]) => `${part} = ${ref}`).join(', ');
+    setDesStatus(`Complete - ${activeNodes.join(', ')}${usedLibraryModels ? ` · Library models: ${usedLibraryModels}` : ''}`, '#7ee0b1');
 
     const warnWrap = document.getElementById('desWarningsWrap');
     if (data.warnings?.length) {

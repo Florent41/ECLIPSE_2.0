@@ -543,6 +543,9 @@ def network_from_mission(path, *, assignments: Optional[Dict[str, str]] = None,
         str(item.get("id")): str(item.get("type") or _base_type(item.get("id")))
         for item in logic.get("instances", []) if item.get("placed", True)
     }
+    if not instance_types:
+        # No scenario logic (e.g. right after Run Graph): one instance per part with ports.
+        instance_types = {name: name for name, part in parts.items() if part.get("ports")}
     routes = [c for c in data.get("connections", []) if c.get("type") == "OperationalRoute"]
     for route in routes:
         if route.get("rover_id"):
@@ -704,6 +707,10 @@ def main(argv=None) -> int:
         return 0
 
     report = check_network(network)
+    if not any(link.carrier for link in network.links):
+        print(f"note: {network.name} has no rover routes (OperationalRoute connections); they are written by "
+              "Urban Planning + Run DES, and removed by Run Graph. Only the direct links are checked.",
+              file=sys.stderr)
     if args.json:
         print(json.dumps(report.to_dict(), indent=2))
     else:
