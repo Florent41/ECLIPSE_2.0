@@ -33,11 +33,11 @@
 |---|---|---|
 | 1 Submit a model | Partial | `python -m S24.library.store` handles reading (`readers.py`), the gatekeeper (`gatekeeper.py`), versioned storage (`modules/<model_id>/versions/vN/`, refs written `model_id@vN`) and `clean_database/library/index.json`. Command line only. Page section "3. Model Submission" uploads CAD only. |
 | 2 Create a scenario | Partial | Run Graph (`run_graph.yml`) parses the scenario SysML into `clean_database/json/<scenario>/` and `graph.json`. The page then lists the parts it finds as cards in "2. Mission Network Activation", with on/off per card. Counts come from `instance_counts` and `roverCounts`. Placement and routes are set in "4. Urban Planning", and the DES needs them. |
-| 3 Choose a model per type | First version (5b3d619) | Section 2 has a picker per type (`renderLibraryModelPicker` in `ScenarioIndex.html`), saved as `libraryModelSelections`. The page does not use `S24/library/query.py` (ranking) or `S24/library/compatibility.py`. Choices are per type, not per instance. |
-| 4 Run DES | Exists | `run_des.yml` runs `S24/DES_pipeline_version/scenario_runner.py`. The `library_models` input writes the chosen model into the scenario SysML through `write_model_to_scenario`. Run locally on Dec 23 (see "Step 1 result" below): `library_models` reaches `des_results.json` and the model values change the results. **Not checked:** a run on GitHub Actions. |
+| 3 Choose a model per type | Library only (d985ed1) | Section 2 has a picker per type (`renderLibraryModelPicker` in `ScenarioIndex.html`), saved as `libraryModelSelections`. No "SysML values" choice: a type with one model uses it, a type with several needs a choice. Run DES is refused for an active module without a model, or with a model that lacks a required value (`required_values` in `index.json`). DES controls fed by a model value are locked to it (`LIBRARY_LOCKED_CONTROLS`). The page does not use `S24/library/query.py` (ranking) or `S24/library/compatibility.py`. Choices are per type, not per instance. |
+| 4 Run DES | Exists | `run_des.yml` runs `S24/DES_pipeline_version/scenario_runner.py`. Module values come from the chosen library models only (61492a7): `check_library_models` stops the run if an active part has no model, a model of another type, or a model without a required value; each model is written into the scenario SysML through `write_model_to_scenario`; `apply_library_values` puts its values in the scenario config, which the ISRU engine reads first (rovers per flow, payload = capacity, ISRU plant, solar supply, habitat, landing zone) and points the engine at the scenario assets. `des_results.json` lists the page values the models replaced (`library_values_replaced`). Checked locally with the workflow script (see "Library-only run" below). **Not checked:** a run on GitHub Actions. |
 | 5 Outputs | Partial | `outputs/scenarios/<slug>/des_results.json` is shown in the page as metric cards, time series and a saved-scenario comparison. Requirement verdicts are missing. |
 
-Library content: 3 models, all at v1. Two `RegolithRover` models (`lunar-mobility-lab-lml-hauler-r-35`, `regolith-haulage-inc-rhi-mule-m-50`) and one `HabitationModule` model (`habitat-systems-co-hsc-surface-habitat-h-4`).
+Library content: 9 models, all at v1. Two `RegolithRover` models (`lunar-mobility-lab-lml-hauler-r-35`, `regolith-haulage-inc-rhi-mule-m-50`), one `HabitationModule` model (`habitat-systems-co-hsc-surface-habitat-h-4`), and one baseline model for each other type of ISRU_Mission (`eclipse-baseline-isru-mission-<type>-baseline`, 4ea0fb2), holding the ISRU_Mission asset values at f2c61fe.
 
 ## Conflicts between the code and the target
 
@@ -46,7 +46,7 @@ Library content: 3 models, all at v1. Two `RegolithRover` models (`lunar-mobilit
 3. **Run Graph overwrites the scenario JSON.** It drops `urban_planning`, `scenario_logic` and the operational routes. For this reason `tests/test_library_compatibility.py` uses the fixture `tests/fixtures/ISRU_Mission_with_routes.json`.
 4. **Requirements are ignored.** `S24/sysml/parser.py` line 28 skips every package whose name contains "Requirement".
 5. **The ISRU engine supports one model per type.** It loads assets by type name. The generic engine already takes a model per instance (`model_assignments`, commit 487dbf2).
-6. **The picker's "SysML values" option.** If the SysML holds no values, this fallback no longer has anything to show.
+6. ~~**The picker's "SysML values" option.**~~ Removed on Dec 23 (d985ed1): module values come from library models only.
 
 ## The three design points
 
@@ -110,10 +110,21 @@ Ask before building anything that depends on them.
 
 1. Is Urban Planning (placement and routes) part of step 2?
 2. Is a Mission X SysML with values still generated (for example for MSOSA), or does the SysML stay free of values?
-3. With no values in the SysML: a default library model per type, or a required choice before Run DES?
+3. ~~With no values in the SysML: a default library model per type, or a required choice before Run DES?~~ **Decided Dec 23:** module values come from the chosen library model only. Every type has a model (baseline models were added); a type with one model uses it, otherwise the user chooses; Run DES is refused without a complete model; page controls fed by model values are locked.
 4. A model value that breaks a static requirement: flag (recommended) or block?
 5. A requirement on a type with several instances: per instance or fleet total?
 6. For Elizabeth: how will the template write ports (flow, direction, unit, range) and interface properties?
+
+## Library-only run (Dec 23, local)
+
+The Python of the "Run DES simulation" step was run as is on ISRU_Mission, in a separate worktree, with a page-like `scenario_config` whose values differ from the models (asset root of ECLIPSE_Project, processing rate 999, solar output 77, rover payload 4000).
+
+- No model: `status: error`, one error per active part ("no library model chosen").
+- A habitat model given for `ISRUPlant`: refused ("is a HabitationModule").
+- All 8 parts with a model (baselines, `hsc-surface-habitat-h-4`, `lml-hauler-r-35`): `status: success`. The config carries the model values (asset root of ISRU_Mission, processing rate 1600, solar output 100, regolith rover 3500 kg payload and capacity, 0.00028 kWh/km/kg, 0.3 km/h; LOX rover 5000 kg, 0.00034, 0.2 km/h), and `library_values_replaced` lists the 7 page values replaced.
+- `Total_Regolith_Received_kg` counts regolith processed in plant batches (`plant_batch_kg`, 4000 kg by default), not rover deliveries: with a 3500 kg payload a batch needs two trips. Engine behavior from before; not changed.
+
+What is not covered: the generic engine (`engine.mode = generic`); the page power models (`power.module_models`) of the habitat and the landing zone are removed by the workflow but can still be edited in the page; `isru.lox_storage_energy_kwh_per_kg_hr` (0.31) is a scenario setting, not a model value. Every other scenario (ECLIPSE_Project, ISRU_Mission variants) now needs a library model for each active part, or Run DES refuses it.
 
 ## Suggested next steps, in order
 
@@ -143,4 +154,6 @@ Method: the Python of the "Run DES simulation" step of `run_des.yml` was extract
 - Elizabeth's template format for ports and interfaces.
 - Whether MSOSA needs a Mission X SysML filled with values.
 - A Run DES with `library_models` on GitHub Actions (checked locally only), and the USD scene step after it.
+- The library-only page in a browser: picker, locked controls and Run DES refusal were checked by reading the code, by tests on the page text, and by parsing its scripts in Edge; not by using the page.
+- Whether the ISRU simulation part of the 4 failing `test_isru_runtime` tests passes with the per-flow rover settings: they fail on Windows temp-folder cleanup before and after the change.
 - `chillingPowerPerKgLox = 0.31 kW/kg` seems to have a wrong unit: it gives about 15.5 MW at peak. It was reported to the user, not fixed.
