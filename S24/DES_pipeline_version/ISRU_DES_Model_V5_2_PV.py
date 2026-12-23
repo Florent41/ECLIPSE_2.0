@@ -309,6 +309,17 @@ def _module_equations(scenario_builder, instance_id, module_type):
     return equations.get(instance_id, equations.get(module_type, ""))
 
 
+def _rover_setting(scenario_config, flow, key, default=None):
+    """A rover setting of one flow (``rovers.<flow>.<key>``), else the setting shared by every rover."""
+    rovers = scenario_config["rovers"]
+    flow_settings = rovers.get(flow) or {}
+    if flow_settings.get(key) is not None:
+        return flow_settings[key]
+    if default is None:
+        return rovers[key]
+    return rovers.get(key, default)
+
+
 def _module_power_model(scenario_config, instance_id, module_type):
     models = scenario_config.get("power", {}).get("module_models", {})
     return models.get(instance_id, models.get(module_type))
@@ -892,13 +903,13 @@ def run_scenario(optionsDict):
                            scenario_builder, instance_id, "RegolithRover"
                        ))
         r.instanceId = instance_id
-        r.energyPerKmPerKg = scenario_config["rovers"]["energy_kwh_per_km_per_kg"]
+        r.energyPerKmPerKg = _rover_setting(scenario_config, "regolith", "energy_kwh_per_km_per_kg")
         if power_ignored:
             r.energyPerKmPerKg = 0.0
-        r.flatSpeedKph = float(scenario_config["rovers"].get("flat_speed_kph", 0.0) or 0.0)
+        r.flatSpeedKph = float(_rover_setting(scenario_config, "regolith", "flat_speed_kph", 0.0) or 0.0)
         if r.flatSpeedKph <= 0:
             r.flatSpeedKph = 1.0 / max(
-                float(scenario_config["rovers"].get("travel_time_hr_per_km", r.hoursPerKm)),
+                float(_rover_setting(scenario_config, "regolith", "travel_time_hr_per_km", r.hoursPerKm)),
                 0.01,
             )
         r.slopeSpeedPenaltyPerDeg = float(
@@ -943,13 +954,13 @@ def run_scenario(optionsDict):
                                scenario_builder, instance_id, "LOXRover"
                            ))
             r.instanceId = instance_id
-            r.energyPerKmPerKg = scenario_config["rovers"]["energy_kwh_per_km_per_kg"]
+            r.energyPerKmPerKg = _rover_setting(scenario_config, "lox", "energy_kwh_per_km_per_kg")
             if power_ignored:
                 r.energyPerKmPerKg = 0.0
-            r.flatSpeedKph = float(scenario_config["rovers"].get("flat_speed_kph", 0.0) or 0.0)
+            r.flatSpeedKph = float(_rover_setting(scenario_config, "lox", "flat_speed_kph", 0.0) or 0.0)
             if r.flatSpeedKph <= 0:
                 r.flatSpeedKph = 1.0 / max(
-                    float(scenario_config["rovers"].get("travel_time_hr_per_km", r.hoursPerKm)),
+                    float(_rover_setting(scenario_config, "lox", "travel_time_hr_per_km", r.hoursPerKm)),
                     0.01,
                 )
             r.slopeSpeedPenaltyPerDeg = float(

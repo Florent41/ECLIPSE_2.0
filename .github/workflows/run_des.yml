@@ -77,7 +77,7 @@ on:
         required: false
         default: '{}'
       library_models:
-        description: 'Optional JSON object {part: "model_id@vN"}: library models to write into the scenario before the run'
+        description: 'JSON object {part: "model_id@vN"}: the library model of every active part. Module values come from these models only; a part without a model stops the run.'
         required: false
         default: '{}'
 
@@ -301,29 +301,46 @@ jobs:
               else:
                   print("[DES] No ISRUPlant asset required excavationEnergyCoeff normalization.")
 
-          # ── Library models chosen in the page (plan step d) ────────────────
-          # Each model is written into its part of the scenario SysML, and the part's
-          # JSON and asset are refreshed, so the run and the committed scenario use it.
+          # ── Library models chosen in the page ──────────────────────────────
+          # Module values come from the chosen library models only (user decision,
+          # Dec 23, 2026). Every active part needs a model with every value its type
+          # requires, or the run stops. Each model is written into its part of the
+          # scenario (SysML, JSON, asset), and its values replace the page settings
+          # in the scenario config, which the engine reads first.
+          from S24.library.scenario_overrides import (
+              apply_library_values, check_library_models, find_overrides,
+          )
           library_models = {}
           library_errors = []
+          library_replaced = []
           try:
               library_requested = json.loads(os.environ.get("LIBRARY_MODELS_JSON") or "{}")
           except json.JSONDecodeError as exc:
               library_requested = {}
               library_errors.append(f"[ERROR] Invalid library_models JSON: {exc}")
-          if library_requested:
+          chosen_models, check_errors = check_library_models(sysml_active_nodes, library_requested)
+          library_errors.extend(f"[ERROR] {message}" for message in check_errors)
+          if not library_errors:
               from S24.library.scenario_writer import write_model_to_scenario
-              for part, model_ref in sorted(library_requested.items()):
+              for part, model in sorted(chosen_models.items()):
                   try:
-                      write_report = write_model_to_scenario(scenario_slug, str(model_ref), part=str(part))
+                      write_report = write_model_to_scenario(scenario_slug, model.ref, part=part)
                   except Exception as exc:
-                      library_errors.append(f"[ERROR] Library model {model_ref} for {part}: {exc}")
+                      library_errors.append(f"[ERROR] Library model {model.ref} for {part}: {exc}")
                       continue
-                  library_models[str(part)] = write_report.model_id  # model_id@vN
+                  library_models[part] = write_report.model_id  # model_id@vN
                   changed = ", ".join(f"{c.attribute} {c.old} -> {c.new}" for c in write_report.changes) or "no value changed"
                   print(f"[LIBRARY] {part} = {write_report.model_id}: {changed}")
+          if not library_errors:
+              library_replaced = [item.to_dict() for item in find_overrides(slider_value_dict, chosen_models)]
+              for item in library_replaced:
+                  print(f"[LIBRARY] page value replaced by the model: {item['part']}.{item['attribute']} "
+                        f"{item['scenario_value']} -> {item['library_value']} ({item['setting']})")
+              slider_value_dict = apply_library_values(
+                  slider_value_dict, chosen_models, asset_root=str(scenario_assets_dir))
           else:
-              print("[LIBRARY] No library model chosen in the page.")
+              for message in library_errors:
+                  print(f"[LIBRARY] {message}")
 
           normalize_des_asset_attributes()
 
@@ -630,6 +647,7 @@ jobs:
                   }
 
           result["library_models"] = library_models
+          result["library_values_replaced"] = library_replaced
           result["scenario_name"] = scenario_name
           result["scenario_slug"] = scenario_slug
           result["request_id"] = request_id

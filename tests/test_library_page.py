@@ -70,7 +70,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("library_models", inputs)
         self.assertLessEqual(len(inputs), 25)  # GitHub limit for workflow_dispatch inputs
         self.assertIn("LIBRARY_MODELS_JSON:        ${{ github.event.inputs.library_models }}", WORKFLOW)
-        self.assertIn("write_model_to_scenario(scenario_slug, str(model_ref), part=str(part))", WORKFLOW)
+        self.assertIn("check_library_models(sysml_active_nodes, library_requested)", WORKFLOW)
+        self.assertIn("write_model_to_scenario(scenario_slug, model.ref, part=part)", WORKFLOW)
+        self.assertIn("apply_library_values(\n                  slider_value_dict, chosen_models, asset_root=str(scenario_assets_dir))", WORKFLOW)
+        self.assertIn('result["library_values_replaced"] = library_replaced', WORKFLOW)
         self.assertIn('result["library_models"] = library_models', WORKFLOW)
         self.assertIn("errors   = library_errors +", WORKFLOW)
 
