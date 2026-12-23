@@ -1,0 +1,357 @@
+{
+  "module_type": "RegolithRover",
+  "title": "regolith rover",
+  "source": "ECLIPSE_SysML_attributes_per_module (PDF export), transcribed 2026-12-13",
+  "attributes": [
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Rover battery capacity."
+    },
+    {
+      "name": "maxCapacity",
+      "unit": "kg",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Cargo mass carried per trip."
+    },
+    {
+      "name": "energyPerKmPerKg",
+      "unit": "kWh/km/kg",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Energy per trip = distance × coeff × cargo mass."
+    },
+    {
+      "name": "hoursPerKm",
+      "unit": "h/km",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Travel time per km on flat terrain."
+    },
+    {
+      "name": "RegolithRover_dims.length",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "RegolithRover_dims.width",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall width.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "RegolithRover_dims.height",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall height.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "RegolithRover_dims.metersPerUnit",
+      "unit": "m/unit",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Model unit (1 = meters)."
+    },
+    {
+      "name": "RegolithRover_dims.upAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the model."
+    },
+    {
+      "name": "cadAreaScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor squared."
+    },
+    {
+      "name": "cadCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, X axis (after scaling, rotation and recentering)."
+    },
+    {
+      "name": "cadCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Y axis."
+    },
+    {
+      "name": "cadCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Z axis (0 = ground)."
+    },
+    {
+      "name": "cadFormat",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Format of the source CAD file."
+    },
+    {
+      "name": "cadLengthScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Uniform (fit) scale factor applied to the CAD so it fits the _dims dimensions."
+    },
+    {
+      "name": "cadMetadataScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Equal to the length factor."
+    },
+    {
+      "name": "cadSourceCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, X axis (surface centroid if the mesh is not watertight)."
+    },
+    {
+      "name": "cadSourceCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Y axis."
+    },
+    {
+      "name": "cadSourceCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Z axis."
+    },
+    {
+      "name": "cadSourceFile",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Name of the uploaded CAD file."
+    },
+    {
+      "name": "cadSourceFrontAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Front axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSourceSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area of the CAD as uploaded (before scaling)."
+    },
+    {
+      "name": "cadSourceUpAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSourceVolumeM3",
+      "unit": "m³",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Volume of the CAD as uploaded. Only if the mesh is watertight.",
+      "condition": "Only if the CAD mesh is watertight."
+    },
+    {
+      "name": "cadSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area at scene scale."
+    },
+    {
+      "name": "cadVolumeAvailable",
+      "unit": "boolean",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Could the volume be computed (watertight mesh)?"
+    },
+    {
+      "name": "cadVolumeScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor cubed."
+    },
+    {
+      "name": "cadVolumeStatus",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "available, or mesh_not_watertight if the mesh is not watertight."
+    },
+    {
+      "name": "cadVolumeM3",
+      "unit": "m³",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Volume at scene scale. Only if the mesh is watertight.",
+      "condition": "Only if the CAD mesh is watertight."
+    },
+    {
+      "name": "batteryCharge",
+      "unit": "kWh",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "Initial battery charge (≤ batteryCapacity).",
+      "issue": "Initial value labelled Counter in the workbook; it is an input of the run. SolarPowerSystem lists batteryCharge as To provide."
+    },
+    {
+      "name": "totalDistanceTraveled",
+      "unit": "km",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "Cumulative distance traveled."
+    },
+    {
+      "name": "totalEnergyConsumed",
+      "unit": "kWh",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "Cumulative energy consumed."
+    },
+    {
+      "name": "RegolithRover_volume",
+      "unit": "liters",
+      "status": "computed",
+      "category": null,
+      "required": false,
+      "description": "Volume of the _dims bounding box (not the CAD volume)."
+    },
+    {
+      "name": "RegolithRover_dims.X",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "X position in the scene."
+    },
+    {
+      "name": "RegolithRover_dims.Y",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Y position in the scene."
+    },
+    {
+      "name": "RegolithRover_dims.Z",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Z position in the scene."
+    },
+    {
+      "name": "geometry",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD geometry file."
+    },
+    {
+      "name": "material",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD material file."
+    },
+    {
+      "name": "RegolithRover_RegolithPortInOut",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "regolithRoverCapacityTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "regolithRoverEnergyTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "regolithRoverBatteryTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "regolithRoverRangeTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    }
+  ]
+}

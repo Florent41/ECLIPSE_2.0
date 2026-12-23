@@ -1,0 +1,480 @@
+{
+  "module_type": "ISRUPlant",
+  "title": "LOX production plant",
+  "source": "ECLIPSE_SysML_attributes_per_module (PDF export), transcribed 2026-12-13",
+  "attributes": [
+    {
+      "name": "processingRate",
+      "unit": "kg/h",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Regolith processing rate."
+    },
+    {
+      "name": "conversionEfficiency",
+      "unit": "kg LOX / kg regolith",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "LOX produced = conversionEfficiency × processed regolith."
+    },
+    {
+      "name": "regHeadGrade",
+      "unit": "mass fraction",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Ilmenite content of the regolith (0.1 = 10 %)."
+    },
+    {
+      "name": "ilmeniteRecoveryFraction",
+      "unit": "fraction",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Fraction of ilmenite recovered during beneficiation."
+    },
+    {
+      "name": "beneficiationRegolithMultiplier",
+      "unit": "",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Enrichment factor: sets the mass of beneficiated regolith, and therefore the gangue.",
+      "issue": "No unit in the workbook."
+    },
+    {
+      "name": "waterRecoveryFraction",
+      "unit": "fraction",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Fraction of water recovered during ilmenite reduction."
+    },
+    {
+      "name": "excavationEnergyCoeff",
+      "unit": "kWh/kg",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Excavation energy = coeff × regolith mass.",
+      "issue": "Also listed in ISRUExcavation: the attribute needs one owner."
+    },
+    {
+      "name": "transportEnergyCoeff",
+      "unit": "kWh/(kg·distance)",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Transport energy = coeff × mass × distance.",
+      "issue": "Distance unit not specified in the workbook (m or km)."
+    },
+    {
+      "name": "gangueTransportEnergyCoeff",
+      "unit": "kWh/(kg·distance)",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Gangue (waste) disposal energy.",
+      "issue": "Distance unit not specified in the workbook (m or km)."
+    },
+    {
+      "name": "liftHeight",
+      "unit": "m",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Regolith lift height (beneficiation)."
+    },
+    {
+      "name": "gangueTransportDist",
+      "unit": "distance (unspecified)",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Gangue disposal distance.",
+      "issue": "Distance unit not specified in the workbook (m or km)."
+    },
+    {
+      "name": "reactorEnergyCoeff",
+      "unit": "kWh/kg",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Reactor energy per kg of beneficiated regolith."
+    },
+    {
+      "name": "electrolysisEnergyCoeff",
+      "unit": "kWh/kg H₂O",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Electrolysis energy per kg of water."
+    },
+    {
+      "name": "liquefactionEnergyCoeff",
+      "unit": "kWh/kg O₂",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Liquefaction energy per kg of O₂."
+    },
+    {
+      "name": "ISRUPlant_dims.length",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "ISRUPlant_dims.width",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall width.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "ISRUPlant_dims.height",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall height.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "ISRUPlant_dims.metersPerUnit",
+      "unit": "m/unit",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Model unit (1 = meters)."
+    },
+    {
+      "name": "ISRUPlant_dims.upAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the model."
+    },
+    {
+      "name": "cadAreaScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor squared."
+    },
+    {
+      "name": "cadCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, X axis (after scaling, rotation and recentering)."
+    },
+    {
+      "name": "cadCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Y axis."
+    },
+    {
+      "name": "cadCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Z axis (0 = ground)."
+    },
+    {
+      "name": "cadFormat",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Format of the source CAD file."
+    },
+    {
+      "name": "cadLengthScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Uniform (fit) scale factor applied to the CAD so it fits the _dims dimensions."
+    },
+    {
+      "name": "cadMetadataScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Equal to the length factor."
+    },
+    {
+      "name": "cadSourceCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, X axis (surface centroid if the mesh is not watertight)."
+    },
+    {
+      "name": "cadSourceCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Y axis."
+    },
+    {
+      "name": "cadSourceCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Z axis."
+    },
+    {
+      "name": "cadSourceFile",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Name of the uploaded CAD file."
+    },
+    {
+      "name": "cadSourceFrontAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Front axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSourceSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area of the CAD as uploaded (before scaling)."
+    },
+    {
+      "name": "cadSourceUpAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area at scene scale."
+    },
+    {
+      "name": "cadVolumeAvailable",
+      "unit": "boolean",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Could the volume be computed (watertight mesh)?"
+    },
+    {
+      "name": "cadVolumeScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor cubed."
+    },
+    {
+      "name": "cadVolumeStatus",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "available, or mesh_not_watertight if the mesh is not watertight."
+    },
+    {
+      "name": "cadVolumeM3",
+      "unit": "m³",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Volume at scene scale. Only if the mesh is watertight.",
+      "condition": "Only if the CAD mesh is watertight."
+    },
+    {
+      "name": "LOXStored",
+      "unit": "kg",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "LOX stock at the plant, waiting for a rover."
+    },
+    {
+      "name": "totalEnergyConsumed",
+      "unit": "kWh",
+      "status": "counter",
+      "category": null,
+      "required": false,
+      "description": "Cumulative energy consumed."
+    },
+    {
+      "name": "ISRUPlant_volume",
+      "unit": "liters",
+      "status": "computed",
+      "category": null,
+      "required": false,
+      "description": "Volume of the _dims bounding box (not the CAD volume)."
+    },
+    {
+      "name": "ISRUPlant_dims.X",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "X position in the scene."
+    },
+    {
+      "name": "ISRUPlant_dims.Y",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Y position in the scene."
+    },
+    {
+      "name": "ISRUPlant_dims.Z",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Z position in the scene."
+    },
+    {
+      "name": "waterMolarMass",
+      "unit": "g/mol",
+      "status": "physical_constant",
+      "category": null,
+      "required": false,
+      "description": "Molar mass of water."
+    },
+    {
+      "name": "ilmeniteMolarMass",
+      "unit": "g/mol",
+      "status": "physical_constant",
+      "category": null,
+      "required": false,
+      "description": "Molar mass of ilmenite."
+    },
+    {
+      "name": "oxygenMolarMass",
+      "unit": "g/mol",
+      "status": "physical_constant",
+      "category": null,
+      "required": false,
+      "description": "Molar mass of dioxygen."
+    },
+    {
+      "name": "joulesPerKWh",
+      "unit": "J/kWh",
+      "status": "physical_constant",
+      "category": null,
+      "required": false,
+      "description": "Joules → kWh conversion."
+    },
+    {
+      "name": "lunarGravity",
+      "unit": "m/s²",
+      "status": "physical_constant",
+      "category": null,
+      "required": false,
+      "description": "Lunar gravity (lifting energy)."
+    },
+    {
+      "name": "geometry",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD geometry file."
+    },
+    {
+      "name": "material",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD material file."
+    },
+    {
+      "name": "ISRU_LOXPortOut",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "ISRU_PowerPortIn",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "ISRU_RegolithPortIn",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "isruProductionRateTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "isruProcessingRateTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "loxProductionTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    },
+    {
+      "name": "energyConsumptionTest",
+      "unit": "—",
+      "status": "requirement",
+      "category": "requirements",
+      "required": false,
+      "description": "Requirement the module must satisfy."
+    }
+  ]
+}

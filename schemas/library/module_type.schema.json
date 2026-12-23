@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "eclipse-library/module_type.schema.json",
+  "title": "Module-type schema (content rules)",
+  "description": "Every attribute a model of one module type has, with its unit, status, library category and whether a provider must supply it. Files: clean_database/library/schema/<ModuleType>.json.",
+  "type": "object",
+  "required": ["module_type", "title", "source", "attributes"],
+  "additionalProperties": false,
+  "properties": {
+    "module_type": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "title": {"type": "string"},
+    "source": {"description": "Where the attribute list comes from.", "type": "string"},
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "unit", "status", "category", "required", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"},
+          "unit": {"description": "Library unit; the em dash (—) for none; empty when the workbook gives none.", "type": "string"},
+          "status": {"enum": ["to_provide", "auto_cad", "counter", "computed", "placement", "physical_constant", "reference", "port", "requirement"]},
+          "category": {
+            "description": "Library category the value is stored in; null when the value is not stored per model.",
+            "enum": ["performances", "cad_part", "ports_flows", "requirements", null]
+          },
+          "required": {"description": "true when every submission must supply the attribute.", "type": "boolean"},
+          "description": {"type": "string"},
+          "condition": {"description": "When the attribute exists, if not always.", "type": "string"},
+          "issue": {"description": "Open question on the workbook entry.", "type": "string"}
+        }
+      }
+    }
+  }
+}

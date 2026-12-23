@@ -1,0 +1,158 @@
+{
+  "model_id": "regolith-haulage-inc-rhi-mule-m-50",
+  "module_type": "RegolithRover",
+  "version": "v1",
+  "category": "cad_part",
+  "values": [
+    {
+      "name": "RegolithRover_dims.length",
+      "unit": "m",
+      "value": 5.1,
+      "description": "Overall length of the vehicle envelope.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "RegolithRover_dims.length",
+        "source_value": 5.1,
+        "source_unit": "m",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.width",
+      "unit": "m",
+      "value": 3,
+      "description": "Overall width of the vehicle envelope.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "RegolithRover_dims.width",
+        "source_value": 3,
+        "source_unit": "m",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.height",
+      "unit": "m",
+      "value": 2.4,
+      "description": "Overall height of the vehicle envelope.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "RegolithRover_dims.height",
+        "source_value": 2.4,
+        "source_unit": "m",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.metersPerUnit",
+      "unit": "m/unit",
+      "value": 1,
+      "description": "Model unit (1 = meters).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "RegolithRover_dims.metersPerUnit",
+        "source_value": 1,
+        "source_unit": "m/unit",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.upAxis",
+      "unit": "—",
+      "value": "Z",
+      "description": "Up axis of the model.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "RegolithRover_dims.upAxis",
+        "source_value": "Z",
+        "source_unit": "—",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "cadVolumeM3",
+      "unit": "m³",
+      "value": 14.2,
+      "description": "Enclosed volume of the vehicle.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "cadVolumeM3",
+        "source_value": 14.2,
+        "source_unit": "m³",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "cadSurfaceAreaM2",
+      "unit": "m²",
+      "value": 49,
+      "description": "External surface area.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "cadSurfaceAreaM2",
+        "source_value": 49,
+        "source_unit": "m²",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "cadCenterOfMassXM",
+      "unit": "m",
+      "value": 0,
+      "description": "Center of mass along X (vehicle centerline).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "cadCenterOfMassXM",
+        "source_value": 0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "cadCenterOfMassYM",
+      "unit": "m",
+      "value": 0,
+      "description": "Center of mass along Y.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "cadCenterOfMassYM",
+        "source_value": 0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "cadCenterOfMassZM",
+      "unit": "m",
+      "value": 1.0,
+      "description": "Center of mass height above ground.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "cadCenterOfMassZM",
+        "source_value": 1.0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    }
+  ]
+}

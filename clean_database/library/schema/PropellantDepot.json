@@ -1,0 +1,323 @@
+{
+  "module_type": "PropellantDepot",
+  "title": "propellant depot",
+  "source": "ECLIPSE_SysML_attributes_per_module (PDF export), transcribed 2026-12-13",
+  "attributes": [
+    {
+      "name": "PropellantDepot_dims.length",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "PropellantDepot_dims.width",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall width.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "PropellantDepot_dims.height",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Overall height.",
+      "issue": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD."
+    },
+    {
+      "name": "PropellantDepot_dims.metersPerUnit",
+      "unit": "m/unit",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Model unit (1 = meters)."
+    },
+    {
+      "name": "PropellantDepot_dims.upAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the model."
+    },
+    {
+      "name": "cadAreaScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor squared."
+    },
+    {
+      "name": "cadCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, X axis (after scaling, rotation and recentering)."
+    },
+    {
+      "name": "cadCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Y axis."
+    },
+    {
+      "name": "cadCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass in the scene, Z axis (0 = ground)."
+    },
+    {
+      "name": "cadFormat",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Format of the source CAD file."
+    },
+    {
+      "name": "cadLengthScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Uniform (fit) scale factor applied to the CAD so it fits the _dims dimensions."
+    },
+    {
+      "name": "cadMetadataScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Equal to the length factor."
+    },
+    {
+      "name": "cadSourceCenterOfMassXM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, X axis (surface centroid if the mesh is not watertight)."
+    },
+    {
+      "name": "cadSourceCenterOfMassYM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Y axis."
+    },
+    {
+      "name": "cadSourceCenterOfMassZM",
+      "unit": "m",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Center of mass of the source CAD, Z axis."
+    },
+    {
+      "name": "cadSourceFile",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Name of the uploaded CAD file."
+    },
+    {
+      "name": "cadSourceFrontAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Front axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSourceSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area of the CAD as uploaded (before scaling)."
+    },
+    {
+      "name": "cadSourceUpAxis",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Up axis of the source CAD, chosen at upload."
+    },
+    {
+      "name": "cadSurfaceAreaM2",
+      "unit": "m²",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Surface area at scene scale."
+    },
+    {
+      "name": "cadVolumeAvailable",
+      "unit": "boolean",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Could the volume be computed (watertight mesh)?"
+    },
+    {
+      "name": "cadVolumeScaleFactor",
+      "unit": "×",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Length factor cubed."
+    },
+    {
+      "name": "cadVolumeStatus",
+      "unit": "—",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "available, or mesh_not_watertight if the mesh is not watertight."
+    },
+    {
+      "name": "cadVolumeM3",
+      "unit": "m³",
+      "status": "auto_cad",
+      "category": "cad_part",
+      "required": false,
+      "description": "Volume at scene scale. Only if the mesh is watertight.",
+      "condition": "Only if the CAD mesh is watertight."
+    },
+    {
+      "name": "PropellantDepot_volume",
+      "unit": "liters",
+      "status": "computed",
+      "category": null,
+      "required": false,
+      "description": "Volume of the _dims bounding box (not the CAD volume)."
+    },
+    {
+      "name": "PropellantDepot_dims.X",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "X position in the scene."
+    },
+    {
+      "name": "PropellantDepot_dims.Y",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Y position in the scene."
+    },
+    {
+      "name": "PropellantDepot_dims.Z",
+      "unit": "m",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Z position in the scene."
+    },
+    {
+      "name": "PropellantDepot_dims.rX_deg",
+      "unit": "°",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Rotation about X."
+    },
+    {
+      "name": "PropellantDepot_dims.rY_deg",
+      "unit": "°",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Rotation about Y."
+    },
+    {
+      "name": "PropellantDepot_dims.rZ_deg",
+      "unit": "°",
+      "status": "placement",
+      "category": null,
+      "required": false,
+      "description": "Rotation about Z."
+    },
+    {
+      "name": "PropellantDepot_dims.angleUnit",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "Declared angle unit."
+    },
+    {
+      "name": "PropellantDepot_dims.pressureUnit",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "Declared pressure unit."
+    },
+    {
+      "name": "PropellantDepot_dims.massUnit",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "Declared mass unit."
+    },
+    {
+      "name": "PropellantDepot_dims.lengthUnit",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "Declared length unit."
+    },
+    {
+      "name": "geometry",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "USD geometry file."
+    },
+    {
+      "name": "materialRef",
+      "unit": "—",
+      "status": "reference",
+      "category": "cad_part",
+      "required": false,
+      "description": "Material reference."
+    },
+    {
+      "name": "Propellant_LOXPortIn",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    },
+    {
+      "name": "Propellant_PowerPortIn",
+      "unit": "—",
+      "status": "port",
+      "category": "ports_flows",
+      "required": false,
+      "description": "Connection point of a flow."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# provider: Lunar Mobility Lab (fictional stakeholder A)
+# module_type: RegolithRover
+# model_name: LML Hauler R-35
+# vocabulary: provider's own names and units (iteration 2)
+# note: same vehicle as lunar_mobility_lab_rover_exact.csv; no CAD file is supplied
+Attribute name,Unit,Value,Description
+Payload capacity,t,3.5,Maximum regolith payload per trip.
+Energy capacity,Wh,120000,Usable battery energy.
+Specific transport energy,Wh/(km*kg),0.28,Traction energy per km and per kg of payload.
+Speed,km/h,0.3,Cruise speed on flat terrain.
+Length,mm,4200,Vehicle envelope length.
+Width,mm,2600,Vehicle envelope width.
+Height,mm,2100,Vehicle envelope height.
+Volume,m^3,9.8,Enclosed vehicle volume.
+Surface area,m^2,38,External surface area.
+CoG height,mm,900,Center of gravity height above ground.

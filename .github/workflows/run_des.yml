@@ -76,6 +76,10 @@ on:
         description: 'Optional JSON object with per-module CAD source up/front axes'
         required: false
         default: '{}'
+      library_models:
+        description: 'Optional JSON object {part: "model_id@vN"}: library models to write into the scenario before the run'
+        required: false
+        default: '{}'
 
 jobs:
   run-des:
@@ -125,6 +129,7 @@ jobs:
           LOX_TRANSPORT_THRESHOLD:    ${{ github.event.inputs.LOX_Transport_Threshold }}
           URBAN_PLANNING_JSON:        ${{ github.event.inputs.urban_planning }}
           CAD_AXIS_OVERRIDES_JSON:    ${{ github.event.inputs.cad_axis_overrides }}
+          LIBRARY_MODELS_JSON:        ${{ github.event.inputs.library_models }}
         run: |
           mkdir -p outputs
           python - <<'EOF'
@@ -295,6 +300,30 @@ jobs:
                   print(f"[DES] Copied excavationEnergyCoeff into {normalized} ISRUPlant asset(s) for DES compatibility.")
               else:
                   print("[DES] No ISRUPlant asset required excavationEnergyCoeff normalization.")
+
+          # ── Library models chosen in the page (plan step d) ────────────────
+          # Each model is written into its part of the scenario SysML, and the part's
+          # JSON and asset are refreshed, so the run and the committed scenario use it.
+          library_models = {}
+          library_errors = []
+          try:
+              library_requested = json.loads(os.environ.get("LIBRARY_MODELS_JSON") or "{}")
+          except json.JSONDecodeError as exc:
+              library_requested = {}
+              library_errors.append(f"[ERROR] Invalid library_models JSON: {exc}")
+          if library_requested:
+              from S24.library.scenario_writer import write_model_to_scenario
+              for part, model_ref in sorted(library_requested.items()):
+                  try:
+                      write_report = write_model_to_scenario(scenario_slug, str(model_ref), part=str(part))
+                  except Exception as exc:
+                      library_errors.append(f"[ERROR] Library model {model_ref} for {part}: {exc}")
+                      continue
+                  library_models[str(part)] = write_report.model_id  # model_id@vN
+                  changed = ", ".join(f"{c.attribute} {c.old} -> {c.new}" for c in write_report.changes) or "no value changed"
+                  print(f"[LIBRARY] {part} = {write_report.model_id}: {changed}")
+          else:
+              print("[LIBRARY] No library model chosen in the page.")
 
           normalize_des_asset_attributes()
 
@@ -553,7 +582,7 @@ jobs:
 
           print("[DES] Checking scenario validity...")
           messages = check_scenario_validity(slider_value_dict, raiseError=False)
-          errors   = [m for m in messages if m.startswith('[ERROR]')]
+          errors   = library_errors + [m for m in messages if m.startswith('[ERROR]')]
           warnings = [m for m in messages if m.startswith('[WARNING]') or m.startswith('[INFO]')]
 
           if errors:
@@ -600,6 +629,7 @@ jobs:
                       "log": sim_log,
                   }
 
+          result["library_models"] = library_models
           result["scenario_name"] = scenario_name
           result["scenario_slug"] = scenario_slug
           result["request_id"] = request_id
@@ -832,6 +862,8 @@ jobs:
           git add "clean_database/json/${SCENARIO_SLUG}/${SCENARIO_SLUG}.json"
           git add "clean_database/json/${SCENARIO_SLUG}/assets/"*.json || true
           git add "outputs/scenarios/${SCENARIO_SLUG}/omniverse/" || true
+          git add clean_database/library/log.jsonl || true
+          git add "outputs/scenarios/${SCENARIO_SLUG}/graph.json" || true
           echo "=== staged files ==="
           git diff --staged --name-only
           git diff --staged --quiet || git commit -m "chore: DES results + SysML + Omniverse scene update [skip ci]"

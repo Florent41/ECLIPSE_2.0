@@ -1,0 +1,68 @@
+{
+  "model_id": "lunar-mobility-lab-lml-hauler-r-35",
+  "module_type": "RegolithRover",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "maxCapacity",
+      "unit": "kg",
+      "value": 3500,
+      "description": "Cargo mass carried per trip.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "lunar_mobility_lab_rover_exact.csv",
+        "source_field": "maxCapacity",
+        "source_value": 3500,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-14T13:36:14Z"
+      }
+    },
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 120,
+      "description": "Usable battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "lunar_mobility_lab_rover_exact.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 120,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-14T13:36:14Z"
+      }
+    },
+    {
+      "name": "energyPerKmPerKg",
+      "unit": "kWh/km/kg",
+      "value": 0.00028,
+      "description": "Traction energy per km and per kg of cargo.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "lunar_mobility_lab_rover_exact.csv",
+        "source_field": "energyPerKmPerKg",
+        "source_value": 0.00028,
+        "source_unit": "kWh/km/kg",
+        "recorded_at": "2026-12-14T13:36:14Z"
+      }
+    },
+    {
+      "name": "hoursPerKm",
+      "unit": "h/km",
+      "value": 3.3333,
+      "description": "Travel time per km on flat terrain (0.3 km/h).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "lunar_mobility_lab_rover_exact.csv",
+        "source_field": "hoursPerKm",
+        "source_value": 3.3333,
+        "source_unit": "h/km",
+        "recorded_at": "2026-12-14T13:36:14Z"
+      }
+    }
+  ]
+}

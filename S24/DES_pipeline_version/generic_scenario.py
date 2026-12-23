@@ -7,7 +7,7 @@ import math
 import re
 import time
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import simpy
@@ -53,6 +53,45 @@ def _load_asset(module_type, asset_root=ASSET_ROOT):
         return json.load(handle)
 
 
+# Rover settings that an assigned library model replaces for that rover only.
+ROVER_MODEL_SETTINGS = ("maxCapacity", "hoursPerKm", "energyPerKmPerKg")
+
+
+def _model_assignments(builder, instances):
+    """Library model per module instance or rover: ``{id: "model_id@vN"}``.
+
+    Read from ``scenario_builder.model_assignments`` and from an instance's
+    ``model`` key (the instance key wins).
+    """
+    assignments = {
+        str(key): str(ref)
+        for key, ref in (builder.get("model_assignments") or {}).items()
+        if ref
+    }
+    for raw in instances:
+        if raw.get("model"):
+            assignments[str(raw.get("id") or "")] = str(raw["model"])
+    return assignments
+
+
+def _load_library_model(ref, expected_type, target, library_root=None):
+    """Numeric values of a library model, checked against the module type it replaces."""
+    from S24.library.store import load_model  # lazy: the engine runs without the library
+
+    model = load_model(ref, Path(library_root) if library_root else None)
+    if model.record.module_type != expected_type:
+        raise ValueError(
+            f"model {model.ref} is a {model.record.module_type}, "
+            f"it cannot be used for {target} ({expected_type})"
+        )
+    values = {
+        value.name: value.value
+        for value in model.all_values()
+        if "." not in value.name and not value.is_range
+    }
+    return model.ref, _numeric_attributes(values)
+
+
 def _equation_outputs(equations):
     return [output for output, _, _ in parse_equations(equations)]
 
@@ -95,6 +134,7 @@ class ModuleSpec:
     incoming_resources: tuple
     outgoing_resources: tuple
     explicit_role: str = ""
+    model_ref: str = ""
 
     @property
     def role(self):
@@ -141,6 +181,7 @@ class ScenarioBlueprint:
     energy_kwh_per_km_per_kg: float
     power_config: dict
     rover_attributes: dict
+    rover_models: dict = field(default_factory=dict)  # rover_id -> {"ref", "attributes"}
 
 
 def compile_scenario(options, asset_root=ASSET_ROOT):
@@ -178,15 +219,35 @@ def compile_scenario(options, asset_root=ASSET_ROOT):
         outgoing[source_id].add(flow)
         incoming[destination_id].add(flow)
 
+    library_root = config.get("scenario", {}).get("library_repo_root")
+    assignments = _model_assignments(builder, raw_instances)
+    rover_ids = {route.rover_id: route.rover_type for route in reversed(routes)}
+    instance_ids = {str(raw.get("id") or "") for raw in raw_instances}
+    unknown = sorted(set(assignments) - instance_ids - set(rover_ids))
+    if unknown:
+        raise ValueError(
+            f"model assigned to unknown module or rover: {', '.join(unknown)}"
+        )
+
     modules = {}
+    model_keys = defaultdict(set)
     for raw in raw_instances:
         instance_id = str(raw.get("id") or "")
         module_type = str(raw.get("type") or _base_type(instance_id))
         asset = _load_asset(module_type, asset_root)
+        attributes = _numeric_attributes(asset.get("attributes"))
+        model_ref = ""
+        if instance_id in assignments:
+            model_ref, model_values = _load_library_model(
+                assignments[instance_id], module_type, instance_id, library_root
+            )
+            attributes.update(model_values)
+            model_keys[instance_id] = set(model_values)
         modules[instance_id] = ModuleSpec(
             instance_id=instance_id,
             module_type=module_type,
-            attributes=_numeric_attributes(asset.get("attributes")),
+            attributes=attributes,
+            model_ref=model_ref,
             equations=_module_equations(builder, instance_id, module_type),
             incoming_resources=tuple(sorted(incoming[instance_id])),
             outgoing_resources=tuple(sorted(outgoing[instance_id])),
@@ -197,12 +258,17 @@ def compile_scenario(options, asset_root=ASSET_ROOT):
     for spec in modules.values():
         if spec.role != "generator":
             continue
-        spec.attributes["powerOutput"] = float(
-            supply.get("power_output_kw", spec.attributes.get("powerOutput", 0.0))
-        )
-        spec.attributes["batteryCapacity"] = float(
-            supply.get("battery_capacity_kwh", spec.attributes.get("batteryCapacity", 0.0))
-        )
+        # An assigned model keeps its own values; the scenario supply settings
+        # only fill what the model does not give.
+        from_model = model_keys[spec.instance_id]
+        if "powerOutput" not in from_model:
+            spec.attributes["powerOutput"] = float(
+                supply.get("power_output_kw", spec.attributes.get("powerOutput", 0.0))
+            )
+        if "batteryCapacity" not in from_model:
+            spec.attributes["batteryCapacity"] = float(
+                supply.get("battery_capacity_kwh", spec.attributes.get("batteryCapacity", 0.0))
+            )
         spec.attributes["batteryCharge"] = float(
             supply.get(
                 "initial_battery_charge_kwh",
@@ -213,6 +279,13 @@ def compile_scenario(options, asset_root=ASSET_ROOT):
             raise ValueError("Initial battery charge must be between 0 and battery capacity")
 
     rover_types = {route.rover_type for route in routes}
+    rover_models = {}
+    for rover_id, rover_type in rover_ids.items():
+        if rover_id in assignments:
+            ref, values = _load_library_model(
+                assignments[rover_id], rover_type, rover_id, library_root
+            )
+            rover_models[rover_id] = {"ref": ref, "attributes": values}
     return ScenarioBlueprint(
         modules=modules,
         routes=tuple(routes),
@@ -236,6 +309,7 @@ def compile_scenario(options, asset_root=ASSET_ROOT):
             )
             for rover_type in rover_types
         },
+        rover_models=rover_models,
     )
 
 
@@ -364,7 +438,9 @@ def validate_generic_scenario(options, raise_error=True, asset_root=ASSET_ROOT):
         rover_type = assigned_routes[0].rover_type
         equations = _module_equations(builder, rover_id, rover_type)
         flows = {route.flow for route in assigned_routes}
-        rover_inputs = set(blueprint.rover_attributes.get(rover_type, {})) | {
+        rover_inputs = set(blueprint.rover_attributes.get(rover_type, {})) | set(
+            blueprint.rover_models.get(rover_id, {}).get("attributes", {})
+        ) | {
             "SimulationTime",
             "Distance",
             "CargoMass",
@@ -452,10 +528,29 @@ def validate_generic_scenario(options, raise_error=True, asset_root=ASSET_ROOT):
             if module.role == "generator" and module.instance_id not in outgoing_power:
                 messages.append(f"[WARNING] {module.instance_id} has no outgoing power interface.")
 
+    messages.extend(_compatibility_messages(blueprint, config))
+
     errors = [message for message in messages if message.startswith("[ERROR]")]
     if errors and raise_error:
         raise ValueError("\n".join(errors))
     return messages
+
+
+def _compatibility_messages(blueprint, config):
+    """Plan step e: when library models are assigned, check that connected modules fit together."""
+    has_models = blueprint.rover_models or any(spec.model_ref for spec in blueprint.modules.values())
+    if not has_models:
+        return []
+    from S24.library.compatibility import check_network, network_from_blueprint  # lazy, like the store
+
+    root = config.get("scenario", {}).get("library_repo_root")
+    root = Path(root) if root else None
+    report = check_network(network_from_blueprint(blueprint, root=root), root=root)
+    return [
+        f"[WARNING] Compatibility ({check.status}): {check.title}. {check.reason}."
+        for check in report.checks
+        if check.status in ("missing_port", "insufficient", "uncertain")
+    ]
 
 
 class GenericModuleRuntime:
@@ -631,6 +726,7 @@ class GenericModuleRuntime:
         return {
             "Name": self.spec.instance_id,
             "Module_Type": self.spec.module_type,
+            "Model": self.spec.model_ref,
             "Role": self.spec.role,
             "Inventory": {
                 resource: round(container.level, 6)
@@ -651,7 +747,10 @@ class GenericRoverRuntime:
         self.rover_id = rover_id
         self.rover_type = rover_type
         self.equations = equations
-        self.attributes = attributes
+        model = blueprint.rover_models.get(rover_id, {})
+        self.model_ref = model.get("ref", "")
+        self.model_attributes = dict(model.get("attributes", {}))
+        self.attributes = {**attributes, **self.model_attributes}
         self.blueprint = blueprint
         self.event_log = event_log
         self.distance_km = 0.0
@@ -662,6 +761,8 @@ class GenericRoverRuntime:
         self.pending_energy_kwh = 0.0
 
     def capacity_for_flow(self, flow):
+        if "maxCapacity" in self.model_attributes:
+            return max(0.0, self.model_attributes["maxCapacity"])
         return max(
             0.0,
             float(self.blueprint.rover_capacity_by_flow_kg.get(
@@ -669,15 +770,26 @@ class GenericRoverRuntime:
             )),
         )
 
+    @property
+    def hours_per_km(self):
+        return self.model_attributes.get("hoursPerKm", self.blueprint.travel_time_hr_per_km)
+
+    @property
+    def energy_per_km_per_kg(self):
+        return self.model_attributes.get(
+            "energyPerKmPerKg", self.blueprint.energy_kwh_per_km_per_kg
+        )
+
     def context(self, cargo=0.0, distance=None, flow=None):
+        default_capacity = self.model_attributes.get("maxCapacity", self.blueprint.rover_capacity_kg)
         return {
             **self.attributes,
             "SimulationTime": float(self.env.now),
             "Distance": self.distance_km if distance is None else float(distance),
             "CargoMass": float(cargo),
-            "RoverCapacity": self.capacity_for_flow(flow) if flow else self.blueprint.rover_capacity_kg,
-            "hoursPerKm": self.blueprint.travel_time_hr_per_km,
-            "energyPerKmPerKg": self.blueprint.energy_kwh_per_km_per_kg,
+            "RoverCapacity": self.capacity_for_flow(flow) if flow else default_capacity,
+            "hoursPerKm": self.hours_per_km,
+            "energyPerKmPerKg": self.energy_per_km_per_kg,
             "ResourceIn": float(cargo),
         }
 
@@ -707,7 +819,7 @@ class GenericRoverRuntime:
                     MIN_EVENT_DT_HR,
                     outputs.get(
                         "TravelTime",
-                        route.distance_km * self.blueprint.travel_time_hr_per_km,
+                        route.distance_km * self.hours_per_km,
                     ),
                 )
                 delivered = min(cargo, max(0.0, outputs.get(f"{route.flow}Out", cargo)))
@@ -716,14 +828,14 @@ class GenericRoverRuntime:
                     outbound_energy = (
                         route.distance_km
                         * cargo
-                        * self.blueprint.energy_kwh_per_km_per_kg
+                        * self.energy_per_km_per_kg
                     )
                 return_outputs = self.transport_outputs(route, 0.0)
                 return_time = max(
                     MIN_EVENT_DT_HR,
                     return_outputs.get(
                         "TravelTime",
-                        route.distance_km * self.blueprint.travel_time_hr_per_km,
+                        route.distance_km * self.hours_per_km,
                     ),
                 )
                 return_energy = return_outputs.get("EnergyConsumed")
@@ -759,6 +871,7 @@ class GenericRoverRuntime:
         return {
             "Name": self.rover_id,
             "Module_Type": self.rover_type,
+            "Model": self.model_ref,
             "Role": "transporter",
             "Trips": self.trips,
             "Distance_Traveled_km": round(self.distance_km, 6),
@@ -830,6 +943,12 @@ class GenericPowerRuntime:
     def _model_demand_kw(self, module):
         models = self.blueprint.power_config.get("module_models", {})
         model = models.get(module.spec.instance_id, models.get(module.spec.module_type))
+        rate = module.spec.attributes.get("constantPowerRate")
+        if module.spec.model_ref and rate is not None and (
+            not model or model.get("mode", "average") == "average"
+        ):
+            # An assigned library model gives its own continuous power demand.
+            return max(0.0, rate)
         modeled = self._demand_from_model(model, module.context())
         if modeled is not None:
             return modeled
@@ -1015,6 +1134,10 @@ def run_generic_scenario(
             module_id: module.snapshot() for module_id, module in modules.items()
         },
         "Rovers": {rover_id: rover.snapshot() for rover_id, rover in rovers.items()},
+        "Library_Models": {
+            **{module_id: spec.model_ref for module_id, spec in blueprint.modules.items() if spec.model_ref},
+            **{rover_id: model["ref"] for rover_id, model in blueprint.rover_models.items()},
+        },
         "Resource_Flows": {
             flow: {
                 "Unit": flow_units.get(flow, "kg"),
