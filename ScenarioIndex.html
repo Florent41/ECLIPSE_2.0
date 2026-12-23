@@ -8384,6 +8384,7 @@ function getScenarioValidationMessages() {
 
   if (missingPlacements.length) errors.push(`Missing placement: ${missingPlacements.join(', ')}`);
   getRoverPayloadCapacityErrors().forEach(message => errors.push(message));
+  getLibraryModelChoiceErrors().forEach(message => errors.push(message));
   if (ignorePower) {
     infos.push(isManualNoPowerMode()
       ? 'Energy-Unconstrained Mode: manually enabled in Step 2, so DES treats energy as unlimited and ignores power interfaces, power demand, and power supply.'
@@ -14600,9 +14601,11 @@ let up42MoonImg = null;
 
   // ── Library models per module type ("Match model to module", first version) ──
   // The page reads clean_database/library/index.json (written by S24/library/store.py).
-  // Choosing a model for a type replaces that type's SysML values everywhere in the page
-  // (DES settings in section 5 follow). Run DES sends the choice as library_models; the
-  // workflow writes each model into the scenario SysML and JSON before simulating.
+  // Module values come from the chosen library model only (user decision, Dec 23, 2026):
+  // the chosen model replaces that type's SysML values everywhere in the page, DES controls
+  // fed by a model value are locked to it, and Run DES is refused for a module without a
+  // complete model. Run DES sends the choice as library_models; the workflow checks it,
+  // writes each model into the scenario SysML and JSON, and applies its values.
   const LIBRARY_INDEX_PATH = 'clean_database/library/index.json';
   var libraryIndex = null;
   var libraryIndexStatus = 'idle'; // idle | loading | ready | error
@@ -14649,10 +14652,37 @@ let up42MoonImg = null;
   }
 
   function getSelectedLibraryModel(moduleType) {
+    if (!libraryIndex) return null;
     const ref = up42Scenario?.libraryModelSelections?.[moduleType];
-    if (!ref || !libraryIndex) return null;
-    const found = findLibraryModelVersion(ref);
-    return found && found.model.module_type === moduleType ? found : null;
+    if (ref) {
+      const found = findLibraryModelVersion(ref);
+      return found && found.model.module_type === moduleType ? found : null;
+    }
+    // Module values come from a library model only: a type with a single model uses it.
+    const models = getLibraryModelsForType(moduleType);
+    return models.length === 1 ? findLibraryModelVersion(models[0].model_id) : null;
+  }
+
+  // Run DES needs, for every active module, a library model with every value its type requires.
+  function getLibraryModelChoiceErrors() {
+    if (libraryIndexStatus !== 'ready') {
+      return ['The model library is not loaded: module values come from library models only.'];
+    }
+    return getDesActiveNodes().flatMap(moduleType => {
+      const required = libraryIndex?.required_values?.[moduleType];
+      if (!required) return [`${moduleType}: no library module type of this name, so no library model can give its values.`];
+      const selected = getSelectedLibraryModel(moduleType);
+      if (!selected) {
+        return [getLibraryModelsForType(moduleType).length
+          ? `${moduleType}: choose a library model.`
+          : `${moduleType}: no library model of this type yet. Submit one to the library.`];
+      }
+      const values = selected.entry?.values || {};
+      const missing = required.filter(spec => !(spec.name in values));
+      return missing.length
+        ? [`${moduleType}: library model ${selected.ref} has no value for ${missing.map(spec => `${spec.name} (${spec.unit})`).join(', ')}.`]
+        : [];
+    });
   }
 
   // Numeric values the model gives for its own attributes (not dimensions, not ranges).
@@ -14692,12 +14722,11 @@ let up42MoonImg = null;
     }
     const models = getLibraryModelsForType(moduleType);
     if (!models.length) {
-      return `<div style="${box}">Library: no ${escapeHtml(moduleType)} model yet.</div>`;
+      return `<div style="${box}color:#ff7a8a;">Library: no ${escapeHtml(moduleType)} model yet. Run DES needs one: module values come from library models only.</div>`;
     }
     const selectedRef = getSelectedLibraryModel(moduleType)?.ref || '';
-    const sysmlModel = sysmlPartsCache[moduleType]?.metadata?.libraryModel;
     const options = [
-      `<option value="">SysML values${sysmlModel ? ` (${escapeHtml(sysmlModel)})` : ''}</option>`,
+      ...(selectedRef ? [] : ['<option value="" selected disabled>Choose a model</option>']),
       ...models.flatMap(model => [...(model.versions || [])].reverse().map(entry => {
         const ref = `${model.model_id}@${entry.version}`;
         return `<option value="${escapeHtml(ref)}" ${ref === selectedRef ? 'selected' : ''}>${escapeHtml(model.model_name)} · ${escapeHtml(shortProviderName(model.provider))} · ${escapeHtml(entry.version)}</option>`;
@@ -14705,7 +14734,7 @@ let up42MoonImg = null;
     ].join('');
     const selected = getSelectedLibraryModel(moduleType);
     const summary = selected
-      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">Written into the scenario SysML when you run the DES.</span></div>`
+      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">The DES takes this module's values from this model only. Written into the scenario SysML when you run the DES.</span></div>`
       : '';
     return `<label style="display:grid;grid-template-columns:auto minmax(110px,1fr);gap:7px;align-items:center;${box}">
         Library model
@@ -14745,11 +14774,11 @@ let up42MoonImg = null;
 
   // Library models chosen in the page for the modules of this run: {moduleType: "model_id@vN"}.
   function getLibraryModelsForRun(activeNodes) {
-    const active = new Set(activeNodes || []);
+    const types = (activeNodes || []).length ? activeNodes : Object.keys(getLibraryModelSelections());
     const chosen = {};
-    Object.keys(getLibraryModelSelections()).forEach(moduleType => {
+    types.forEach(moduleType => {
       const selected = getSelectedLibraryModel(moduleType);
-      if (selected && (!active.size || active.has(moduleType))) chosen[moduleType] = selected.ref;
+      if (selected) chosen[moduleType] = selected.ref;
     });
     return chosen;
   }
@@ -14902,6 +14931,56 @@ let up42MoonImg = null;
     renderDesFleetSummary();
     renderRoverPayloadControls();
     renderScenarioPowerModels();
+    applyLibraryModelLocks();
+  }
+
+  // DES controls fed by a library model value. When the module has a chosen model, the
+  // control shows the model value and is locked: module values come from the model only.
+  // The Run DES workflow applies the same values (S24/library/scenario_overrides.py).
+  const LIBRARY_LOCKED_CONTROLS = {
+    desRoverEnergy: {types: ['RegolithRover', 'LOXRover'], attribute: 'energyPerKmPerKg',
+      fromModel: value => value, label: value => Number(value).toFixed(5)},
+    desRoverTravel: {types: ['RegolithRover', 'LOXRover'], attribute: 'hoursPerKm',
+      fromModel: value => (value > 0 ? 1 / value : NaN), label: value => `${Number(value).toFixed(2)} km/h`},
+    desProcessRate: {types: ['ISRUPlant'], attribute: 'processingRate',
+      fromModel: value => value, label: value => `${Math.round(Number(value))} kg/hr`},
+    desConversionEfficiency: {types: ['ISRUPlant'], attribute: 'conversionEfficiency', fromModel: value => value},
+    desSolarPowerOutput: {types: ['SolarPowerSystem'], attribute: 'powerOutput', fromModel: value => value},
+    desSolarBatteryCapacity: {types: ['SolarPowerSystem'], attribute: 'batteryCapacity', fromModel: value => value},
+    desSolarInitialCharge: {types: ['SolarPowerSystem'], attribute: 'batteryCharge', fromModel: value => value},
+  };
+
+  function applyLibraryModelLocks() {
+    const active = new Set(getDesActiveNodes());
+    Object.entries(LIBRARY_LOCKED_CONTROLS).forEach(([inputId, spec]) => {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const sources = spec.types
+        .filter(type => !active.size || active.has(type))
+        .map(type => ({type, selected: getSelectedLibraryModel(type)}))
+        .filter(item => item.selected && item.selected.entry?.values?.[spec.attribute]?.value != null);
+      const locked = sources.length > 0;
+      input.disabled = locked;
+      if (!locked) {
+        input.removeAttribute('title');
+        return;
+      }
+      const value = spec.fromModel(Number(sources[0].selected.entry.values[spec.attribute].value));
+      if (Number.isFinite(value)) {
+        if (input.type === 'range') {
+          input.step = 'any';  // the model value is shown as is, not rounded to the slider step
+          setRangeValue(input, value);
+        }
+        else input.value = String(value);
+        const label = document.getElementById(`${inputId}Val`);
+        if (label && spec.label) label.textContent = spec.label(input.value);
+      }
+      input.title = `Library model value: ${sources.map(item => `${item.type} ${item.selected.ref}`).join(', ')}`;
+      const note = document.getElementById(`${inputId}ModuleNote`);
+      if (note) {
+        note.innerHTML = `<span style="color:var(--text3);">From library model ${sources.map(item => `${escapeHtml(item.type)}: ${escapeHtml(item.selected.model.model_name)} ${escapeHtml(item.selected.entry.version)}`).join(', ')}. Locked; in the DES each rover type uses its own model value.</span>`;
+      }
+    });
   }
 
   function initDesNodes() {
@@ -14957,10 +15036,12 @@ let up42MoonImg = null;
       // Module value first (rover maxCapacity), then an explicit user override.
       const capacity = getRoverModuleCapacity(key);
       const override = getModuleValueOverrides()[`roverPayload.${key}`];
-      const value = Math.max(0, Number(override ?? (Number.isFinite(capacity) ? capacity : 4000)));
+      // With a library model, the payload per trip is the model capacity and cannot be changed.
+      const locked = !!getSelectedLibraryModel(definition.roverType) && Number.isFinite(capacity);
+      const value = Math.max(0, Number(locked ? capacity : (override ?? (Number.isFinite(capacity) ? capacity : 4000))));
       up42Scenario.roverPayloadsKg[key] = value;
       return `<label style="padding:8px;border:1px solid var(--border2);border-radius:7px;font-size:10px;color:var(--text2);line-height:1.4;">${escapeHtml(definition.flow)} rover payload <small style="color:${getFlowColor(definition.flow)};">[${escapeHtml(definition.roverType)}]</small>
-        <input type="number" min="0" step="100" value="${value}" data-rover-payload-flow="${escapeHtml(key)}" oninput="setRoverPayloadForFlow('${jsString(key)}',this.value)" style="width:100%;margin-top:5px;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:5px;padding:6px;">
+        <input type="number" min="0" step="100" value="${value}" ${locked ? 'disabled title="Library model value"' : ''} data-rover-payload-flow="${escapeHtml(key)}" oninput="setRoverPayloadForFlow('${jsString(key)}',this.value)" style="width:100%;margin-top:5px;background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:5px;padding:6px;">
         <span style="display:block;font-size:9px;color:var(--text3);margin-top:4px;">Maximum ${escapeHtml(definition.flow)} mass transported per trip, in kg.</span>
         <span data-rover-payload-note="${escapeHtml(key)}" style="display:block;font-size:9px;margin-top:3px;">${renderRoverPayloadNote(key, value)}</span>
       </label>`;

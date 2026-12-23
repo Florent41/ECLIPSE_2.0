@@ -63,6 +63,27 @@ class PageTests(unittest.TestCase):
         self.assertIn("const libraryModelsForRun = getLibraryModelsForRun(activeNodes);", PAGE)
         self.assertIn("library_models: JSON.stringify(libraryModelsForRun)", PAGE)
 
+    def test_module_values_come_from_library_models_only(self):
+        # No "SysML values" choice; a type with a single model uses it.
+        self.assertNotIn('<option value="">SysML values', PAGE)
+        self.assertIn("return models.length === 1 ? findLibraryModelVersion(models[0].model_id) : null;", PAGE)
+        # Run DES is refused for a module without a model, or with a model lacking a required value.
+        self.assertIn("getLibraryModelChoiceErrors().forEach(message => errors.push(message));", PAGE)
+        self.assertIn("libraryIndex?.required_values?.[moduleType]", PAGE)
+        # Controls fed by a model value are locked to it.
+        locks = re.search(r"const LIBRARY_LOCKED_CONTROLS = \{(.*?)\n  \};", PAGE, re.S).group(1)
+        for control in ("desRoverEnergy", "desRoverTravel", "desProcessRate", "desConversionEfficiency",
+                        "desSolarPowerOutput", "desSolarBatteryCapacity", "desSolarInitialCharge"):
+            self.assertIn(control + ":", locks)
+        self.assertIn("input.disabled = locked;", PAGE)
+        self.assertIn("const locked = !!getSelectedLibraryModel(definition.roverType)", PAGE)
+
+    def test_index_lists_the_values_each_type_requires(self):
+        index = json.loads((ROOT / "clean_database" / "library" / "index.json").read_text(encoding="utf-8"))
+        names = {spec["name"] for spec in index["required_values"]["RegolithRover"]}
+        self.assertEqual(names, {"batteryCapacity", "maxCapacity", "energyPerKmPerKg", "hoursPerKm"})
+        self.assertEqual(index["required_values"]["PropellantDepot"], [])
+
 
 class WorkflowTests(unittest.TestCase):
     def test_workflow_accepts_and_writes_library_models(self):
