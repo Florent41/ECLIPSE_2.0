@@ -1,12 +1,12 @@
 # Target pipeline: status and next steps
 
-*Handoff for an agent picking up the work. State on Dec 22, 2026. Branch `florent-pipeline` (created from arthur12-ux `main`, with `library-ingestion` merged in).*
+*Handoff for an agent picking up the work. State on Dec 23, 2026. Branch `florent-next`, created from `florent-pipeline` (itself created from arthur12-ux `main`, with `library-ingestion` merged in).*
 *Deadline for the team: January 12, 2027.*
 
 ## How to work on this repository
 
-- Work on branch `florent-pipeline`. Never commit to `main`. `library-ingestion` is kept as an archive.
-- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change. Florent41 cannot push to `origin` (arthur12-ux/ECLIPSE_2.0, the team repository): work reaches it by pull request from `Florent41:florent-pipeline` to `arthur12-ux:main`. Open pull request: https://github.com/arthur12-ux/ECLIPSE_2.0/pull/2. Pushes to `florent-pipeline` update it. Keep the team's `ISRU_Mission` scenario files as they are on `main`: do not commit a Run Graph output of the fork for it.
+- Work on branch `florent-next`. `florent-pipeline` is under review in pull request #2: commit to it only to answer a review comment, then merge `florent-pipeline` into `florent-next`. Once #2 is merged, merge `origin/main` into `florent-next` and open the next pull request from it. Never commit to `main`. `library-ingestion` is kept as an archive.
+- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change. Florent41 cannot push to `origin` (arthur12-ux/ECLIPSE_2.0, the team repository): work reaches it by pull request from `Florent41:florent-pipeline` to `arthur12-ux:main`. Open pull request: https://github.com/arthur12-ux/ECLIPSE_2.0/pull/2. Pushes to `florent-pipeline` update it; pushes to `florent-next` do not. Keep the team's `ISRU_Mission` scenario files as they are on `main`: do not commit a Run Graph output of the fork for it.
 - GitHub Actions on the fork may also commit to this branch (bot "chore: update SysML JSON + graph"). Run `git pull --ff-only fork florent-pipeline` before each push.
 - When Arthur updates `main`: `git fetch origin`, then `git merge origin/main`, resolve conflicts, run the tests and push.
 - Tests: `python -X utf8 -m pytest tests -q`. Without `-X utf8`, tests that read `ScenarioIndex.html` fail on Windows. Six failures are known on Arthur's `main` too: 4 in `test_isru_runtime` (Windows temp directories), `test_step_three_remembers_catalog_choices_and_can_publish_one_cad` and `test_comparison_keeps_selection_baseline_and_the_two_views` (page text changed in main).
@@ -34,7 +34,7 @@
 | 1 Submit a model | Partial | `python -m S24.library.store` handles reading (`readers.py`), the gatekeeper (`gatekeeper.py`), versioned storage (`modules/<model_id>/versions/vN/`, refs written `model_id@vN`) and `clean_database/library/index.json`. Command line only. Page section "3. Model Submission" uploads CAD only. |
 | 2 Create a scenario | Partial | Run Graph (`run_graph.yml`) parses the scenario SysML into `clean_database/json/<scenario>/` and `graph.json`. The page then lists the parts it finds as cards in "2. Mission Network Activation", with on/off per card. Counts come from `instance_counts` and `roverCounts`. Placement and routes are set in "4. Urban Planning", and the DES needs them. |
 | 3 Choose a model per type | First version (5b3d619) | Section 2 has a picker per type (`renderLibraryModelPicker` in `ScenarioIndex.html`), saved as `libraryModelSelections`. The page does not use `S24/library/query.py` (ranking) or `S24/library/compatibility.py`. Choices are per type, not per instance. |
-| 4 Run DES | Exists | `run_des.yml` runs `S24/DES_pipeline_version/scenario_runner.py`. The `library_models` input writes the chosen model into the scenario SysML through `write_model_to_scenario`. **Not checked:** no run with a library model has been done end to end yet. |
+| 4 Run DES | Exists | `run_des.yml` runs `S24/DES_pipeline_version/scenario_runner.py`. The `library_models` input writes the chosen model into the scenario SysML through `write_model_to_scenario`. Run locally on Dec 23 (see "Step 1 result" below): `library_models` reaches `des_results.json` and the model values change the results. **Not checked:** a run on GitHub Actions. |
 | 5 Outputs | Partial | `outputs/scenarios/<slug>/des_results.json` is shown in the page as metric cards, time series and a saved-scenario comparison. Requirement verdicts are missing. |
 
 Library content: 3 models, all at v1. Two `RegolithRover` models (`lunar-mobility-lab-lml-hauler-r-35`, `regolith-haulage-inc-rhi-mule-m-50`) and one `HabitationModule` model (`habitat-systems-co-hsc-surface-habitat-h-4`).
@@ -119,7 +119,18 @@ Ask before building anything that depends on them.
 
 None of these has started. On Dec 22 the user asked to stop code changes until the pipeline was clear, so confirm with them before starting.
 
-1. **Run DES end to end with a library model** from the page on the fork, and check that `library_models` appears in `des_results.json`. This needs no decision.
+1. **Run DES end to end with a library model.** Done locally on Dec 23; a run on GitHub Actions is still to do (see below).
+
+### Step 1 result (Dec 23, local run)
+
+Method: the Python of the "Run DES simulation" step of `run_des.yml` was extracted and run as is, in a separate worktree of commit f2c61fe, on `ISRU_Mission` with `active_nodes = []` (taken from `graph.json`) and no Urban Planning payload. The USD and commit steps were not run.
+
+- `library_models` reaches `des_results.json`, as `{part: "model_id@vN"}`, also when the run fails.
+- With `scenario.json_asset_root` set to the scenario assets (the page sends it), the model values change the results. With `HabitationModule = habitat-systems-co-hsc-surface-habitat-h-4@v1` and `RegolithRover = lunar-mobility-lab-lml-hauler-r-35@v1`, against the same run without models: habitat energy 315 → 267.8 kWh (5 → 4.2 kW), rover battery capacity 100 → 120 kWh, `Total_System_Demand_kWh` 885.82 → 838.62.
+- Without `json_asset_root` (empty `scenario_config`, for example a manual dispatch), the ISRU engine reads the assets of `ECLIPSE_Project` (`ImportUtility.data_from_json`). The model is written into the scenario, but the results do not change.
+- Rover capacity, energy per km and speed come from `scenario_config.rovers`, not from the asset. The page fills them from the chosen model (`getSysmlPartData` overlays the library values), so the model counts only through the page.
+- **Blocking for `lml-hauler-r-35`:** its capacity is 3500 kg, and the regolith payload stays at 4000 kg (`up42Scenario.roverPayloadsKg`, a fixed default). The run ends with `status: error`, "Regolith rover load (4000.0 kg) exceeds rover capacity (3500.0 kg)". The page shows the warning next to the payload, but does not lower the payload or block Run DES. To decide: payload follows the capacity of the chosen model, or Run DES is blocked (compatibility, step 2 below).
+- The run rewrites `ISRU_Mission.sysml`, its JSON, the asset, `graph.json` and `library/log.jsonl`, and the workflow commits them. `urban_planning`, `scenario_logic` and the connections of the JSON are kept. A run on the fork must therefore use a throwaway branch or a copy of the scenario, so the team's `ISRU_Mission` stays as on `main`.
 2. **Show compatibility in the page at step 3.** Add a badge per connection that blocks or flags, following point 2, using `compatibility.py` (a JSON produced by a workflow, or a port of the logic to JS). Then gate Run DES on the blocking cases.
 3. **Move model choices out of the SysML.** `run_des.yml` should overlay library values on the assets and the JSON, not on the `.sysml`. Depends on decision 2.
 4. **Parse the requirement packages** and write `requirements_status.json`: static checks at step 3, result checks at step 5. Needs the variable → output mapping and decision 5.
@@ -131,5 +142,5 @@ None of these has started. On Dec 22 the user asked to stop code changes until t
 
 - Elizabeth's template format for ports and interfaces.
 - Whether MSOSA needs a Mission X SysML filled with values.
-- A Run DES with `library_models`, end to end.
+- A Run DES with `library_models` on GitHub Actions (checked locally only), and the USD scene step after it.
 - `chillingPowerPerKgLox = 0.31 kW/kg` seems to have a wrong unit: it gives about 15.5 MW at peak. It was reported to the user, not fixed.
