@@ -322,3 +322,51 @@ def _same(a, b) -> bool:
         return abs(float(a) - float(b)) <= _TOLERANCE * max(1.0, abs(float(a)))
     except (TypeError, ValueError):
         return a == b
+
+
+def check_before_run(scenario_json_path, sysml_file, models: Dict[str, LibraryModel], root=None) -> dict:
+    """Step 3 checks again before the DES runs, as the page shows them.
+
+    Compatibility (S24/library/compatibility.py) of the scenario logic stored in the
+    scenario JSON (placed instances, SysML interfaces, rover routes) with each type's
+    chosen model; static requirements of the SysML (S24/sysml/requirements.py) against
+    the models. Returns ``{"compatibility", "static_requirements", "errors", "warnings"}``:
+    a link that cannot exist (status in ``BLOCKING``) is an error; rate gaps and broken
+    static requirements are warnings (flag, not block: design point 2, decision 4).
+    """
+    from pathlib import Path
+
+    from S24.library.compatibility import BLOCKING, check_network, network_from_scenario_logic
+    from S24.sysml.requirements import check_static, read_requirements
+
+    out = {"compatibility": None, "static_requirements": [], "errors": [], "warnings": []}
+    refs = {part: model.ref for part, model in models.items()}
+    path = Path(scenario_json_path)
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    logic = data.get("scenario_logic") or {}
+    if logic.get("instances"):
+        parts = {part.get("name"): part for part in data.get("parts", []) if part.get("name")}
+        report = check_network(network_from_scenario_logic(logic, refs, parts=parts, root=root), root=root)
+        out["compatibility"] = report.to_dict()
+        for check in report.checks:
+            text = f"Compatibility ({check.status}): {check.title}: {check.reason}"
+            if check.status in BLOCKING:
+                out["errors"].append(f"[ERROR] {text}")
+            elif check.status == "surplus":
+                out["warnings"].append(f"[INFO] {text}")
+            elif check.status != "compatible":
+                out["warnings"].append(f"[WARNING] {text}")
+    else:
+        out["warnings"].append("[WARNING] Compatibility not checked: the scenario has no Urban Planning "
+                               "scenario logic (placed modules and routes).")
+
+    sysml_path = Path(sysml_file)
+    if sysml_path.is_file():
+        values = {part: (model.ref, {v.name: v.value for v in model.all_values()}) for part, model in models.items()}
+        checks = check_static(read_requirements(sysml_path, root), values)
+        out["static_requirements"] = [check.to_dict() for check in checks]
+        out["warnings"].extend(f"[WARNING] Requirement not met: {check.message}"
+                               for check in checks if check.status == "not_met")
+        out["warnings"].extend(f"[WARNING] Requirement not checked: {check.message}"
+                               for check in checks if check.status == "no_value")
+    return out

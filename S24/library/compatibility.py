@@ -49,7 +49,10 @@ from S24.library.schema import load_module_schema
 
 RULES_FILE = "flow_rates.json"
 STATUSES = ("missing_port", "insufficient", "uncertain", "unrated", "surplus", "compatible")
-FAILING = {"missing_port", "insufficient"}
+FAILING = {"missing_port", "insufficient"}  # the command line fails on these (exit code 2)
+# Target pipeline, design point 2: block only when the link cannot physically exist; a rate
+# gap is flagged, since the DES measures it. The web page and Run DES block on these.
+BLOCKING = {"missing_port"}
 SURPLUS_RATIO = 2.0  # supply at least this many times the need counts as surplus
 _PORT_RE = re.compile(r"_(?P<flow>[A-Za-z0-9]+?)Port(?P<dir>InOut|In|Out)(?:To(?P<to>\w+))?$")
 
@@ -592,6 +595,74 @@ def network_from_mission(path, *, assignments: Optional[Dict[str, str]] = None,
     for node_id, ref in (assignments or {}).items():
         network = assign_model(network, node_id, ref, root)
     return network
+
+
+def network_from_scenario_logic(logic: dict, models: Dict[str, str], *, parts: Optional[Dict[str, dict]] = None,
+                                root: Optional[Path] = None) -> Network:
+    """Network of the web page's scenario logic (Urban Planning payload ``scenario_logic``).
+
+    Same data as the page's compatibility badges (ScenarioIndex.html, "Compatibility engine"):
+    placed ``instances``, ``sysml_interfaces`` (direct links, expanded to instances) and
+    ``resource_routes`` (rover links with their drawn distance). Module values come from the
+    chosen library model of each type only (``models``: module type -> model ref); ports from
+    the scenario part (``parts``) when it lists them, otherwise from the library schema.
+    """
+    parts = parts or {}
+    instance_types = {
+        str(item.get("id")): str(item.get("type") or _base_type(item.get("id")))
+        for item in logic.get("instances") or [] if item.get("placed", True) and item.get("id")
+    }
+    routes = [route for route in logic.get("resource_routes") or [] if route.get("from") and route.get("to")]
+    for route in routes:
+        if route.get("rover_id"):
+            instance_types.setdefault(str(route["rover_id"]), str(route.get("rover_type") or _base_type(route["rover_id"])))
+    resolved = {module_type: model_values(ref, root) for module_type, ref in (models or {}).items() if ref}
+
+    def make_node(node_id, module_type):
+        part = parts.get(module_type) or {}
+        if part.get("ports"):
+            parsed = [parse_port(p.get("name", ""), p.get("direction")) for p in part["ports"]]
+            ports = [p for p in parsed if p]
+        else:
+            ports = schema_ports(module_type, root)
+        ref, _, values = resolved.get(module_type, ("", "", {}))
+        return Node(node_id, module_type, dict(values), ref, ports)
+
+    nodes = {node_id: make_node(node_id, module_type) for node_id, module_type in instance_types.items()}
+    links = []
+    for index, interface in enumerate(logic.get("sysml_interfaces") or [], start=1):
+        flow = str(interface.get("flow") or "")
+        ends = [(interface.get("from_port"), interface.get("from_instances") or []),
+                (interface.get("to_port"), interface.get("to_instances") or [])]
+
+        def is_out(port_name):
+            port = parse_port(str(port_name or ""))
+            return bool(port and "out" in port.directions and "in" not in port.directions)
+        if is_out(ends[1][0]) and not is_out(ends[0][0]):
+            ends.reverse()  # the end with an out port supplies
+        link_id = str(interface.get("id") or f"interface_{index}")
+        for src in ends[0][1]:
+            for dst in ends[1][1]:
+                links.append(Link(link_id, flow, str(src), str(dst)))
+    for index, route in enumerate(routes, start=1):
+        distance = route.get("distance_km")
+        links.append(Link(str(route.get("id") or f"route_{index}"), str(route.get("flow") or ""),
+                          str(route["from"]), str(route["to"]), str(route.get("rover_id") or ""),
+                          float(distance) if distance else None))
+    return Network("scenario", nodes, links)
+
+
+def page_compatibility_data(root: Optional[Path] = None) -> dict:
+    """Rate rules and ports per module type, for the page (written into the library index)."""
+    from S24.library.schema import list_module_types
+
+    ports = {}
+    for module_type in list_module_types(root):
+        ports[module_type] = [
+            {"name": port.name, "flow": port.flow, "directions": sorted(port.directions), "to_type": port.to_type}
+            for port in schema_ports(module_type, root) or []
+        ]
+    return {"surplus_ratio": SURPLUS_RATIO, "blocking": sorted(BLOCKING), "rules": load_rules(root), "ports": ports}
 
 
 def _base_type(instance_id) -> str:

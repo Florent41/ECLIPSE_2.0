@@ -166,6 +166,224 @@
       }
     ]
   },
+  "compatibility": {
+    "surplus_ratio": 2.0,
+    "blocking": [
+      "missing_port"
+    ],
+    "rules": {
+      "SolarPowerSystem": {
+        "Power": {
+          "supplies": {
+            "value": "powerOutput * powerDegradationFactor",
+            "unit": "kW",
+            "defaults": {
+              "powerDegradationFactor": 1
+            }
+          }
+        }
+      },
+      "HabitationModule": {
+        "Power": {
+          "needs": {
+            "value": "constantPowerRate",
+            "unit": "kW"
+          }
+        }
+      },
+      "LaunchLandingZone": {
+        "Power": {
+          "needs": {
+            "min": "utilitiesPowerRate",
+            "max": "utilitiesPowerRate + chillingPowerPerKgLox * loxCapacity",
+            "unit": "kW",
+            "note": "chilling power grows with the LOX stock, up to loxCapacity"
+          }
+        }
+      },
+      "ISRUPlant": {
+        "Regolith": {
+          "needs": {
+            "value": "processingRate",
+            "unit": "kg/h"
+          }
+        },
+        "LOX": {
+          "supplies": {
+            "value": "processingRate * conversionEfficiency",
+            "unit": "kg/h",
+            "note": "at full processing rate"
+          }
+        }
+      },
+      "RegolithRover": {
+        "Regolith": {
+          "carries": {
+            "value": "maxCapacity / (2 * distance_km * hoursPerKm)",
+            "unit": "kg/h",
+            "note": "full outbound, empty return, no loading time"
+          }
+        }
+      },
+      "LOXRover": {
+        "LOX": {
+          "carries": {
+            "value": "maxCapacity / (2 * distance_km * hoursPerKm)",
+            "unit": "kg/h",
+            "note": "full outbound, empty return, no loading time"
+          }
+        }
+      }
+    },
+    "ports": {
+      "HabitationModule": [
+        {
+          "name": "Habitation_PowerPortIn",
+          "flow": "Power",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        }
+      ],
+      "ISRUExcavation": [
+        {
+          "name": "Excavation_PowerPortIn",
+          "flow": "Power",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        },
+        {
+          "name": "Excavation_RegolithPortOut",
+          "flow": "Regolith",
+          "directions": [
+            "out"
+          ],
+          "to_type": ""
+        }
+      ],
+      "ISRUPlant": [
+        {
+          "name": "ISRU_LOXPortOut",
+          "flow": "LOX",
+          "directions": [
+            "out"
+          ],
+          "to_type": ""
+        },
+        {
+          "name": "ISRU_PowerPortIn",
+          "flow": "Power",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        },
+        {
+          "name": "ISRU_RegolithPortIn",
+          "flow": "Regolith",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        }
+      ],
+      "LOXRover": [
+        {
+          "name": "LOXRover_LOXPortInOut",
+          "flow": "LOX",
+          "directions": [
+            "in",
+            "out"
+          ],
+          "to_type": ""
+        }
+      ],
+      "LaunchLandingZone": [
+        {
+          "name": "LaunchZone_PowerPortIn",
+          "flow": "Power",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        }
+      ],
+      "PropellantDepot": [
+        {
+          "name": "Propellant_LOXPortIn",
+          "flow": "LOX",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        },
+        {
+          "name": "Propellant_PowerPortIn",
+          "flow": "Power",
+          "directions": [
+            "in"
+          ],
+          "to_type": ""
+        }
+      ],
+      "RegolithRover": [
+        {
+          "name": "RegolithRover_RegolithPortInOut",
+          "flow": "Regolith",
+          "directions": [
+            "in",
+            "out"
+          ],
+          "to_type": ""
+        }
+      ],
+      "SolarPowerSystem": [
+        {
+          "name": "Power_PowerPortOutToPropellantDepot",
+          "flow": "Power",
+          "directions": [
+            "out"
+          ],
+          "to_type": "PropellantDepot"
+        },
+        {
+          "name": "Power_PowerPortOutToISRUPlant",
+          "flow": "Power",
+          "directions": [
+            "out"
+          ],
+          "to_type": "ISRUPlant"
+        },
+        {
+          "name": "Power_PowerPortOutToHabitationModule",
+          "flow": "Power",
+          "directions": [
+            "out"
+          ],
+          "to_type": "HabitationModule"
+        },
+        {
+          "name": "Power_PowerPortOutToLaunchLandingZone",
+          "flow": "Power",
+          "directions": [
+            "out"
+          ],
+          "to_type": "LaunchLandingZone"
+        },
+        {
+          "name": "Power_PowerPortOutToISRUExcavation",
+          "flow": "Power",
+          "directions": [
+            "out"
+          ],
+          "to_type": "ISRUExcavation"
+        }
+      ]
+    }
+  },
   "models": [
     {
       "model_id": "habitat-systems-co-hsc-surface-habitat-h-4",

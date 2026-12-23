@@ -8385,6 +8385,12 @@ function getScenarioValidationMessages() {
   if (missingPlacements.length) errors.push(`Missing placement: ${missingPlacements.join(', ')}`);
   getRoverPayloadCapacityErrors().forEach(message => errors.push(message));
   getLibraryModelChoiceErrors().forEach(message => errors.push(message));
+  if (typeof getLibraryCheckMessages === 'function') {
+    const checks = getLibraryCheckMessages();
+    errors.push(...checks.errors);
+    warnings.push(...checks.warnings);
+    infos.push(...checks.infos);
+  }
   if (ignorePower) {
     infos.push(isManualNoPowerMode()
       ? 'Energy-Unconstrained Mode: manually enabled in Step 2, so DES treats energy as unlimited and ignores power interfaces, power demand, and power supply.'
@@ -10267,6 +10273,7 @@ let up42MoonImg = null;
   // by Run Graph) into the module catalog, and lists the ones missing from the module cards, off.
   async function loadSysmlModuleCatalog(slug = currentScenarioSlug) {
     if (!slug) return false;
+    if (typeof loadScenarioRequirements === 'function') loadScenarioRequirements(slug);
     const path = `clean_database/json/${encodeURIComponent(slug)}/${encodeURIComponent(slug)}.json`;
     let model = null;
     try {
@@ -14599,6 +14606,559 @@ let up42MoonImg = null;
   };
   const MODULE_VALUE_TOLERANCE = 1e-6;
 
+  // ── Compatibility engine (pure functions) ──
+  // Mirrors S24/library/compatibility.py (check_network, network_from_scenario_logic) and the
+  // static requirement check of S24/sysml/requirements.py (check_static), so step 3 shows what
+  // the command line and Run DES report. Rate rules and ports per type come from the library
+  // index ("compatibility"). tests/test_library_page_checks.py runs this block in Edge and
+  // compares it with the Python. Nothing here reads or changes the page state.
+  const COMPAT_STATUSES = ['missing_port', 'insufficient', 'uncertain', 'unrated', 'surplus', 'compatible'];
+  const COMPAT_PORT_RE = /_([A-Za-z0-9]+?)Port(InOut|In|Out)(?:To(\w+))?$/;
+
+  function compatParseExpression(source) {
+    const text = String(source || '');
+    const tokens = text.match(/\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+(?:[eE][-+]?\d+)?|[A-Za-z_]\w*|[-+*/(),]/g) || [];
+    if (tokens.join('') !== text.replace(/\s+/g, '')) throw new Error(`unsupported expression: ${text}`);
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const take = () => tokens[pos++];
+    const expect = token => { if (take() !== token) throw new Error(`expected ${token} in ${text}`); };
+    function primary() {
+      const token = take();
+      if (token === undefined) throw new Error(`unexpected end of ${text}`);
+      if (token === '(') { const node = sum(); expect(')'); return node; }
+      if (token === '-') return {op: 'neg', arg: primary()};
+      if (/^[\d.]/.test(token)) return {num: Number(token)};
+      if (/^[A-Za-z_]/.test(token)) {
+        if ((token === 'min' || token === 'max') && peek() === '(') {
+          take();
+          const args = [sum()];
+          while (peek() === ',') { take(); args.push(sum()); }
+          expect(')');
+          return {call: token, args};
+        }
+        return {name: token};
+      }
+      throw new Error(`unsupported expression element ${token} in ${text}`);
+    }
+    function product() {
+      let node = primary();
+      while (peek() === '*' || peek() === '/') { const op = take(); node = {op, left: node, right: primary()}; }
+      return node;
+    }
+    function sum() {
+      let node = product();
+      while (peek() === '+' || peek() === '-') { const op = take(); node = {op, left: node, right: product()}; }
+      return node;
+    }
+    const tree = sum();
+    if (pos !== tokens.length) throw new Error(`unsupported expression: ${text}`);
+    return tree;
+  }
+
+  function compatExpressionNames(tree, names = new Set()) {
+    if (tree.name) names.add(tree.name);
+    if (tree.arg) compatExpressionNames(tree.arg, names);
+    if (tree.left) { compatExpressionNames(tree.left, names); compatExpressionNames(tree.right, names); }
+    (tree.args || []).forEach(arg => compatExpressionNames(arg, names));
+    return names;
+  }
+
+  function compatEvaluateTree(tree, point) {
+    if (tree.num !== undefined) return tree.num;
+    if (tree.name) return point[tree.name];
+    if (tree.op === 'neg') return -compatEvaluateTree(tree.arg, point);
+    if (tree.call) return Math[tree.call](...tree.args.map(arg => compatEvaluateTree(arg, point)));
+    const a = compatEvaluateTree(tree.left, point);
+    const b = compatEvaluateTree(tree.right, point);
+    if (tree.op === '+') return a + b;
+    if (tree.op === '-') return a - b;
+    if (tree.op === '*') return a * b;
+    if (b === 0) throw Object.assign(new Error('division by zero'), {divisionByZero: true});
+    return a / b;
+  }
+
+  // Evaluated at every corner of the input ranges (exact for monotonic expressions).
+  function compatEvaluateInterval(expression, values) {
+    const tree = compatParseExpression(expression);
+    const names = [...compatExpressionNames(tree)].sort();
+    const ranged = names.filter(name => values[name].lo !== values[name].hi);
+    if (ranged.length > 10) throw new Error(`too many ranged inputs in ${expression}`);
+    const results = [];
+    for (let corner = 0; corner < (1 << ranged.length); corner++) {
+      const point = {};
+      names.forEach(name => { point[name] = values[name].lo; });
+      ranged.forEach((name, index) => { if (corner & (1 << index)) point[name] = values[name].hi; });
+      results.push(compatEvaluateTree(tree, point));
+    }
+    return {lo: Math.min(...results), hi: Math.max(...results)};
+  }
+
+  function compatNum(value) {
+    if (value === 0 || (Math.abs(value) >= 0.01 && Math.abs(value) < 1e6)) {
+      return value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+        .replace(/0+$/, '').replace(/\.$/, '');
+    }
+    return Number(value.toPrecision(3)).toString();
+  }
+
+  function compatFmt(interval, unit = '') {
+    const suffix = unit ? ` ${unit}` : '';
+    return interval.lo === interval.hi
+      ? `${compatNum(interval.lo)}${suffix}`
+      : `${compatNum(interval.lo)}–${compatNum(interval.hi)}${suffix}`;
+  }
+
+  function compatRule(rules, moduleType, flow, role) {
+    const byFlow = rules?.[moduleType] || {};
+    const name = Object.keys(byFlow).find(key => key.toLowerCase() === String(flow).toLowerCase());
+    return name ? (byFlow[name][role] || null) : null;
+  }
+
+  function compatComputeRate(rules, node, flow, role, extra = {}) {
+    const rule = compatRule(rules, node.type, flow, role);
+    if (!rule) return {rate: null, why: `no ${role} rule for ${node.type} ${flow}`};
+    const values = {};
+    Object.entries(rule.defaults || {}).forEach(([name, value]) => { values[name] = {lo: value, hi: value}; });
+    Object.assign(values, node.values);
+    Object.entries(extra).forEach(([name, value]) => { values[name] = {lo: value, hi: value}; });
+    const expressions = 'value' in rule ? [rule.value] : [rule.min, rule.max];
+    const needed = new Set(expressions.flatMap(expression => [...compatExpressionNames(compatParseExpression(expression))]));
+    const missing = [...needed].filter(name => !(name in values)).sort();
+    if (missing.length) return {rate: null, why: `${node.id} gives no ${missing.join(', ')}`};
+    try {
+      let interval;
+      if ('value' in rule) {
+        interval = compatEvaluateInterval(rule.value, values);
+      } else {
+        const low = compatEvaluateInterval(rule.min, values);
+        const high = compatEvaluateInterval(rule.max, values);
+        interval = {lo: Math.min(low.lo, high.lo), hi: Math.max(low.hi, high.hi)};
+      }
+      return {rate: {interval, unit: rule.unit || '', note: rule.note || ''}, why: ''};
+    } catch (error) {
+      if (error.divisionByZero) return {rate: null, why: `${node.id}: division by zero in the ${role} rule`};
+      return {rate: null, why: `${node.id}: ${error.message}`};
+    }
+  }
+
+  function compatParsePort(name, directions) {
+    const match = COMPAT_PORT_RE.exec(String(name || ''));
+    if (!match) return null;
+    const named = {InOut: ['in', 'out'], In: ['in'], Out: ['out']}[match[2]];
+    const given = (directions || []).map(item => String(item).toLowerCase()).filter(item => item === 'in' || item === 'out');
+    return {name, flow: match[1], directions: given.length ? [...new Set(given)] : named, to_type: match[3] || ''};
+  }
+
+  function compatPortCheck(nodes, link) {
+    const problems = [];
+    const notes = [];
+    const roles = [[link.source, 'out', 'source'], [link.destination, 'in', 'destination']];
+    if (link.carrier) roles.push([link.carrier, 'inout', 'rover']);
+    roles.forEach(([nodeId, direction, role]) => {
+      const node = nodes[nodeId];
+      if (!node) { problems.push(`${role} ${nodeId} is not in the mission`); return; }
+      if (!node.ports) { notes.push(`no port list for ${node.type}`); return; }
+      const ports = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase());
+      const needed = direction === 'inout' ? ['in', 'out'] : [direction];
+      if (!ports.some(port => needed.every(item => port.directions.includes(item)))) {
+        const have = node.ports.map(port => port.name).join(', ') || 'none';
+        const word = direction === 'inout' ? 'in and out' : direction;
+        problems.push(`${nodeId} (${node.type}) has no ${word} port for ${link.flow} (ports: ${have})`);
+        return;
+      }
+      if (direction === 'out' && !link.carrier) {
+        const destination = nodes[link.destination];
+        const outs = ports.filter(port => port.directions.includes('out'));
+        const targeted = outs.filter(port => port.to_type);
+        if (destination && targeted.length && targeted.length === outs.length
+            && !targeted.some(port => port.to_type === destination.type)) {
+          problems.push(`${nodeId} has no ${link.flow} out port to ${destination.type}`);
+        }
+      }
+    });
+    const involved = [link.source, link.carrier, link.destination].filter(Boolean);
+    const title = `${link.flow} ports: ${involved.join(' → ')}`;
+    const check = (status, reason) => ({kind: 'ports', flow: link.flow, links: [link.id], nodes: involved, status, title,
+      reason, supply: null, need: null, unit: '', notes});
+    if (problems.length) return check('missing_port', problems.join('; '));
+    if (notes.length && notes.length === roles.length) return check('unrated', 'no port list for these types');
+    return check('compatible', 'ports match');
+  }
+
+  function compatCompare(supply, need, surplusRatio) {
+    if (supply.hi < need.lo) return 'insufficient';
+    if (supply.lo < need.hi) return 'uncertain';
+    if (supply.lo >= need.hi * surplusRatio && supply.lo > need.hi) return 'surplus';
+    return 'compatible';
+  }
+
+  function compatMarginText(status, supply, need, unit) {
+    if (status === 'insufficient') {
+      const share = need.lo ? ` (${Math.round(supply.hi / need.lo * 100)}% of the need)` : '';
+      return `short by ${compatNum(need.lo - supply.hi)} ${unit}${share}`;
+    }
+    if (status === 'uncertain') return 'enough for part of the need range only';
+    const share = need.hi ? `, ${(supply.lo / need.hi).toFixed(1)}× the need` : '';
+    return `margin ${compatNum(supply.lo - need.hi)} ${unit}${share}`;
+  }
+
+  function compatRateCheck(title, flow, links, nodes, supply, need, missing, notes, surplusRatio) {
+    const base = {kind: 'rate', flow, links, nodes, title, supply: null, need: null, unit: ''};
+    if (!supply || !need) return {...base, status: 'unrated', reason: missing.join('; ') || 'no rate', notes};
+    if (supply.unit !== need.unit) {
+      return {...base, status: 'unrated', reason: `units differ: ${supply.unit} against ${need.unit}`, notes};
+    }
+    const status = compatCompare(supply.interval, need.interval, surplusRatio);
+    const reason = `supply ${compatFmt(supply.interval, supply.unit)} against need ${compatFmt(need.interval, need.unit)}: `
+      + compatMarginText(status, supply.interval, need.interval, supply.unit);
+    const allNotes = [...notes, ...[supply.note, need.note].filter(Boolean), ...missing.map(item => `not counted: ${item}`)];
+    return {...base, status, reason, supply: supply.interval, need: need.interval, unit: supply.unit, notes: allNotes};
+  }
+
+  function compatSumRates(rates) {
+    if (!rates.length || new Set(rates.map(rate => rate.unit)).size !== 1) return null;
+    const interval = rates.reduce((total, rate) => ({lo: total.lo + rate.interval.lo, hi: total.hi + rate.interval.hi}),
+      {lo: 0, hi: 0});
+    const note = [...new Set(rates.map(rate => rate.note).filter(Boolean))].sort().join('; ');
+    return {interval, unit: rates[0].unit, note};
+  }
+
+  // Direct links of one flow grouped by connected sources and destinations.
+  function compatSharedGroups(links) {
+    const parent = new Map();
+    const find = key => {
+      if (!parent.has(key)) parent.set(key, key);
+      while (parent.get(key) !== key) {
+        parent.set(key, parent.get(parent.get(key)));
+        key = parent.get(key);
+      }
+      return key;
+    };
+    links.forEach(link => { parent.set(find(`s:${link.source}`), find(`d:${link.destination}`)); });
+    const groups = new Map();
+    links.forEach(link => {
+      const root = find(`d:${link.destination}`);
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(link);
+    });
+    return [...groups.values()];
+  }
+
+  function compatCheckNetwork(network, rules, surplusRatio = 2) {
+    const nodes = network.nodes;
+    const checks = network.links.map(link => compatPortCheck(nodes, link));
+    const direct = network.links.filter(link => !link.carrier);
+    [...new Set(direct.map(link => link.flow))].sort().forEach(flow => {
+      compatSharedGroups(direct.filter(link => link.flow === flow)).forEach(group => {
+        const sources = [...new Set(group.map(link => link.source).filter(id => nodes[id]))].sort();
+        const sinks = [...new Set(group.map(link => link.destination).filter(id => nodes[id]))].sort();
+        const supplies = [];
+        const needs = [];
+        const counted = [];
+        let missing = [];
+        sources.forEach(id => {
+          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'supplies');
+          if (rate) supplies.push(rate); else missing.push(why);
+        });
+        sinks.forEach(id => {
+          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'needs');
+          if (rate) { needs.push(rate); counted.push(id); } else missing.push(why);
+        });
+        missing = [...new Set(missing)];
+        const title = `${flow} supply: ${sources.join(', ')} → ${sinks.length} module(s)`;
+        const check = compatRateCheck(title, flow, group.map(link => link.id), [...sources, ...sinks],
+          supplies.length === sources.length ? compatSumRates(supplies) : null, compatSumRates(needs), missing,
+          [`needs counted: ${counted.join(', ') || 'none'}`], surplusRatio);
+        const unratedSinks = sinks.length - counted.length;
+        if (unratedSinks && (check.status === 'compatible' || check.status === 'surplus')) {
+          check.status = 'uncertain';
+          check.reason += `; ${unratedSinks} of ${sinks.length} module(s) have no rate, so the need is a lower bound`;
+        }
+        checks.push(check);
+      });
+    });
+    network.links.forEach(link => {
+      if (!link.carrier || !nodes[link.carrier]) return;
+      const source = nodes[link.source];
+      const rover = nodes[link.carrier];
+      const sink = nodes[link.destination];
+      const involved = [link.source, link.carrier, link.destination].filter(id => nodes[id]);
+      const extra = link.distance_km ? {distance_km: link.distance_km} : {};
+      let {rate: carried, why: whyCarry} = compatComputeRate(rules, rover, link.flow, 'carries', extra);
+      if (!carried && !link.distance_km) whyCarry = `route ${link.id} has no distance`;
+      const produced = source ? compatComputeRate(rules, source, link.flow, 'supplies') : {rate: null, why: ''};
+      const needed = sink ? compatComputeRate(rules, sink, link.flow, 'needs') : {rate: null, why: ''};
+      const note = link.distance_km ? [`${link.distance_km} km one way`] : [];
+      if (produced.rate) {
+        checks.push(compatRateCheck(`${link.flow} transport: ${link.carrier} keeps up with ${link.source}`, link.flow,
+          [link.id], involved, carried, produced.rate, carried ? [] : [whyCarry], note, surplusRatio));
+      }
+      if (needed.rate || !produced.rate) {
+        let arriving = carried;
+        if (carried && produced.rate && produced.rate.unit === carried.unit) {
+          arriving = {interval: {lo: Math.min(carried.interval.lo, produced.rate.interval.lo),
+            hi: Math.min(carried.interval.hi, produced.rate.interval.hi)}, unit: carried.unit, note: carried.note};
+        }
+        const missing = [carried ? '' : whyCarry, needed.rate ? '' : needed.why].filter(Boolean);
+        checks.push(compatRateCheck(`${link.flow} delivery: ${link.carrier} feeds ${link.destination}`, link.flow,
+          [link.id], involved, arriving, needed.rate, missing, note, surplusRatio));
+      }
+    });
+    const status = checks.reduce((worst, check) =>
+      COMPAT_STATUSES.indexOf(check.status) < COMPAT_STATUSES.indexOf(worst) ? check.status : worst, 'compatible');
+    return {checks, status};
+  }
+
+  // Numeric values of a library model version (index entry), ranges kept, dimensions left out.
+  function compatModelValues(entry) {
+    const values = {};
+    Object.entries(entry?.values || {}).forEach(([name, item]) => {
+      if (name.includes('.')) return;
+      if (item?.value_min != null && item?.value_max != null) {
+        values[name] = {lo: Number(item.value_min), hi: Number(item.value_max)};
+      } else if (typeof item?.value === 'number' && Number.isFinite(item.value)) {
+        values[name] = {lo: item.value, hi: item.value};
+      }
+    });
+    return values;
+  }
+
+  // logic: {instances, sysml_interfaces, resource_routes} as in the Urban Planning payload;
+  // models: {moduleType: {ref, values}}; parts: scenario parts by name (their ports first);
+  // schemaPorts: {moduleType: [port]} from the library index. Port directions come from the port
+  // names (…PortIn, …PortOut, …PortInOut), as in the Python.
+  function compatBuildNetwork(logic, models, parts = {}, schemaPorts = {}) {
+    const baseType = id => String(id || '').replace(/_\d+$/, '');
+    const instanceTypes = new Map();
+    (logic.instances || []).forEach(item => {
+      if (item.id && item.placed !== false) instanceTypes.set(String(item.id), String(item.type || baseType(item.id)));
+    });
+    const routes = (logic.resource_routes || []).filter(route => route.from && route.to);
+    routes.forEach(route => {
+      if (route.rover_id && !instanceTypes.has(String(route.rover_id))) {
+        instanceTypes.set(String(route.rover_id), String(route.rover_type || baseType(route.rover_id)));
+      }
+    });
+    const nodes = {};
+    instanceTypes.forEach((type, id) => {
+      const part = parts?.[type] || {};
+      const ports = (part.ports || []).length
+        ? part.ports.map(port => compatParsePort(port.name)).filter(Boolean)
+        : (schemaPorts?.[type] || []).map(port => ({...port}));
+      const model = models?.[type];
+      nodes[id] = {id, type, values: {...(model?.values || {})}, ref: model?.ref || '', ports};
+    });
+    const isOut = name => {
+      const port = compatParsePort(name);
+      return !!(port && port.directions.includes('out') && !port.directions.includes('in'));
+    };
+    const links = [];
+    (logic.sysml_interfaces || []).forEach((item, index) => {
+      let ends = [[item.from_port, item.from_instances || []], [item.to_port, item.to_instances || []]];
+      if (isOut(ends[1][0]) && !isOut(ends[0][0])) ends = [ends[1], ends[0]];
+      const id = String(item.id || `interface_${index + 1}`);
+      ends[0][1].forEach(src => ends[1][1].forEach(dst => {
+        links.push({id, flow: String(item.flow || ''), source: String(src), destination: String(dst), carrier: '', distance_km: null});
+      }));
+    });
+    routes.forEach((route, index) => {
+      links.push({id: String(route.id || `route_${index + 1}`), flow: String(route.flow || ''), source: String(route.from),
+        destination: String(route.to), carrier: String(route.rover_id || ''), distance_km: Number(route.distance_km) || null});
+    });
+    return {nodes, links};
+  }
+
+  const COMPAT_REQUIREMENT_OPERATORS = {
+    '>=': (a, b) => a >= b, '<=': (a, b) => a <= b, '>': (a, b) => a > b,
+    '<': (a, b) => a < b, '==': (a, b) => a === b, '!=': (a, b) => a !== b,
+  };
+
+  function compatFormatG(value) {
+    if (value === 0) return '0';
+    const exponent = Math.floor(Math.log10(Math.abs(value)));
+    if (exponent < -4 || exponent >= 6) {
+      const [mantissa, power] = value.toExponential(5).split('e');
+      const digits = mantissa.replace(/\.?0+$/, '');
+      const sign = power.startsWith('-') ? '-' : '+';
+      return `${digits}e${sign}${power.replace(/^[-+]/, '').padStart(2, '0')}`;
+    }
+    return String(Number(value.toPrecision(6)));
+  }
+
+  // Static requirements (requirements.json, kind "static") against the chosen models:
+  // models = {moduleType: {ref, values: index entry values}}; types = active module types.
+  function compatCheckStaticRequirements(requirements, models, types) {
+    const wanted = new Set(types || Object.keys(models || {}));
+    return (requirements || []).filter(req => req.kind === 'static' && wanted.has(req.module_type)).map(req => {
+      const unit = req.unit ? ` ${req.unit}` : '';
+      const base = {requirement: req.id, name: req.name, module_type: req.module_type, attribute: req.attribute,
+        operator: req.operator, required: req.value, unit: req.unit, value: null, model: ''};
+      const model = models?.[req.module_type];
+      if (!model) return {...base, status: 'no_model', message: `${req.id}: no library model chosen for ${req.module_type}`};
+      const item = model.values?.[req.attribute];
+      const value = typeof item?.value === 'number' ? item.value : (typeof item === 'number' ? item : null);
+      if (value === null) return {...base, status: 'no_value', model: model.ref, message: `${req.id}: ${model.ref} gives no ${req.attribute}`};
+      const met = COMPAT_REQUIREMENT_OPERATORS[req.operator](value, req.value);
+      const text = `${req.id} ${req.name}: ${req.module_type}.${req.attribute} = ${compatFormatG(value)}${unit}, `
+        + `required ${req.operator} ${compatFormatG(req.value)}${unit}`;
+      return {...base, status: met ? 'met' : 'not_met', value, model: model.ref, message: text + (met ? '' : ` (${model.ref})`)};
+    });
+  }
+  // ── end compatibility engine ──
+
+  // ── Step 3 checks in the page: compatibility badges and static requirements ──
+  // Design point 2 of the target pipeline: a link that cannot exist (missing port) blocks
+  // Run DES; rate gaps are flagged (a supply short of the need in red), and so is a library
+  // model that breaks a static requirement of the scenario SysML (decision 4, recommended
+  // option: flag). Checked on the placed modules, SysML interfaces and drawn routes, as the
+  // DES runs them. Requirements come from clean_database/json/<scenario>/requirements.json,
+  // written by Run Graph (S24/sysml/requirements.py). Run DES checks the same again
+  // (check_before_run in S24/library/scenario_overrides.py).
+  const COMPAT_BLOCKING = new Set(['missing_port']);
+  const COMPAT_STYLE = {
+    missing_port: {color: '#ff7a8a', label: 'Blocks Run DES'},
+    insufficient: {color: '#ff7a8a', label: 'Short of the need'},
+    uncertain: {color: '#ffd166', label: 'Uncertain'},
+    unrated: {color: 'var(--text3)', label: 'Not rated'},
+    surplus: {color: '#7ec8ff', label: 'Oversized'},
+    compatible: {color: '#7ee0b1', label: 'Fits'},
+  };
+  var scenarioRequirements = {slug: null, status: 'idle', requirements: []};
+
+  async function loadScenarioRequirements(slug = currentScenarioSlug) {
+    if (!slug) return;
+    scenarioRequirements = {slug, status: 'loading', requirements: []};
+    const path = `clean_database/json/${encodeURIComponent(slug)}/requirements.json`;
+    let data = null;
+    try {
+      const meta = await getGithubContent(path);
+      if (meta?.content) data = JSON.parse(githubContentToText(meta));
+    } catch (error) { /* not on GitHub: try the local copy */ }
+    if (!data) {
+      try {
+        const response = await fetch(`${path}?ts=${Date.now()}`, {cache: 'no-store'});
+        if (response.ok) data = await response.json();
+      } catch (error) { /* no local copy */ }
+    }
+    if (slug !== currentScenarioSlug) return;
+    scenarioRequirements = {
+      slug,
+      status: data ? 'ready' : 'missing',
+      requirements: Array.isArray(data?.requirements) ? data.requirements : [],
+    };
+    refreshAfterLibraryModelChange();
+  }
+
+  function getChosenModelsForChecks() {
+    const chosen = {};
+    getDesActiveNodes().forEach(moduleType => {
+      const selected = getSelectedLibraryModel(moduleType);
+      if (selected) chosen[moduleType] = selected;
+    });
+    return chosen;
+  }
+
+  // {checks, status, network}, or null while the library is not loaded.
+  function getCompatibilityReport() {
+    const data = libraryIndex?.compatibility;
+    if (libraryIndexStatus !== 'ready' || !data) return null;
+    try {
+      const models = {};
+      Object.entries(getChosenModelsForChecks()).forEach(([moduleType, selected]) => {
+        models[moduleType] = {ref: selected.ref, values: compatModelValues(selected.entry)};
+      });
+      const logic = {
+        instances: getScenarioInstances().map(inst => ({id: inst.id, type: inst.type, placed: !!up42Placements[inst.id]})),
+        sysml_interfaces: up42Scenario.sysmlInterfaces || [],
+        resource_routes: (up42Scenario.resourceRoutes || []).map(route => ({
+          id: route.id,
+          flow: route.flow,
+          rover_type: route.rover_type,
+          rover_id: route.rover_id || null,
+          from: route.from,
+          to: route.to,
+          distance_km: +getRoutePathDistanceKm(route.pts || []).toFixed(3),
+        })),
+      };
+      const network = compatBuildNetwork(logic, models, sysmlModuleCatalog?.parts || {}, data.ports || {});
+      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2), network};
+    } catch (error) {
+      console.warn('[COMPAT] Compatibility check failed.', error);
+      return null;
+    }
+  }
+
+  // Static requirement checks of the active types, or null when the scenario has no requirements file.
+  function getStaticRequirementChecks() {
+    if (scenarioRequirements.status !== 'ready' || scenarioRequirements.slug !== currentScenarioSlug) return null;
+    const models = {};
+    Object.entries(getChosenModelsForChecks()).forEach(([moduleType, selected]) => {
+      models[moduleType] = {ref: selected.ref, values: selected.entry?.values || {}};
+    });
+    return compatCheckStaticRequirements(scenarioRequirements.requirements, models, getDesActiveNodes());
+  }
+
+  // For the scenario validation: blocking links are errors; flags are warnings (surplus: info).
+  function getLibraryCheckMessages() {
+    const errors = [];
+    const warnings = [];
+    const infos = [];
+    const report = getCompatibilityReport();
+    if (report) {
+      if (!report.network.links.length) {
+        infos.push('Compatibility: no link to check yet (place the modules and draw the routes in Urban Planning).');
+      }
+      report.checks.forEach(check => {
+        const text = `Compatibility (${check.status}): ${check.title}: ${check.reason}`;
+        if (COMPAT_BLOCKING.has(check.status)) errors.push(text);
+        else if (check.status === 'surplus') infos.push(text);
+        else if (check.status !== 'compatible') warnings.push(text);
+      });
+    }
+    const requirements = getStaticRequirementChecks();
+    if (!requirements && currentScenarioSlug && scenarioRequirements.status === 'missing') {
+      infos.push(`No requirements.json for ${currentScenarioSlug}: run Run Graph to sort the requirements of its SysML.`);
+    }
+    (requirements || []).forEach(check => {
+      if (check.status === 'not_met') warnings.push(`Requirement not met: ${check.message}`);
+      if (check.status === 'no_value') warnings.push(`Requirement not checked: ${check.message}`);
+    });
+    return {errors, warnings, infos};
+  }
+
+  function compatBadge(color, text) {
+    return `<span style="display:inline-block;margin:3px 0 2px;padding:1px 7px;border-radius:99px;border:1px solid ${color};color:${color};font-weight:700;">${escapeHtml(text)}</span>`;
+  }
+
+  // Under the model picker of a module card: compatibility of the links of this type, and its static requirements.
+  function renderLibraryChecks(moduleType) {
+    const pieces = [];
+    const report = getCompatibilityReport();
+    if (report) {
+      const ids = new Set(Object.values(report.network.nodes).filter(node => node.type === moduleType).map(node => node.id));
+      const mine = report.checks.filter(check => check.nodes.some(id => ids.has(id)));
+      if (!mine.length) {
+        pieces.push('<div style="color:var(--text3);">Compatibility: checked once this module is placed and linked in Urban Planning.</div>');
+      } else {
+        const worst = mine.reduce((status, check) =>
+          COMPAT_STATUSES.indexOf(check.status) < COMPAT_STATUSES.indexOf(status) ? check.status : status, 'compatible');
+        const lines = mine
+          .filter(check => !(check.kind === 'ports' && check.status === 'compatible'))
+          .map(check => `<div style="color:${COMPAT_STYLE[check.status].color};">${escapeHtml(COMPAT_STYLE[check.status].label)} · ${escapeHtml(check.title)}: ${escapeHtml(check.reason)}</div>`);
+        pieces.push(`<div data-library-compat="${escapeHtml(moduleType)}">${compatBadge(COMPAT_STYLE[worst].color, `Compatibility: ${COMPAT_STYLE[worst].label}`)}${lines.join('')}</div>`);
+      }
+    }
+    const requirements = getStaticRequirementChecks();
+    const mine = (requirements || []).filter(check => check.module_type === moduleType && check.status !== 'no_model');
+    if (mine.length) {
+      const open = mine.filter(check => check.status !== 'met');
+      const lines = open.map(check => `<div style="color:#ffd166;">${check.status === 'not_met' ? 'Not met' : 'No value'} · ${escapeHtml(check.message)}</div>`);
+      pieces.push(`<div data-library-requirements="${escapeHtml(moduleType)}">${compatBadge(open.length ? '#ffd166' : '#7ee0b1', `Static requirements: ${mine.length - open.length} / ${mine.length} met`)}${lines.join('')}</div>`);
+    }
+    return pieces.length ? `<div style="margin-top:6px;line-height:1.45;">${pieces.join('')}</div>` : '';
+  }
+
   // ── Library models per module type ("Match model to module", first version) ──
   // The page reads clean_database/library/index.json (written by S24/library/store.py).
   // Module values come from the chosen library model only (user decision, Dec 23, 2026):
@@ -14734,7 +15294,7 @@ let up42MoonImg = null;
     ].join('');
     const selected = getSelectedLibraryModel(moduleType);
     const summary = selected
-      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">The DES takes this module's values from this model only. Written into the scenario SysML when you run the DES.</span></div>`
+      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">The DES takes this module's values from this model only. Written into the scenario SysML when you run the DES.</span></div>${renderLibraryChecks(moduleType)}`
       : '';
     return `<label style="display:grid;grid-template-columns:auto minmax(110px,1fr);gap:7px;align-items:center;${box}">
         Library model
@@ -14770,6 +15330,7 @@ let up42MoonImg = null;
   function refreshAfterLibraryModelChange() {
     if (typeof renderSystems === 'function' && document.getElementById('systemGrid')) renderSystems();
     if (typeof syncDesPowerDefaultsFromSysML === 'function') syncDesPowerDefaultsFromSysML();
+    if (typeof renderScenarioValidation === 'function') renderScenarioValidation();
   }
 
   // Library models chosen in the page for the modules of this run: {moduleType: "model_id@vN"}.

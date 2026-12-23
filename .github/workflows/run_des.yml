@@ -594,6 +594,22 @@ jobs:
           else:
               print("[UP] No urban_planning data — skipping SysML update.")
 
+          # ── Step 3 checks, again before the run ────────────────────────────
+          # The compatibility badges and static requirements of the page, recomputed
+          # from the scenario logic and the SysML (check_before_run): a link that
+          # cannot exist stops the run; rate gaps and broken static requirements are
+          # flagged only (design point 2, decision 4).
+          step3_checks = {"compatibility": None, "static_requirements": [], "errors": [], "warnings": []}
+          if not library_errors:
+              from S24.library.scenario_overrides import check_before_run
+              try:
+                  step3_checks = check_before_run(scenario_json_path, sysml_file, chosen_models)
+              except Exception as exc:
+                  step3_checks["warnings"].append(f"[WARNING] Step 3 checks failed: {exc}")
+              library_errors.extend(step3_checks["errors"])
+              for message in step3_checks["errors"] + step3_checks["warnings"]:
+                  print(f"[CHECK] {message}")
+
           # ── Run DES ────────────────────────────────────────────────────────
           from S24.DES_pipeline_version.scenario_runner import run_scenario, check_scenario_validity
 
@@ -601,6 +617,7 @@ jobs:
           messages = check_scenario_validity(slider_value_dict, raiseError=False)
           errors   = library_errors + [m for m in messages if m.startswith('[ERROR]')]
           warnings = [m for m in messages if m.startswith('[WARNING]') or m.startswith('[INFO]')]
+          warnings += step3_checks["warnings"]
 
           if errors:
               print("[DES] Scenario has errors — aborting.")
@@ -648,6 +665,8 @@ jobs:
 
           result["library_models"] = library_models
           result["library_values_replaced"] = library_replaced
+          result["compatibility"] = step3_checks["compatibility"]
+          result["static_requirements"] = step3_checks["static_requirements"]
           result["scenario_name"] = scenario_name
           result["scenario_slug"] = scenario_slug
           result["request_id"] = request_id

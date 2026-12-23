@@ -31,6 +31,15 @@ def run_sysml_to_json_pipeline(
     # write json file 
     output_path = write_json(data, JSON_FILE)
 
+    # Requirements of the SysML (skipped by the parser), sorted for the web page and Run DES.
+    requirements_path = None
+    try:
+        from pathlib import Path
+        from S24.sysml.requirements import REQUIREMENTS_FILE, write_requirements_json
+        requirements_path = write_requirements_json(SYSML_FILE, Path(output_path).parent / REQUIREMENTS_FILE)
+    except Exception as error:  # Run Graph must still give the JSON and graph
+        print(f"[WARN] requirements not written: {error}")
+
     # Write individual json files for each part. 
     if write_individual:
         asset_paths = write_json_assets(
@@ -53,5 +62,6 @@ def run_sysml_to_json_pipeline(
         "paths": {
             "main_json": output_path, # main json file path
             "assets": asset_paths,    # individual json part files paths
+            "requirements": str(requirements_path) if requirements_path else None,
         }
     }
