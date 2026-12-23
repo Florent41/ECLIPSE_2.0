@@ -1,0 +1,12 @@
+# provider: ECLIPSE baseline
+# module_type: ISRUExcavation
+# model_name: ISRU_Mission ISRU excavation baseline
+# vocabulary: library (exact attribute names and units)
+# note: values copied from clean_database/json/ISRU_Mission/assets/ISRUExcavation.json (commit f2c61fe), so every module type has a library model
+Attribute name,Unit,Value,Description
+excavationEnergyCoeff,kWh/kg,6.5e-06,Excavation energy per kg of regolith.
+ISRUExcavation_dims.length,m,4.0,Overall length. The CAD is scaled to fit within these dimensions.
+ISRUExcavation_dims.width,m,4.0,Overall width.
+ISRUExcavation_dims.height,m,2.5,Overall height.
+ISRUExcavation_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+ISRUExcavation_dims.upAxis,—,Z,Up axis of the model.

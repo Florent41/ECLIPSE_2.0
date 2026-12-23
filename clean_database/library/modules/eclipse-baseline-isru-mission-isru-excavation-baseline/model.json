@@ -1,0 +1,35 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-isru-excavation-baseline",
+  "module_type": "ISRUExcavation",
+  "model_name": "ISRU_Mission ISRU excavation baseline",
+  "provider": "ECLIPSE baseline",
+  "status": "accepted",
+  "created_at": "2026-12-23T03:25:04Z",
+  "updated_at": "2026-12-23T03:25:04Z",
+  "latest_version": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "created_at": "2026-12-23T03:25:04Z",
+      "submission": "submissions/20261223T032504Z_eclipse_baseline_ISRUExcavation.csv",
+      "added": [
+        "excavationEnergyCoeff",
+        "ISRUExcavation_dims.length",
+        "ISRUExcavation_dims.width",
+        "ISRUExcavation_dims.height",
+        "ISRUExcavation_dims.metersPerUnit",
+        "ISRUExcavation_dims.upAxis"
+      ],
+      "changed": []
+    }
+  ],
+  "submissions": [
+    {
+      "file": "submissions/20261223T032504Z_eclipse_baseline_ISRUExcavation.csv",
+      "received_at": "2026-12-23T03:25:04Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v1"
+    }
+  ]
+}

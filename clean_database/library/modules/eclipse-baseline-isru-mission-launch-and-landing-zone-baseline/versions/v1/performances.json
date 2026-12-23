@@ -1,0 +1,53 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-launch-and-landing-zone-baseline",
+  "module_type": "LaunchLandingZone",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "loxCapacity",
+      "unit": "kg",
+      "value": 50000.0,
+      "description": "Maximum LOX stock. Beyond it, the simulation stops (error).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LaunchLandingZone.csv",
+        "source_field": "loxCapacity",
+        "source_value": 50000.0,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-23T03:25:06Z"
+      }
+    },
+    {
+      "name": "utilitiesPowerRate",
+      "unit": "kW",
+      "value": 3.0,
+      "description": "Fixed utilities power (lighting, services).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LaunchLandingZone.csv",
+        "source_field": "utilitiesPowerRate",
+        "source_value": 3.0,
+        "source_unit": "kW",
+        "recorded_at": "2026-12-23T03:25:06Z"
+      }
+    },
+    {
+      "name": "chillingPowerPerKgLox",
+      "unit": "kW/kg",
+      "value": 0.31,
+      "description": "Chilling power per kg of stored LOX.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LaunchLandingZone.csv",
+        "source_field": "chillingPowerPerKgLox",
+        "source_value": 0.31,
+        "source_unit": "kW/kg",
+        "recorded_at": "2026-12-23T03:25:06Z"
+      }
+    }
+  ]
+}

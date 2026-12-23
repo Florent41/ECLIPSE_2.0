@@ -1,0 +1,14 @@
+# provider: ECLIPSE baseline
+# module_type: LaunchLandingZone
+# model_name: ISRU_Mission launch and landing zone baseline
+# vocabulary: library (exact attribute names and units)
+# note: values copied from clean_database/json/ISRU_Mission/assets/LaunchLandingZone.json (commit f2c61fe), so every module type has a library model
+Attribute name,Unit,Value,Description
+loxCapacity,kg,50000.0,"Maximum LOX stock. Beyond it, the simulation stops (error)."
+utilitiesPowerRate,kW,3.0,"Fixed utilities power (lighting, services)."
+chillingPowerPerKgLox,kW/kg,0.31,Chilling power per kg of stored LOX.
+LaunchLandingZone_dims.length,m,50.0,Overall length. The CAD is scaled to fit within these dimensions.
+LaunchLandingZone_dims.width,m,50.0,Overall width.
+LaunchLandingZone_dims.height,m,10.0,Overall height.
+LaunchLandingZone_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+LaunchLandingZone_dims.upAxis,—,Z,Up axis of the model.

@@ -1,0 +1,11 @@
+# provider: ECLIPSE baseline
+# module_type: PropellantDepot
+# model_name: ISRU_Mission propellant depot baseline
+# vocabulary: library (exact attribute names and units)
+# note: values copied from clean_database/json/ISRU_Mission/assets/PropellantDepot.json (commit f2c61fe), so every module type has a library model
+Attribute name,Unit,Value,Description
+PropellantDepot_dims.length,m,4.0,Overall length. The CAD is scaled to fit within these dimensions.
+PropellantDepot_dims.width,m,4.0,Overall width.
+PropellantDepot_dims.height,m,2.5,Overall height.
+PropellantDepot_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+PropellantDepot_dims.upAxis,—,Z,Up axis of the model.

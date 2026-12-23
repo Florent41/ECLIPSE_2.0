@@ -1,0 +1,23 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-isru-excavation-baseline",
+  "module_type": "ISRUExcavation",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "excavationEnergyCoeff",
+      "unit": "kWh/kg",
+      "value": 6.5e-06,
+      "description": "Excavation energy per kg of regolith.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUExcavation.csv",
+        "source_field": "excavationEnergyCoeff",
+        "source_value": 6.5e-06,
+        "source_unit": "kWh/kg",
+        "recorded_at": "2026-12-23T03:25:04Z"
+      }
+    }
+  ]
+}

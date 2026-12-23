@@ -1,0 +1,83 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-solar-power-system-baseline",
+  "module_type": "SolarPowerSystem",
+  "version": "v1",
+  "category": "cad_part",
+  "values": [
+    {
+      "name": "SolarPowerSystem_dims.length",
+      "unit": "m",
+      "value": 25.0,
+      "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "SolarPowerSystem_dims.length",
+        "source_value": 25.0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "SolarPowerSystem_dims.width",
+      "unit": "m",
+      "value": 25.0,
+      "description": "Overall width.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "SolarPowerSystem_dims.width",
+        "source_value": 25.0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "SolarPowerSystem_dims.height",
+      "unit": "m",
+      "value": 4.0,
+      "description": "Overall height.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "SolarPowerSystem_dims.height",
+        "source_value": 4.0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "SolarPowerSystem_dims.metersPerUnit",
+      "unit": "m/unit",
+      "value": 1,
+      "description": "Model unit (1 = meters).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "SolarPowerSystem_dims.metersPerUnit",
+        "source_value": 1,
+        "source_unit": "m/unit",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "SolarPowerSystem_dims.upAxis",
+      "unit": "—",
+      "value": "Z",
+      "description": "Up axis of the model.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "SolarPowerSystem_dims.upAxis",
+        "source_value": "Z",
+        "source_unit": "—",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    }
+  ]
+}

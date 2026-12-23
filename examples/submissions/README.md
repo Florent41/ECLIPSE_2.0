@@ -12,6 +12,16 @@ values the pipeline normally derives from CAD are declared by the provider.
 | `habitat_systems_co_habitat_own_terms.yaml` | Habitat Systems Co. | HabitationModule | Provider's own names and units |
 | `regolith_haulage_inc_rover_exact.csv` | Regolith Haulage Inc. | RegolithRover | Library names and units |
 
+### ECLIPSE baseline models
+
+`eclipse_baseline_<Type>.csv` (ISRUPlant, ISRUExcavation, LOXRover, SolarPowerSystem,
+LaunchLandingZone, PropellantDepot) are not stakeholder submissions. They hold the values of
+`clean_database/json/ISRU_Mission/assets/<Type>.json` at commit f2c61fe (performances and
+dimensions), so that every module type of ISRU_Mission has a library model: the DES takes
+module values from the chosen library model only. They are stored as
+`eclipse-baseline-isru-mission-<type>-baseline@v1`. Their values carry the open questions of
+the source data, for example the unit of `chillingPowerPerKgLox`.
+
 Each attribute carries the four library fields: name, unit, value, description.
 CSV files put the provider, module type and model name in `#` comment lines above the header.
 

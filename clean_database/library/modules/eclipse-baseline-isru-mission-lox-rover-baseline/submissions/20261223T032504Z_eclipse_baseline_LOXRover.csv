@@ -1,0 +1,15 @@
+# provider: ECLIPSE baseline
+# module_type: LOXRover
+# model_name: ISRU_Mission LOX rover baseline
+# vocabulary: library (exact attribute names and units)
+# note: values copied from clean_database/json/ISRU_Mission/assets/LOXRover.json (commit f2c61fe), so every module type has a library model
+Attribute name,Unit,Value,Description
+batteryCapacity,kWh,100,Rover battery capacity.
+maxCapacity,kg,5000,Cargo mass carried per trip.
+energyPerKmPerKg,kWh/km/kg,0.00034,Energy per trip = distance × coeff × cargo mass.
+hoursPerKm,h/km,5,Travel time per km on flat terrain.
+LOXRover_dims.length,m,5,Overall length. The CAD is scaled to fit within these dimensions.
+LOXRover_dims.width,m,3,Overall width.
+LOXRover_dims.height,m,3,Overall height.
+LOXRover_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+LOXRover_dims.upAxis,—,Z,Up axis of the model.

@@ -1,0 +1,83 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-solar-power-system-baseline",
+  "module_type": "SolarPowerSystem",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "powerOutput",
+      "unit": "kW",
+      "value": 100.0,
+      "description": "Nominal output, constant over time (no day/night cycle).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "powerOutput",
+        "source_value": 100.0,
+        "source_unit": "kW",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "powerDegradationFactor",
+      "unit": "(0 to 1)",
+      "value": 1.0,
+      "description": "Actual output = powerOutput × factor.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "powerDegradationFactor",
+        "source_value": 1.0,
+        "source_unit": "(0 to 1)",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 500.0,
+      "description": "Storage capacity for surplus production.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 500.0,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "batteryDegradationFactor",
+      "unit": "(0 to 1)",
+      "value": 1.0,
+      "description": "Reduces the usable battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "batteryDegradationFactor",
+        "source_value": 1.0,
+        "source_unit": "(0 to 1)",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    },
+    {
+      "name": "batteryCharge",
+      "unit": "kWh",
+      "value": 500.0,
+      "description": "Initial battery charge (≤ capacity).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_SolarPowerSystem.csv",
+        "source_field": "batteryCharge",
+        "source_value": 500.0,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-23T03:25:05Z"
+      }
+    }
+  ]
+}

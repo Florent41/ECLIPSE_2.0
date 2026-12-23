@@ -1,0 +1,217 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-isru-plant-baseline",
+  "module_type": "ISRUPlant",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "processingRate",
+      "unit": "kg/h",
+      "value": 1600.0,
+      "description": "Regolith processing rate.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "processingRate",
+        "source_value": 1600.0,
+        "source_unit": "kg/h",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "conversionEfficiency",
+      "unit": "kg LOX / kg regolith",
+      "value": 0.002527902017,
+      "description": "LOX produced = conversionEfficiency × processed regolith.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "conversionEfficiency",
+        "source_value": 0.002527902017,
+        "source_unit": "kg LOX / kg regolith",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "regHeadGrade",
+      "unit": "mass fraction",
+      "value": 0.1,
+      "description": "Ilmenite content of the regolith (0.1 = 10 %).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "regHeadGrade",
+        "source_value": 0.1,
+        "source_unit": "mass fraction",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "ilmeniteRecoveryFraction",
+      "unit": "fraction",
+      "value": 0.505,
+      "description": "Fraction of ilmenite recovered during beneficiation.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "ilmeniteRecoveryFraction",
+        "source_value": 0.505,
+        "source_unit": "fraction",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "beneficiationRegolithMultiplier",
+      "unit": "—",
+      "value": 6.0,
+      "description": "Enrichment factor: sets the mass of beneficiated regolith, and therefore the gangue.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "beneficiationRegolithMultiplier",
+        "source_value": 6.0,
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "waterRecoveryFraction",
+      "unit": "fraction",
+      "value": 0.47,
+      "description": "Fraction of water recovered during ilmenite reduction.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "waterRecoveryFraction",
+        "source_value": 0.47,
+        "source_unit": "fraction",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "excavationEnergyCoeff",
+      "unit": "kWh/kg",
+      "value": 6.5e-06,
+      "description": "Excavation energy = coeff × regolith mass.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "excavationEnergyCoeff",
+        "source_value": 6.5e-06,
+        "source_unit": "kWh/kg",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "transportEnergyCoeff",
+      "unit": "kWh/(kg·distance)",
+      "value": 0.00036,
+      "description": "Transport energy = coeff × mass × distance.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "transportEnergyCoeff",
+        "source_value": 0.00036,
+        "source_unit": "kWh/(kg·distance)",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "gangueTransportEnergyCoeff",
+      "unit": "kWh/(kg·distance)",
+      "value": 0.00036,
+      "description": "Gangue (waste) disposal energy.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "gangueTransportEnergyCoeff",
+        "source_value": 0.00036,
+        "source_unit": "kWh/(kg·distance)",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "liftHeight",
+      "unit": "m",
+      "value": 1.0,
+      "description": "Regolith lift height (beneficiation).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "liftHeight",
+        "source_value": 1.0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "gangueTransportDist",
+      "unit": "distance (unspecified)",
+      "value": 1.0,
+      "description": "Gangue disposal distance.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "gangueTransportDist",
+        "source_value": 1.0,
+        "source_unit": "distance (unspecified)",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "reactorEnergyCoeff",
+      "unit": "kWh/kg",
+      "value": 0.385,
+      "description": "Reactor energy per kg of beneficiated regolith.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "reactorEnergyCoeff",
+        "source_value": 0.385,
+        "source_unit": "kWh/kg",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "electrolysisEnergyCoeff",
+      "unit": "kWh/kg H₂O",
+      "value": 8.26,
+      "description": "Electrolysis energy per kg of water.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "electrolysisEnergyCoeff",
+        "source_value": 8.26,
+        "source_unit": "kWh/kg H₂O",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    },
+    {
+      "name": "liquefactionEnergyCoeff",
+      "unit": "kWh/kg O₂",
+      "value": 1.17,
+      "description": "Liquefaction energy per kg of O₂.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_ISRUPlant.csv",
+        "source_field": "liquefactionEnergyCoeff",
+        "source_value": 1.17,
+        "source_unit": "kWh/kg O₂",
+        "recorded_at": "2026-12-23T03:25:03Z"
+      }
+    }
+  ]
+}

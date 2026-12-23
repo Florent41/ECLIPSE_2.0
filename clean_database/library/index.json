@@ -74,6 +74,410 @@
       ]
     },
     {
+      "model_id": "eclipse-baseline-isru-mission-isru-excavation-baseline",
+      "module_type": "ISRUExcavation",
+      "model_name": "ISRU_Mission ISRU excavation baseline",
+      "provider": "ECLIPSE baseline",
+      "latest_version": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-23T03:25:04Z",
+          "values": {
+            "excavationEnergyCoeff": {
+              "value": 6.5e-06,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg",
+              "category": "performances"
+            },
+            "ISRUExcavation_dims.length": {
+              "value": 4.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUExcavation_dims.width": {
+              "value": 4.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUExcavation_dims.height": {
+              "value": 2.5,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUExcavation_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "ISRUExcavation_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_id": "eclipse-baseline-isru-mission-isru-plant-baseline",
+      "module_type": "ISRUPlant",
+      "model_name": "ISRU_Mission ISRU plant baseline",
+      "provider": "ECLIPSE baseline",
+      "latest_version": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-23T03:25:03Z",
+          "values": {
+            "processingRate": {
+              "value": 1600.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg/h",
+              "category": "performances"
+            },
+            "conversionEfficiency": {
+              "value": 0.002527902017,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg LOX / kg regolith",
+              "category": "performances"
+            },
+            "regHeadGrade": {
+              "value": 0.1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "mass fraction",
+              "category": "performances"
+            },
+            "ilmeniteRecoveryFraction": {
+              "value": 0.505,
+              "value_min": null,
+              "value_max": null,
+              "unit": "fraction",
+              "category": "performances"
+            },
+            "beneficiationRegolithMultiplier": {
+              "value": 6.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "performances"
+            },
+            "waterRecoveryFraction": {
+              "value": 0.47,
+              "value_min": null,
+              "value_max": null,
+              "unit": "fraction",
+              "category": "performances"
+            },
+            "excavationEnergyCoeff": {
+              "value": 6.5e-06,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg",
+              "category": "performances"
+            },
+            "transportEnergyCoeff": {
+              "value": 0.00036,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/(kg·distance)",
+              "category": "performances"
+            },
+            "gangueTransportEnergyCoeff": {
+              "value": 0.00036,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/(kg·distance)",
+              "category": "performances"
+            },
+            "liftHeight": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "performances"
+            },
+            "gangueTransportDist": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "distance (unspecified)",
+              "category": "performances"
+            },
+            "reactorEnergyCoeff": {
+              "value": 0.385,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg",
+              "category": "performances"
+            },
+            "electrolysisEnergyCoeff": {
+              "value": 8.26,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg H₂O",
+              "category": "performances"
+            },
+            "liquefactionEnergyCoeff": {
+              "value": 1.17,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg O₂",
+              "category": "performances"
+            },
+            "ISRUPlant_dims.length": {
+              "value": 20.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.width": {
+              "value": 15.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.height": {
+              "value": 8.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_id": "eclipse-baseline-isru-mission-lox-rover-baseline",
+      "module_type": "LOXRover",
+      "model_name": "ISRU_Mission LOX rover baseline",
+      "provider": "ECLIPSE baseline",
+      "latest_version": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-23T03:25:04Z",
+          "values": {
+            "batteryCapacity": {
+              "value": 100,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "maxCapacity": {
+              "value": 5000,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "energyPerKmPerKg": {
+              "value": 0.00034,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/km/kg",
+              "category": "performances"
+            },
+            "hoursPerKm": {
+              "value": 5,
+              "value_min": null,
+              "value_max": null,
+              "unit": "h/km",
+              "category": "performances"
+            },
+            "LOXRover_dims.length": {
+              "value": 5,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.width": {
+              "value": 3,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.height": {
+              "value": 3,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_id": "eclipse-baseline-isru-mission-launch-and-landing-zone-baseline",
+      "module_type": "LaunchLandingZone",
+      "model_name": "ISRU_Mission launch and landing zone baseline",
+      "provider": "ECLIPSE baseline",
+      "latest_version": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-23T03:25:06Z",
+          "values": {
+            "loxCapacity": {
+              "value": 50000.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "utilitiesPowerRate": {
+              "value": 3.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kW",
+              "category": "performances"
+            },
+            "chillingPowerPerKgLox": {
+              "value": 0.31,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kW/kg",
+              "category": "performances"
+            },
+            "LaunchLandingZone_dims.length": {
+              "value": 50.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LaunchLandingZone_dims.width": {
+              "value": 50.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LaunchLandingZone_dims.height": {
+              "value": 10.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LaunchLandingZone_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "LaunchLandingZone_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_id": "eclipse-baseline-isru-mission-propellant-depot-baseline",
+      "module_type": "PropellantDepot",
+      "model_name": "ISRU_Mission propellant depot baseline",
+      "provider": "ECLIPSE baseline",
+      "latest_version": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-23T03:25:06Z",
+          "values": {
+            "PropellantDepot_dims.length": {
+              "value": 4.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "PropellantDepot_dims.width": {
+              "value": 4.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "PropellantDepot_dims.height": {
+              "value": 2.5,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "PropellantDepot_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "PropellantDepot_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        }
+      ]
+    },
+    {
       "model_id": "lunar-mobility-lab-lml-hauler-r-35",
       "module_type": "RegolithRover",
       "model_name": "LML Hauler R-35",
@@ -293,6 +697,91 @@
               "value_min": null,
               "value_max": null,
               "unit": "m",
+              "category": "cad_part"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_id": "eclipse-baseline-isru-mission-solar-power-system-baseline",
+      "module_type": "SolarPowerSystem",
+      "model_name": "ISRU_Mission solar power system baseline",
+      "provider": "ECLIPSE baseline",
+      "latest_version": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "created_at": "2026-12-23T03:25:05Z",
+          "values": {
+            "powerOutput": {
+              "value": 100.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kW",
+              "category": "performances"
+            },
+            "powerDegradationFactor": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "(0 to 1)",
+              "category": "performances"
+            },
+            "batteryCapacity": {
+              "value": 500.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "batteryDegradationFactor": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "(0 to 1)",
+              "category": "performances"
+            },
+            "batteryCharge": {
+              "value": 500.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "SolarPowerSystem_dims.length": {
+              "value": 25.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "SolarPowerSystem_dims.width": {
+              "value": 25.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "SolarPowerSystem_dims.height": {
+              "value": 4.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "SolarPowerSystem_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "SolarPowerSystem_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
               "category": "cad_part"
             }
           }

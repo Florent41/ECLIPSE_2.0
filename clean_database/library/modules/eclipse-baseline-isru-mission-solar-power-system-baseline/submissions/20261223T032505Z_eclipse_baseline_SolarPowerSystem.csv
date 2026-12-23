@@ -1,0 +1,16 @@
+# provider: ECLIPSE baseline
+# module_type: SolarPowerSystem
+# model_name: ISRU_Mission solar power system baseline
+# vocabulary: library (exact attribute names and units)
+# note: values copied from clean_database/json/ISRU_Mission/assets/SolarPowerSystem.json (commit f2c61fe), so every module type has a library model
+Attribute name,Unit,Value,Description
+powerOutput,kW,100.0,"Nominal output, constant over time (no day/night cycle)."
+powerDegradationFactor,(0 to 1),1.0,Actual output = powerOutput × factor.
+batteryCapacity,kWh,500.0,Storage capacity for surplus production.
+batteryDegradationFactor,(0 to 1),1.0,Reduces the usable battery capacity.
+batteryCharge,kWh,500.0,Initial battery charge (≤ capacity).
+SolarPowerSystem_dims.length,m,25.0,Overall length. The CAD is scaled to fit within these dimensions.
+SolarPowerSystem_dims.width,m,25.0,Overall width.
+SolarPowerSystem_dims.height,m,4.0,Overall height.
+SolarPowerSystem_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+SolarPowerSystem_dims.upAxis,—,Z,Up axis of the model.

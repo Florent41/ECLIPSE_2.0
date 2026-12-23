@@ -1,0 +1,68 @@
+{
+  "model_id": "eclipse-baseline-isru-mission-lox-rover-baseline",
+  "module_type": "LOXRover",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 100,
+      "description": "Rover battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LOXRover.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 100,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-23T03:25:04Z"
+      }
+    },
+    {
+      "name": "maxCapacity",
+      "unit": "kg",
+      "value": 5000,
+      "description": "Cargo mass carried per trip.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LOXRover.csv",
+        "source_field": "maxCapacity",
+        "source_value": 5000,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-23T03:25:04Z"
+      }
+    },
+    {
+      "name": "energyPerKmPerKg",
+      "unit": "kWh/km/kg",
+      "value": 0.00034,
+      "description": "Energy per trip = distance × coeff × cargo mass.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LOXRover.csv",
+        "source_field": "energyPerKmPerKg",
+        "source_value": 0.00034,
+        "source_unit": "kWh/km/kg",
+        "recorded_at": "2026-12-23T03:25:04Z"
+      }
+    },
+    {
+      "name": "hoursPerKm",
+      "unit": "h/km",
+      "value": 5,
+      "description": "Travel time per km on flat terrain.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "eclipse_baseline_LOXRover.csv",
+        "source_field": "hoursPerKm",
+        "source_value": 5,
+        "source_unit": "h/km",
+        "recorded_at": "2026-12-23T03:25:04Z"
+      }
+    }
+  ]
+}
