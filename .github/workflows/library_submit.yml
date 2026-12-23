@@ -1,0 +1,137 @@
+name: Step 1 — Submit a system to the library (attributes + CAD)
+
+# The web page ("1. Build Requirements", "Submit a system to the library") uploads
+# the attribute file and, when there is one, the CAD file into
+# clean_database/library/inbox/<request_id>/, then starts this workflow.
+# S24/library/submit.py checks the attributes with the gatekeeper, converts and
+# measures the CAD (Auto (CAD) values, once per model), stores one new model
+# version and rewrites the library index. The result is written to
+# clean_database/library/inbox/<request_id>/result.json, which the page reads.
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: 'Submission id (letters, digits, - and _), the inbox folder name'
+        required: true
+      attribute_file:
+        description: 'Attribute file name in the inbox folder (CSV, Excel, JSON or YAML)'
+        required: true
+      cad_file:
+        description: 'CAD file name in the inbox folder (STEP, STL, OBJ or USD); empty without CAD'
+        required: false
+        default: ''
+      cad_up_axis:
+        description: 'Up axis of the CAD file (X, Y or Z)'
+        required: false
+        default: 'Z'
+      cad_front_axis:
+        description: 'Front axis of the CAD file (+X, -X, +Y or -Y)'
+        required: false
+        default: '+X'
+      mesh_unit:
+        description: 'Length unit of an STL/OBJ file (m, cm or mm)'
+        required: false
+        default: 'm'
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Refresh checkout with the uploaded files
+        run: |
+          git fetch origin "${GITHUB_REF_NAME}"
+          git checkout -B "${GITHUB_REF_NAME}" "origin/${GITHUB_REF_NAME}"
+
+      - name: Set up CAD conversion environment
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: cad-convert
+          cache-environment: true
+          cache-downloads: true
+          cache-environment-key: cad-convert-${{ runner.os }}-${{ hashFiles('.github/workflows/convert_cad.yml', 'pyproject.toml') }}
+          cache-downloads-key: cad-convert-downloads-${{ runner.os }}
+          create-args: >-
+            python=3.10
+            pythonocc-core
+            trimesh
+            numpy
+            pip
+
+      - name: Install dependencies
+        shell: bash -el {0}
+        run: |
+          pip install usd-core
+          pip install -e .
+
+      - name: Check, measure and store the system
+        shell: bash -el {0}
+        env:
+          REQUEST_ID: ${{ github.event.inputs.request_id }}
+          ATTRIBUTE_FILE: ${{ github.event.inputs.attribute_file }}
+          CAD_FILE: ${{ github.event.inputs.cad_file }}
+          CAD_UP_AXIS: ${{ github.event.inputs.cad_up_axis }}
+          CAD_FRONT_AXIS: ${{ github.event.inputs.cad_front_axis }}
+          MESH_UNIT: ${{ github.event.inputs.mesh_unit }}
+        run: |
+          python - <<'EOF'
+          import json, os, re, sys
+          from pathlib import Path
+
+          request_id = os.environ["REQUEST_ID"].strip()
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", request_id):
+              sys.exit(f"invalid request_id: {request_id!r}")
+          inbox = Path("clean_database/library/inbox") / request_id
+
+          def inbox_file(name):
+              name = (name or "").strip()
+              if not name:
+                  return None
+              if "/" in name or "\\" in name or name.startswith("."):
+                  sys.exit(f"invalid file name: {name!r}")
+              return inbox / name
+
+          attribute_file = inbox_file(os.environ["ATTRIBUTE_FILE"])
+          cad_file = inbox_file(os.environ.get("CAD_FILE"))
+          result_path = inbox / "result.json"
+
+          from S24.library.submit import submit_system
+          try:
+              result = submit_system(
+                  attribute_file, cad_file,
+                  up_axis=(os.environ.get("CAD_UP_AXIS") or "Z").strip().upper(),
+                  front_axis=(os.environ.get("CAD_FRONT_AXIS") or "+X").strip().upper(),
+                  mesh_unit=(os.environ.get("MESH_UNIT") or "m").strip().lower(),
+              ).to_dict()
+          except Exception as exc:  # the page must always get an answer
+              result = {"status": "error", "attribute_file": attribute_file.name,
+                        "cad_file": cad_file.name if cad_file else "", "messages": [f"{type(exc).__name__}: {exc}"]}
+          result["request_id"] = request_id
+          inbox.mkdir(parents=True, exist_ok=True)
+          result_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+          print(json.dumps({k: result.get(k) for k in ("status", "model_ref", "messages")}, indent=2))
+
+          # The uploads are copied into the model folder when stored; only the result stays in the inbox.
+          for path in (attribute_file, cad_file):
+              if path is not None and path.is_file():
+                  path.unlink()
+          EOF
+
+      - name: Commit the library
+        env:
+          REQUEST_ID: ${{ github.event.inputs.request_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A clean_database/library/
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: library submission ${REQUEST_ID} [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin HEAD:"${GITHUB_REF_NAME}"

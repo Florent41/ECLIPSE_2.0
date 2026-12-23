@@ -129,17 +129,23 @@ def _extract_mesh_geometry_properties(
     area = float(combined.area) * (scale_to_m ** 2)
     centroid = np.asarray(combined.centroid, dtype=float) * scale_to_m
 
+    # Meshes are loaded with process=False, so an STL comes with one vertex per
+    # triangle corner and never looks closed. Merge duplicate vertices on a copy
+    # to test watertightness and compute the volume; the USD keeps the mesh as loaded.
+    solid = combined.copy()
+    solid.merge_vertices()
+
     geometry: dict[str, Any] = {
         "extraction_status": "success",
         "surface_area_m2": area,
         "center_of_mass_m": [float(value) for value in centroid],
         "center_of_mass_source": "centroid",
-        "is_watertight": bool(combined.is_watertight),
+        "is_watertight": bool(solid.is_watertight),
     }
 
-    if combined.is_watertight:
-        geometry["volume_m3"] = abs(float(combined.volume)) * (scale_to_m ** 3)
-        center = np.asarray(combined.center_mass, dtype=float) * scale_to_m
+    if solid.is_watertight:
+        geometry["volume_m3"] = abs(float(solid.volume)) * (scale_to_m ** 3)
+        center = np.asarray(solid.center_mass, dtype=float) * scale_to_m
         geometry["center_of_mass_m"] = [float(value) for value in center]
         geometry["center_of_mass_source"] = "mass_properties"
 

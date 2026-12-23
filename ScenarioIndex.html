@@ -2579,6 +2579,169 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
     Note: Instructions TBD
   </button>
 </div>
+
+<div id="librarySubmission" style="margin-top:18px;border:1px solid var(--border2);border-radius:10px;padding:14px 16px;background:rgba(255,255,255,0.02);">
+  <div style="font-size:13px;font-weight:800;color:var(--text1);">Submit a system to the library</div>
+  <div class="mini-note" style="margin-top:5px;line-height:1.55;">
+    Before building a scenario, put your system in the model library in one submission: the values of its SysML
+    attributes (CSV, Excel, JSON or YAML, with <code>provider</code>, <code>module_type</code> and <code>model_name</code>)
+    and, if you have it, its CAD file. With a CAD file, leave the Auto (CAD) attributes out (dimensions and
+    <code>cad…</code> values): they are computed from the CAD, once, for this model. Scenarios then choose the model in step 2.
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-top:12px;font-size:10px;color:var(--text2);">
+    <label style="display:grid;gap:5px;">Attribute file
+      <input id="libSubmitAttributes" type="file" accept=".csv,.xlsx,.json,.yaml,.yml">
+    </label>
+    <label style="display:grid;gap:5px;">CAD file (optional)
+      <input id="libSubmitCad" type="file" accept=".step,.stp,.stl,.obj,.usd,.usda,.usdc,.usdz">
+    </label>
+    <label style="display:grid;gap:5px;">CAD up axis
+      <select id="libSubmitUp" style="background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;padding:5px;">
+        <option value="Z">Z</option><option value="Y">Y</option><option value="X">X</option>
+      </select>
+    </label>
+    <label style="display:grid;gap:5px;">CAD front axis
+      <select id="libSubmitFront" style="background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;padding:5px;">
+        <option value="+X">+X</option><option value="-X">-X</option><option value="+Y">+Y</option><option value="-Y">-Y</option>
+      </select>
+    </label>
+    <label style="display:grid;gap:5px;">STL / OBJ unit
+      <select id="libSubmitUnit" style="background:#07101a;color:var(--text1);border:1px solid var(--border2);border-radius:6px;padding:5px;">
+        <option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option>
+      </select>
+    </label>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;">
+    <button id="libSubmitBtn" type="button" class="btn btn-primary" style="padding:8px 14px;" onclick="submitSystemToLibrary()">Submit to the library</button>
+    <span class="mini-note">Runs the workflow <code>library_submit.yml</code> on the page's target branch (a few minutes with a STEP file).</span>
+  </div>
+  <div id="libSubmitStatus" aria-live="polite" style="margin-top:10px;font-size:10px;line-height:1.6;color:var(--text2);"></div>
+</div>
+<script>
+  // ── Step 1: submit a system to the library (attribute file + CAD) ──
+  // Uploads the files to clean_database/library/inbox/<request_id>/ on the page's target branch,
+  // starts library_submit.yml (S24/library/submit.py: gatekeeper, CAD conversion and measurement,
+  // new model version, index) and shows the result.json it writes there. GH_OWNER, GH_REPO,
+  // GH_REF, githubHeaders and getGithubContent are defined by the scripts further down the page.
+  const LIBRARY_SUBMIT_WORKFLOW = 'library_submit.yml';
+  const LIBRARY_SUBMIT_POLL_MS = 6000;
+  const LIBRARY_SUBMIT_MAX_POLLS = 150; // 15 minutes
+
+  function librarySubmitFileName(file) {
+    const cleaned = String(file?.name || '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[._]+/, '');
+    return cleaned.slice(-120) || 'file';
+  }
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const bytes = new Uint8Array(reader.result);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        resolve(btoa(binary));
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  async function putGithubFile(path, base64, message, token) {
+    const response = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`, {
+      method: 'PUT',
+      headers: githubHeaders(token, true),
+      body: JSON.stringify({message, content: base64, branch: GH_REF}),
+    });
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      throw new Error(`GitHub ${response.status}: ${detail.message || `cannot write ${path}`}`);
+    }
+  }
+
+  function setLibrarySubmitStatus(html, color = 'var(--text2)') {
+    const box = document.getElementById('libSubmitStatus');
+    if (box) { box.style.color = color; box.innerHTML = html; }
+  }
+
+  function renderLibrarySubmitResult(result) {
+    const ok = result.status === 'stored' || result.status === 'unchanged';
+    const title = ok
+      ? `${result.status === 'stored' ? 'Stored' : 'Already in the library'}: <b>${escapeHtml(result.model_ref || '')}</b> (${escapeHtml(result.module_type || '')})`
+      : `${result.status === 'rejected' ? 'Refused by the gatekeeper' : 'Submission failed'}: nothing was stored.`;
+    const messages = (result.messages || []).map(message => `<div>• ${escapeHtml(message)}</div>`).join('');
+    const cad = result.cad_values || {};
+    const type = result.module_type || '';
+    const dims = ['length', 'width', 'height'].map(key => cad[`${type}_dims.${key}`]).filter(value => value !== undefined);
+    const cadLine = Object.keys(cad).length
+      ? `<div style="margin-top:6px;color:var(--text2);">CAD ${escapeHtml(result.cad_file || '')}: `
+        + `${dims.length === 3 ? `${dims.map(value => Number(value).toFixed(2)).join(' × ')} m` : 'no size'}`
+        + `${cad.cadVolumeAvailable ? `, volume ${Number(cad.cadVolumeM3).toFixed(3)} m³` : `, volume not available (${escapeHtml(cad.cadVolumeStatus || '')})`}`
+        + `${cad.cadSurfaceAreaM2 !== undefined ? `, surface ${Number(cad.cadSurfaceAreaM2).toFixed(2)} m²` : ''}.`
+        + ` ${Object.keys(cad).length} Auto (CAD) values stored with the model.</div>`
+      : '';
+    const next = ok ? `<div style="margin-top:6px;color:var(--text3);">Choose it in step 2, in the library model list of the ${escapeHtml(type)} card.</div>` : '';
+    setLibrarySubmitStatus(`<div style="font-weight:700;">${title}</div>${messages}${cadLine}${next}`, ok ? '#7ee0b1' : '#ff7a8a');
+  }
+
+  async function submitSystemToLibrary() {
+    const attributes = document.getElementById('libSubmitAttributes')?.files?.[0];
+    const cad = document.getElementById('libSubmitCad')?.files?.[0] || null;
+    const button = document.getElementById('libSubmitBtn');
+    if (!attributes) { setLibrarySubmitStatus('Choose the attribute file of the system first.', '#ff7a8a'); return; }
+    const token = sessionStorage.getItem('gh_pat');
+    if (!token) { setLibrarySubmitStatus('Connect to GitHub first (token).', '#ff7a8a'); return; }
+
+    const requestId = `lib_${Date.now()}`;
+    const inbox = `clean_database/library/inbox/${requestId}`;
+    const attributeName = librarySubmitFileName(attributes);
+    const cadName = cad ? librarySubmitFileName(cad) : '';
+    if (cad && cadName === attributeName) { setLibrarySubmitStatus('The two files must have different names.', '#ff7a8a'); return; }
+    if (button) button.disabled = true;
+    try {
+      setLibrarySubmitStatus(`Uploading ${escapeHtml(attributeName)}${cad ? ` and ${escapeHtml(cadName)}` : ''}…`);
+      await putGithubFile(`${inbox}/${attributeName}`, await readFileAsBase64(attributes),
+        `feat: library submission ${requestId} (attributes) [skip ci]`, token);
+      if (cad) {
+        await putGithubFile(`${inbox}/${cadName}`, await readFileAsBase64(cad),
+          `feat: library submission ${requestId} (CAD) [skip ci]`, token);
+      }
+      const dispatch = await fetch(
+        `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${LIBRARY_SUBMIT_WORKFLOW}/dispatches`, {
+          method: 'POST',
+          headers: githubHeaders(token, true),
+          body: JSON.stringify({ref: GH_REF, inputs: {
+            request_id: requestId,
+            attribute_file: attributeName,
+            cad_file: cadName,
+            cad_up_axis: document.getElementById('libSubmitUp')?.value || 'Z',
+            cad_front_axis: document.getElementById('libSubmitFront')?.value || '+X',
+            mesh_unit: document.getElementById('libSubmitUnit')?.value || 'm',
+          }}),
+        });
+      if (dispatch.status !== 204) {
+        const detail = await dispatch.json().catch(() => ({}));
+        throw new Error(`cannot start ${LIBRARY_SUBMIT_WORKFLOW} (GitHub ${dispatch.status}${detail.message ? `: ${detail.message}` : ''})`);
+      }
+      for (let attempt = 1; attempt <= LIBRARY_SUBMIT_MAX_POLLS; attempt++) {
+        setLibrarySubmitStatus(`Checking${cad ? ', converting and measuring the CAD' : ''} and storing… (${Math.round(attempt * LIBRARY_SUBMIT_POLL_MS / 1000)} s)`);
+        await new Promise(resolve => setTimeout(resolve, LIBRARY_SUBMIT_POLL_MS));
+        const meta = await getGithubContent(`${inbox}/result.json`, token).catch(() => null);
+        if (!meta?.content) continue;
+        const result = JSON.parse(githubContentToText(meta));
+        renderLibrarySubmitResult(result);
+        if ((result.status === 'stored' || result.status === 'unchanged') && typeof loadLibraryIndex === 'function') {
+          loadLibraryIndex();
+        }
+        return;
+      }
+      setLibrarySubmitStatus(`No result after 15 minutes: see the ${LIBRARY_SUBMIT_WORKFLOW} run in the Actions tab.`, '#ffd166');
+    } catch (error) {
+      setLibrarySubmitStatus(`Submission failed: ${escapeHtml(error.message || String(error))}`, '#ff7a8a');
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+</script>
     </section>
 
     <!-- ===================== 2. Mission Network Activation — visual layer ===================== -->

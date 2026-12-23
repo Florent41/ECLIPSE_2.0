@@ -283,6 +283,10 @@ def update_cad_metadata_from_previews(
             asset = json.loads(asset_path.read_text(encoding="utf-8"))
             preview_meta = json.loads(preview_path.read_text(encoding="utf-8"))
             metadata = asset.get("metadata") or {}
+            if metadata.get("libraryCad"):
+                # The chosen library model was submitted with its CAD: its CAD values come from it.
+                print(f"[CAD] Skipping {module_name}: CAD values from library model {metadata['libraryCad']}")
+                continue
             cad_paths = _cad_path_candidates(
                 module_name=module_name,
                 preview_meta=preview_meta,

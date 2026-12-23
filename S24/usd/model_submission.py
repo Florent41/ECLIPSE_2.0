@@ -228,7 +228,15 @@ def build_submission_manifest(
         part_name = part_data["name"]
         metadata = part_data.get("metadata", {})
 
-        cad_file_abs = _find_scenario_cad_file(
+        # A library model submitted with its CAD (metadata libraryCad) brings its own USD:
+        # it wins over a CAD uploaded for the scenario module.
+        library_cad = _resolve_metadata_cad_file(
+            metadata,
+            cad_dir=cad_dir,
+            part_name=part_name,
+            repo_root=root,
+        ) if metadata.get("libraryCad") else None
+        cad_file_abs = library_cad or _find_scenario_cad_file(
             json_path_abs,
             cad_dir=cad_dir,
             part_name=part_name,

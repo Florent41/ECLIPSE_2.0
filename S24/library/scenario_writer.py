@@ -19,6 +19,12 @@ What is laid over the part, for a model stored in the library:
   file is processed, so values computed from a CAD file later replace the
   declared ones, as the library rules say.
 
+- the ``geometry`` reference, when the model was submitted with its CAD
+  (S24/library/submit.py): the part's JSON then points to the model's USD and
+  its metadata says so (``libraryCad``, ``cadUsdPath``, ``sourceCadPath``), so
+  the 3D scene uses the model's CAD and the scenario CAD step leaves its CAD
+  values alone.
+
 A comment ``// LIBRARY MODEL: <model_id>@<version>`` and an attribute
 ``libraryModel = "<model_id>@<version>"`` mark the part, so the scenario names
 the exact version it uses (the web page shows the latter
@@ -112,7 +118,7 @@ def write_model_to_scenario(
         paths["sysml"].write_text(new_text, encoding="utf-8")
         report.files.append(paths["sysml"])
 
-    report.files.extend(_refresh_part_json(new_text, part, paths))
+    report.files.extend(_refresh_part_json(new_text, part, paths, extra_metadata=library_cad_metadata(model)))
 
     _append_log(library_root if library_root is not None else root, {
         "time": now_utc(),
@@ -181,6 +187,10 @@ def apply_model_to_sysml(text: str, model: LibraryModel, part: str):
         attrs = {value.name: value.value for value in cad_block_values}
         block = block[:insert_at] + "\n" + _render_block(part, attrs, indent=indent) + block[insert_at:]
 
+    geometry = model.value("geometry")
+    if geometry is not None and geometry.value:
+        block, _ = _set_attribute(block, "geometry", _render_value(geometry), depth=1, indent=indent + "    ")
+
     # Read by the web page, which names the library model next to the values it supplies.
     block, _ = _set_attribute(block, LIBRARY_ATTRIBUTE, f'"{model.ref}"', depth=1,
                               indent=indent + "    ")
@@ -244,7 +254,21 @@ def _set_marker(block: str, model: LibraryModel, indent: str) -> str:
 _REFRESHED_KEYS = ("dimensions", "attributes", "metadata")
 
 
-def _refresh_part_json(sysml_text: str, part: str, paths: Dict[str, Path]) -> List[Path]:
+def library_cad_metadata(model: LibraryModel) -> Dict[str, Any]:
+    """Metadata of a model submitted with its CAD (empty otherwise): which CAD the scene must use."""
+    geometry = model.value("geometry")
+    source = model.value("cadSourceFile")
+    if geometry is None or not str(geometry.value or "").startswith("clean_database/library/"):
+        return {}
+    usd = str(geometry.value)
+    metadata = {"libraryCad": model.ref, "cadUsdPath": usd, "geometryRef": usd}
+    if source is not None and source.value:
+        metadata["sourceCadPath"] = f"{usd.rsplit('/', 1)[0]}/{source.value}"
+    return metadata
+
+
+def _refresh_part_json(sysml_text: str, part: str, paths: Dict[str, Path],
+                       extra_metadata: Optional[Dict[str, Any]] = None) -> List[Path]:
     """Rebuild the part's attributes from the SysML and put them in the scenario JSON files."""
     from S24.sysml.main_api import sysml_to_json_transformer
 
@@ -252,6 +276,8 @@ def _refresh_part_json(sysml_text: str, part: str, paths: Dict[str, Path]) -> Li
     fresh = next((item for item in data["parts"] if item.get("name") == part), None)
     if fresh is None:
         raise ScenarioWriteError(f"part {part!r} missing from the parsed SysML")
+    if extra_metadata:
+        fresh["metadata"] = {**(fresh.get("metadata") or {}), **extra_metadata}
 
     written = []
     asset_path = paths["assets"] / f"{part}.json"
