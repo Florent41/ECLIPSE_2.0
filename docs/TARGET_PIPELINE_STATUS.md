@@ -6,7 +6,7 @@
 ## How to work on this repository
 
 - Work on branch `florent-pipeline`. Never commit to `main`. `library-ingestion` is kept as an archive.
-- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change. Florent41 cannot push to `origin` (arthur12-ux/ECLIPSE_2.0, the team repository): work reaches it by pull request from `Florent41:florent-pipeline` to `arthur12-ux:main`.
+- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change. Florent41 cannot push to `origin` (arthur12-ux/ECLIPSE_2.0, the team repository): work reaches it by pull request from `Florent41:florent-pipeline` to `arthur12-ux:main`. Open pull request: https://github.com/arthur12-ux/ECLIPSE_2.0/pull/2. Pushes to `florent-pipeline` update it. Keep the team's `ISRU_Mission` scenario files as they are on `main`: do not commit a Run Graph output of the fork for it.
 - GitHub Actions on the fork may also commit to this branch (bot "chore: update SysML JSON + graph"). Run `git pull --ff-only fork florent-pipeline` before each push.
 - When Arthur updates `main`: `git fetch origin`, then `git merge origin/main`, resolve conflicts, run the tests and push.
 - Tests: `python -X utf8 -m pytest tests -q`. Without `-X utf8`, tests that read `ScenarioIndex.html` fail on Windows. Six failures are known on Arthur's `main` too: 4 in `test_isru_runtime` (Windows temp directories), `test_step_three_remembers_catalog_choices_and_can_publish_one_cad` and `test_comparison_keeps_selection_baseline_and_the_two_views` (page text changed in main).
