@@ -305,7 +305,8 @@ jobs:
           # Module values come from the chosen library models only (user decision,
           # Dec 23, 2026). Every active part needs a model with every value its type
           # requires, or the run stops. Each model is written into its part of the
-          # scenario (SysML, JSON, asset), and its values replace the page settings
+          # scenario JSON files (scenario JSON, asset, graph.json; not the SysML:
+          # user decision, Dec 23, 2026), and its values replace the page settings
           # in the scenario config, which the engine reads first.
           from S24.library.scenario_overrides import (
               apply_library_values, check_library_models, find_overrides,

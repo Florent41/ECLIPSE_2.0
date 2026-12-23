@@ -29,7 +29,8 @@ The page power profile (``power.module_models``) of every module with a model is
 removed: its power comes from the model values only.
 
 The other values are read from the module file, which ``write_model_to_scenario``
-fills from the model, under ``scenario.json_asset_root``.
+fills from the model (scenario JSON files only, not the SysML), under
+``scenario.json_asset_root``.
 """
 
 from __future__ import annotations

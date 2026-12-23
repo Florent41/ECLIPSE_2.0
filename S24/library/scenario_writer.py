@@ -1,11 +1,16 @@
 """Put a library model into an existing scenario (step 4).
 
-The scenario SysML stays the source of the scenario: the model's values are
-written into the part that plays its module type, then the part's JSON is
-refreshed from that SysML. Only that part changes; module placements, routes
-and the other parts are kept.
+The scenario JSON files take the model's values; the scenario SysML file is
+not changed (user decision, Dec 23, 2026: the SysML holds no values of a
+chosen system, so each run updates the JSON instead). The values are laid
+over the part's SysML text in memory only, and the part is parsed again, so
+the formulas of the SysML (for example ``<Type>_volume`` from the dimensions)
+give the values of the model. The result goes into the part's asset, the
+scenario JSON and ``graph.json``. Only that part changes; module placements,
+routes and the other parts are kept. ``write_sysml=True`` (``--sysml``) also
+writes the SysML file, as before.
 
-What is written, for a model stored in the library:
+What is laid over the part, for a model stored in the library:
 
 - ``performances`` values: ``attribute <name> = <value>;`` in the part;
 - ``<Type>_dims.*`` values: in the nested ``part <Type>_dims`` block;
@@ -87,10 +92,12 @@ def write_model_to_scenario(
     part: Optional[str] = None,
     root: Optional[Path] = None,
     library_root: Optional[Path] = None,
+    write_sysml: bool = False,
 ) -> WriteReport:
     """Write a stored model (``model_id`` for its latest version, or ``model_id@vN``) into a scenario part.
 
-    ``part`` defaults to the model's module type.
+    ``part`` defaults to the model's module type. The scenario JSON files are written;
+    the SysML file only when ``write_sysml`` is true.
     """
     model = load_model(model_ref, library_root if library_root is not None else root)
     part = part or model.record.module_type
@@ -101,8 +108,9 @@ def write_model_to_scenario(
     text = paths["sysml"].read_text(encoding="utf-8")
     new_text, report = apply_model_to_sysml(text, model, part)
     report.scenario = scenario
-    paths["sysml"].write_text(new_text, encoding="utf-8")
-    report.files.append(paths["sysml"])
+    if write_sysml:
+        paths["sysml"].write_text(new_text, encoding="utf-8")
+        report.files.append(paths["sysml"])
 
     report.files.extend(_refresh_part_json(new_text, part, paths))
 
@@ -115,6 +123,7 @@ def write_model_to_scenario(
         "part": part,
         "changes": [change.to_dict() for change in report.changes],
         "removed_cad": report.removed_cad,
+        "sysml_written": write_sysml,
     })
     return report
 
@@ -292,15 +301,16 @@ def format_report(report: WriteReport) -> str:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Write a library model into a scenario's SysML and JSON files.")
+    parser = argparse.ArgumentParser(description="Write a library model into a scenario's JSON files.")
     parser.add_argument("scenario", help="scenario name, e.g. ISRU_Mission")
     parser.add_argument("model_refs", nargs="+", help="library models: <model_id> (latest version) or <model_id>@vN")
     parser.add_argument("--part", help="part to fill (default: the model's module type)")
+    parser.add_argument("--sysml", action="store_true", help="also write the values into the scenario SysML file")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     for model_ref in args.model_refs:
-        print(format_report(write_model_to_scenario(args.scenario, model_ref, part=args.part)))
+        print(format_report(write_model_to_scenario(args.scenario, model_ref, part=args.part, write_sysml=args.sysml)))
     return 0
 
 

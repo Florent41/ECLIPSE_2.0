@@ -15165,7 +15165,7 @@ let up42MoonImg = null;
   // the chosen model replaces that type's SysML values everywhere in the page, DES controls
   // fed by a model value are locked to it, and Run DES is refused for a module without a
   // complete model. Run DES sends the choice as library_models; the workflow checks it,
-  // writes each model into the scenario SysML and JSON, and applies its values.
+  // writes each model into the scenario JSON files (not the SysML), and applies its values.
   const LIBRARY_INDEX_PATH = 'clean_database/library/index.json';
   var libraryIndex = null;
   var libraryIndexStatus = 'idle'; // idle | loading | ready | error
@@ -15294,7 +15294,7 @@ let up42MoonImg = null;
     ].join('');
     const selected = getSelectedLibraryModel(moduleType);
     const summary = selected
-      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">The DES takes this module's values from this model only. Written into the scenario SysML when you run the DES.</span></div>${renderLibraryChecks(moduleType)}`
+      ? `<div data-library-model-values="${escapeHtml(moduleType)}" style="margin-top:4px;line-height:1.45;color:var(--text2);">${formatLibraryModelValues(selected.entry)}<br><span style="color:var(--text3);">The DES takes this module's values from this model only. Written into the scenario JSON when you run the DES (the SysML is not changed).</span></div>${renderLibraryChecks(moduleType)}`
       : '';
     return `<label style="display:grid;grid-template-columns:auto minmax(110px,1fr);gap:7px;align-items:center;${box}">
         Library model

@@ -139,6 +139,26 @@ class ScenarioFilesTests(unittest.TestCase):
         self.assertEqual(after["transform"], before["transform"])  # placement kept
         self.assertEqual(read_log(self.root)[-1]["action"], "write_to_scenario")
 
+    def test_the_scenario_sysml_is_not_changed(self):
+        # User decision, Dec 23, 2026: each run updates the JSON, not the SysML.
+        sysml = self.root / "clean_database/sysml/ISRU_Mission.sysml"
+        before = sysml.read_bytes()
+        report = write_model_to_scenario("ISRU_Mission", ROVER_ID, root=self.root)
+        self.assertEqual(sysml.read_bytes(), before)
+        self.assertNotIn(sysml, report.files)
+        part = self._part("clean_database/json/ISRU_Mission/ISRU_Mission.json", "RegolithRover")
+        self.assertEqual(part["metadata"]["libraryModel"], load_model(ROVER_ID).ref)
+        # the SysML formula still gives the volume of the model's dimensions
+        dims = part["dimensions"]["size_m"]
+        self.assertAlmostEqual(part["attributes"]["RegolithRover_volume_m3"],
+                               dims["length"] * dims["width"] * dims["height"], places=6)
+        self.assertFalse(read_log(self.root)[-1]["sysml_written"])
+
+    def test_write_sysml_also_writes_the_sysml_file(self):
+        sysml = self.root / "clean_database/sysml/ISRU_Mission.sysml"
+        write_model_to_scenario("ISRU_Mission", ROVER_ID, root=self.root, write_sysml=True)
+        self.assertIn(f'libraryModel = "{load_model(ROVER_ID).ref}"', sysml.read_text(encoding="utf-8"))
+
     def test_other_parts_are_untouched(self):
         path = self.root / "clean_database/json/ISRU_Mission/assets/ISRUPlant.json"
         before = path.read_bytes()
