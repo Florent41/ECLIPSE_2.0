@@ -1,0 +1,133 @@
+# Target pipeline: status and next steps
+
+*Handoff for an agent picking up the work. State on Dec 22, 2026. Branch `library-ingestion`.*
+*Deadline for the team: January 12, 2027.*
+
+## How to work on this repository
+
+- Work on branch `library-ingestion`. Never commit to `main`.
+- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change.
+- GitHub Actions on the fork also commit to this branch (bot "chore: update SysML JSON + graph"). Run `git pull --ff-only fork library-ingestion` before each push.
+- Tests: `python -m pytest tests -q`. On Windows, 4 tests in `test_isru_runtime` fail because of temp directories; that failure is known and comes from before this work.
+- To see the page with the fork's data, open https://florent41.github.io/ECLIPSE_2.0/ScenarioIndex.html?owner=Florent41&ref=library-ingestion. GitHub Pages rebuilds on each push. The page reads scenarios, graphs and results through the GitHub API of the target given by `?owner=&repo=&ref=`. It reads local files only if that call fails.
+- **Reference documents.** Update both after each step of the work.
+  - "Target pipeline vs. today's code" (artifact "Pipeline gap analysis"): https://claude.ai/artifact/2FogqudDRQsCZxuF1qq861. Edit it in place; never make a copy. Each row is `[step, before, notes, after]`. Never change the Before value. Fill After with `[Fixed|Adapted|Added, what changed, commit sha]`.
+  - The one-page schematic "ECLIPSE target pipeline": https://claude.ai/artifact/BD6CCVEgaqv4YFtmvwqmCj. Update the badge of each step.
+- **Rule from the user:** base every claim on the current code, not on assumptions, and say what was not checked.
+
+## Target pipeline (defined by the user on Dec 22)
+
+1. The user submits their model to the library.
+2. They create a scenario by choosing which module types are present.
+3. For each module type, they choose a specific model from the library.
+4. They run the DES simulation.
+5. They read the scenario outputs.
+
+**What the SysML holds.** Only the requirements of the lunar base and of the scenario, plus the module type definitions those requirements need as subjects. Type definitions are `part def` with attribute names, units and ports, and `interface def`. The SysML holds no values, no activation, no counts and no model choice. All of those live in the scenario JSON.
+
+## Where the code is today
+
+| Step | State | Where / gap |
+|---|---|---|
+| 1 Submit a model | Partial | `python -m S24.library.store` handles reading (`readers.py`), the gatekeeper (`gatekeeper.py`), versioned storage (`modules/<model_id>/versions/vN/`, refs written `model_id@vN`) and `clean_database/library/index.json`. Command line only. Page section "3. Model Submission" uploads CAD only. |
+| 2 Create a scenario | Partial | Run Graph (`run_graph.yml`) parses the scenario SysML into `clean_database/json/<scenario>/` and `graph.json`. The page then lists the parts it finds as cards in "2. Mission Network Activation", with on/off per card. Counts come from `instance_counts` and `roverCounts`. Placement and routes are set in "4. Urban Planning", and the DES needs them. |
+| 3 Choose a model per type | First version (5b3d619) | Section 2 has a picker per type (`renderLibraryModelPicker` in `ScenarioIndex.html`), saved as `libraryModelSelections`. The page does not use `S24/library/query.py` (ranking) or `S24/library/compatibility.py`. Choices are per type, not per instance. |
+| 4 Run DES | Exists | `run_des.yml` runs `S24/DES_pipeline_version/scenario_runner.py`. The `library_models` input writes the chosen model into the scenario SysML through `write_model_to_scenario`. **Not checked:** no run with a library model has been done end to end yet. |
+| 5 Outputs | Partial | `outputs/scenarios/<slug>/des_results.json` is shown in the page as metric cards, time series and a saved-scenario comparison. Requirement verdicts are missing. |
+
+Library content: 3 models, all at v1. Two `RegolithRover` models (`lunar-mobility-lab-lml-hauler-r-35`, `regolith-haulage-inc-rhi-mule-m-50`) and one `HabitationModule` model (`habitat-systems-co-hsc-surface-habitat-h-4`).
+
+## Conflicts between the code and the target
+
+1. **The tool writes values into the SysML.** Three places do it: `S24/library/scenario_writer.py`, the library step of `run_des.yml`, and `S24/sysml/cad_metadata_updater.py` (CAD block). Under the target they must write to the scenario JSON. Urban Planning (`update_sysml_with_urban_planning` in `run_des.yml`) already writes only to the JSON.
+2. **The module list comes from SysML parts that carry values.** It should come from the `part def`s plus the counts in the scenario JSON.
+3. **Run Graph overwrites the scenario JSON.** It drops `urban_planning`, `scenario_logic` and the operational routes. For this reason `tests/test_library_compatibility.py` uses the fixture `tests/fixtures/ISRU_Mission_with_routes.json`.
+4. **Requirements are ignored.** `S24/sysml/parser.py` line 28 skips every package whose name contains "Requirement".
+5. **The ISRU engine supports one model per type.** It loads assets by type name. The generic engine already takes a model per instance (`model_assignments`, commit 487dbf2).
+6. **The picker's "SysML values" option.** If the SysML holds no values, this fallback no longer has anything to show.
+
+## The three design points
+
+### 1. Requirements in the SysML
+
+What `ISRU_Mission.sysml` contains:
+- Requirement packages `MissionRequirements` and `SubsystemRequirements`. Each requirement names its subject by part type, for example `subject isruPlant :> LSP1.ISRUPlant`.
+- Two kinds of requirement:
+  - static constraints on model values: `processingRate >= 1600`, `maxCapacity >= 5000`, `batteryCapacity >= 100`;
+  - constraints on simulation results: `LOXStored >= 10`, `totalDistanceTraveled >= 2`, `totalEnergyConsumed <= 5`.
+- Loose ends: `LSP1_1_2` has no attribute, `LSP1_9` (Communications) has no part, and `M_LSP1_003` has no subject mapping.
+
+What the tool needs:
+- Read type definitions for the step 2 list, the gatekeeper and the ports.
+- Check static requirements at step 3, against the chosen model's values.
+- Check result requirements at step 5, against the DES outputs.
+- A mapping from each requirement variable to a DES output name (`LOXStored`, `totalDistanceTraveled`, `totalEnergyConsumed`, `loxDeliveredActual`…). It also needs a rule for types with several instances: per instance or fleet total.
+
+### 2. Compatibility at step 3
+
+**Block** when the connection cannot physically exist:
+- a port is missing (`missing_port` exists today);
+- flow type or direction does not match;
+- units cannot be converted;
+- the ranges of a property both sides must share (voltage, pressure, temperature, connector) do not overlap.
+
+**Flag only** when the gap is one of performance, which the DES measures:
+- supply below need (`insufficient`);
+- ranges overlap only in part (`uncertain`);
+- supply at least twice the need (`surplus`);
+- no known rate (`unrated`);
+- (recommended) a model value that breaks a static requirement.
+
+Run the check on each model choice, then check the blocking cases again before Run DES.
+
+Prerequisite: ports with flow, direction, unit and range, in the template and in the library schema. Today library ports are names only and no model has port values. Rates come from rules in `clean_database/library/flow_rates.json`.
+
+### 3. Outputs
+
+**Already in `des_results.json` (ISRU engine):**
+- LOX produced, delivered and left at the plants;
+- energy per module and `Total_System_Demand_kWh`;
+- rover distance, battery and load;
+- regolith received and route length per plant;
+- solar generation and battery;
+- hourly log;
+- `library_models`.
+
+**Missing:**
+- requirement verdicts (met / not met, with margin);
+- the compatibility report of the run;
+- unserved energy and trip counts (they exist only in the generic engine);
+- delivery rate against need;
+- utilization and bottleneck per module;
+- mass and volume totals;
+- cost. It is not in the data model; do not invent it.
+
+## Decisions waiting for the user
+
+Ask before building anything that depends on them.
+
+1. Is Urban Planning (placement and routes) part of step 2?
+2. Is a Mission X SysML with values still generated (for example for MSOSA), or does the SysML stay free of values?
+3. With no values in the SysML: a default library model per type, or a required choice before Run DES?
+4. A model value that breaks a static requirement: flag (recommended) or block?
+5. A requirement on a type with several instances: per instance or fleet total?
+6. For Elizabeth: how will the template write ports (flow, direction, unit, range) and interface properties?
+
+## Suggested next steps, in order
+
+None of these has started. On Dec 22 the user asked to stop code changes until the pipeline was clear, so confirm with them before starting.
+
+1. **Run DES end to end with a library model** from the page on the fork, and check that `library_models` appears in `des_results.json`. This needs no decision.
+2. **Show compatibility in the page at step 3.** Add a badge per connection that blocks or flags, following point 2, using `compatibility.py` (a JSON produced by a workflow, or a port of the logic to JS). Then gate Run DES on the blocking cases.
+3. **Move model choices out of the SysML.** `run_des.yml` should overlay library values on the assets and the JSON, not on the `.sysml`. Depends on decision 2.
+4. **Parse the requirement packages** and write `requirements_status.json`: static checks at step 3, result checks at step 5. Needs the variable → output mapping and decision 5.
+5. **Add the missing outputs** to the ISRU engine (unserved energy, trips, delivery rate, utilization), or move ISRU_Mission onto the generic engine.
+6. **Library submission from the page** (step 1).
+7. **Template-aware parser** (`attribute def`, `part def`, typed attributes) once Elizabeth's format is fixed. The module list then comes from types (step 2).
+
+## Not checked
+
+- Elizabeth's template format for ports and interfaces.
+- Whether MSOSA needs a Mission X SysML filled with values.
+- A Run DES with `library_models`, end to end.
+- `chillingPowerPerKgLox = 0.31 kW/kg` seems to have a wrong unit: it gives about 15.5 MW at peak. It was reported to the user, not fixed.
