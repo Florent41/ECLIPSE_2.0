@@ -126,6 +126,17 @@ The Python of the "Run DES simulation" step was run as is on ISRU_Mission, in a 
 
 What is not covered: the generic engine (`engine.mode = generic`); the page power models (`power.module_models`) of the habitat and the landing zone are removed by the workflow but can still be edited in the page; `isru.lox_storage_energy_kwh_per_kg_hr` (0.31) is a scenario setting, not a model value. Every other scenario (ECLIPSE_Project, ISRU_Mission variants) now needs a library model for each active part, or Run DES refuses it.
 
+## DES page settings under the library-only rule (Dec 23, option A, 7fc5983)
+
+Each setting of "5. Mission Tradespace Selection (DES)" from "1. Transport" to "ISRU advanced assumptions":
+
+- **Locked to the chosen model:** rover energy coefficient, flat-terrain speed, slope speed reduction, payload; ISRU processing rate, conversion efficiency, processing batch, input storage, LOX storage energy coefficient; solar generation power, battery capacity, initial charge. Section 4 (module power consumption) shows a read-only card for a module with a model, and its power profile is not sent; the workflow also drops it.
+- **Scenario settings, still editable:** simulation duration, the check and accounting intervals (LOX inventory, regolith dispatch, power management, LOX storage), and the LOX pickup threshold.
+- **New required values** (user decision, option A): `slopeSpeedPenaltyPerDeg` on both rover types; `processingBatch`, `inputStorageCapacity`, `loxStorageEnergyCoeff` on the ISRU plant. They are not in the attribute workbook (PDF) nor in the SysML template: to add there (Elizabeth). `tests/test_library_schemas.py` lists them in `ADDED_AFTER_WORKBOOK`.
+- New model versions carry them, with the former page defaults (0.05 1/°, 4000 kg, 20000 kg, 0.31 kWh/kg/h): `lunar-mobility-lab-lml-hauler-r-35@v2`, `regolith-haulage-inc-rhi-mule-m-50@v2`, baseline LOX rover and ISRU plant `@v2`. The v1 of these models now lack a required value, so Run DES refuses them; ISRU_Mission still names `lml-hauler-r-35@v1` in its SysML, so the page picker must point to v2.
+- Run DES writes the new values into the scenario SysML parts too (`write_model_to_scenario`), like the other model values (conflict 1).
+- Not covered: the Step 4.2 module equations (`scenario_builder.module_equations`) still change module behavior and are not tied to the library.
+
 ## Suggested next steps, in order
 
 None of these has started. On Dec 22 the user asked to stop code changes until the pipeline was clear, so confirm with them before starting.
