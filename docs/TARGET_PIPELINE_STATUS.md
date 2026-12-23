@@ -33,18 +33,18 @@
 |---|---|---|
 | 1 Submit a model | Partial | `python -m S24.library.store` handles reading (`readers.py`), the gatekeeper (`gatekeeper.py`), versioned storage (`modules/<model_id>/versions/vN/`, refs written `model_id@vN`) and `clean_database/library/index.json`. Command line only. Page section "3. Model Submission" uploads CAD only. |
 | 2 Create a scenario | Partial | Run Graph (`run_graph.yml`) parses the scenario SysML into `clean_database/json/<scenario>/` and `graph.json`. The page then lists the parts it finds as cards in "2. Mission Network Activation", with on/off per card. Counts come from `instance_counts` and `roverCounts`. Placement and routes are set in "4. Urban Planning", and the DES needs them. |
-| 3 Choose a model per type | Library only (d985ed1) | Section 2 has a picker per type (`renderLibraryModelPicker` in `ScenarioIndex.html`), saved as `libraryModelSelections`. No "SysML values" choice: a type with one model uses it, a type with several needs a choice. Run DES is refused for an active module without a model, or with a model that lacks a required value (`required_values` in `index.json`). DES controls fed by a model value are locked to it (`LIBRARY_LOCKED_CONTROLS`). The page does not use `S24/library/query.py` (ranking) or `S24/library/compatibility.py`. Choices are per type, not per instance. |
+| 3 Choose a model per type | Library only (d985ed1) | Section 2 has a picker per type (`renderLibraryModelPicker` in `ScenarioIndex.html`), saved as `libraryModelSelections`. No "SysML values" choice: a type with one model uses it, a type with several needs a choice. Run DES is refused for an active module without a model, or with a model that lacks a required value (`required_values` in `index.json`). DES controls fed by a model value are locked to it (`LIBRARY_LOCKED_CONTROLS`). Under each picker the page shows the compatibility of the module's links and its static requirements (59af458, see "Step 3 checks" below): a missing port blocks Run DES, rate gaps and broken static requirements are flagged. The page does not use `S24/library/query.py` (ranking). Choices are per type, not per instance. |
 | 4 Run DES | Exists | `run_des.yml` runs `S24/DES_pipeline_version/scenario_runner.py`. Module values come from the chosen library models only (61492a7): `check_library_models` stops the run if an active part has no model, a model of another type, or a model without a required value; each model is written into the scenario SysML through `write_model_to_scenario`; `apply_library_values` puts its values in the scenario config, which the ISRU engine reads first (rovers per flow, payload = capacity, ISRU plant, solar supply, habitat, landing zone) and points the engine at the scenario assets. `des_results.json` lists the page values the models replaced (`library_values_replaced`). Checked locally with the workflow script (see "Library-only run" below) and on GitHub Actions on Dec 23 (run 51336763391 on the fork's throwaway branch `des-test`, see "Run on GitHub Actions" below). |
 | 5 Outputs | Partial | `outputs/scenarios/<slug>/des_results.json` is shown in the page as metric cards, time series and a saved-scenario comparison. Requirement verdicts are missing. |
 
-Library content: 9 models, all at v1. Two `RegolithRover` models (`lunar-mobility-lab-lml-hauler-r-35`, `regolith-haulage-inc-rhi-mule-m-50`), one `HabitationModule` model (`habitat-systems-co-hsc-surface-habitat-h-4`), and one baseline model for each other type of ISRU_Mission (`eclipse-baseline-isru-mission-<type>-baseline`, 4ea0fb2), holding the ISRU_Mission asset values at f2c61fe.
+Library content: 9 models; four of them also have a v2 with the values added on Dec 23 (option A). Two `RegolithRover` models (`lunar-mobility-lab-lml-hauler-r-35`, `regolith-haulage-inc-rhi-mule-m-50`), one `HabitationModule` model (`habitat-systems-co-hsc-surface-habitat-h-4`), and one baseline model for each other type of ISRU_Mission (`eclipse-baseline-isru-mission-<type>-baseline`, 4ea0fb2), holding the ISRU_Mission asset values at f2c61fe.
 
 ## Conflicts between the code and the target
 
 1. **The tool writes values into the SysML.** Three places do it: `S24/library/scenario_writer.py`, the library step of `run_des.yml`, and `S24/sysml/cad_metadata_updater.py` (CAD block). Under the target they must write to the scenario JSON. Urban Planning (`update_sysml_with_urban_planning` in `run_des.yml`) already writes only to the JSON.
 2. **The module list comes from SysML parts that carry values.** It should come from the `part def`s plus the counts in the scenario JSON.
 3. **Run Graph overwrites the scenario JSON.** It drops `urban_planning`, `scenario_logic` and the operational routes. For this reason `tests/test_library_compatibility.py` uses the fixture `tests/fixtures/ISRU_Mission_with_routes.json`.
-4. **Requirements are ignored.** `S24/sysml/parser.py` line 28 skips every package whose name contains "Requirement".
+4. **Requirements are ignored by the model parser.** `S24/sysml/parser.py` line 28 skips every package whose name contains "Requirement". Since 59af458, `S24/sysml/requirements.py` reads them separately (static ones checked at step 3); result requirements are not checked yet.
 5. **The ISRU engine supports one model per type.** It loads assets by type name. The generic engine already takes a model per instance (`model_assignments`, commit 487dbf2).
 6. ~~**The picker's "SysML values" option.**~~ Removed on Dec 23 (d985ed1): module values come from library models only.
 
@@ -109,11 +109,24 @@ Prerequisite: ports with flow, direction, unit and range, in the template and in
 Ask before building anything that depends on them.
 
 1. Is Urban Planning (placement and routes) part of step 2?
-2. Is a Mission X SysML with values still generated (for example for MSOSA), or does the SysML stay free of values?
+2. ~~Is a Mission X SysML with values still generated, or does the SysML stay free of values?~~ **Answered Dec 23:** the SysML holds no values of specific systems or scenarios, only variable attributes that take the values of the systems chosen in the library, when the scenario builder reads the SysML and the library. So the run must stop writing model values into the SysML (next step 3). Still open: whether MSOSA needs a filled copy.
 3. ~~With no values in the SysML: a default library model per type, or a required choice before Run DES?~~ **Decided Dec 23:** module values come from the chosen library model only. Every type has a model (baseline models were added); a type with one model uses it, otherwise the user chooses; Run DES is refused without a complete model; page controls fed by model values are locked.
-4. A model value that breaks a static requirement: flag (recommended) or block?
+4. A model value that breaks a static requirement: flag (recommended) or block? **Built as flag on Dec 23 (59af458), to confirm.** Changing it to block is one line in the page (`getLibraryCheckMessages`) and one in `check_before_run`.
 5. A requirement on a type with several instances: per instance or fleet total?
 6. For Elizabeth: how will the template write ports (flow, direction, unit, range) and interface properties?
+
+## Step 1 direction from the user (Dec 23)
+
+Submitting a system to the library should take, in one go, its SysML attribute values (Excel, CSV…) and, when it exists, its CAD. This happens before the scenario is built, at or just before the SysML step: the user puts their system in the library first, then generates the scenario. Today CAD is uploaded per scenario module (page section "3. Model Submission", `outputs/cad_previews/<scenario>/`), not per library model, and the attribute submission is command line only. Not started.
+
+## Step 3 checks (Dec 23, 59af458)
+
+- `S24/sysml/requirements.py` reads the `*Requirements` packages and sorts each requirement: **static** (`<type>.<attribute> <op> <number>` on a value a library model gives, schema status `to_provide` or `auto_cad`), **result** (same form on a DES counter, status `counter` or `computed`), or **unchecked** with the reason (text only, the whole architecture as subject, no subject, another form). Subjects are inherited from the parent requirement. ISRU_Mission: 29 requirements, 11 static, 7 result, 11 unchecked.
+- Run Graph writes `clean_database/json/<scenario>/requirements.json` (`run_sysml_to_json_pipeline`). Written by hand for ISRU_Mission only; other scenarios get it at their next Run Graph.
+- `compatibility.py`: `network_from_scenario_logic` builds the network from the page's scenario logic (placed instances, SysML interfaces, drawn rover routes) with each type's chosen model; ports from the scenario part, else the schema. `BLOCKING = {"missing_port"}` (design point 2); the command line still fails on `insufficient` too. The library index now carries the rate rules and ports per type (`compatibility`).
+- Page: a JS copy of the engine ("Compatibility engine (pure functions)" in `ScenarioIndex.html`). Under each picker: a compatibility badge (worst status of the module's links) with the non-passing checks, and "Static requirements: n / m met" with the ones not met. In the scenario validation: missing port = error (Run DES refused); insufficient, uncertain, unrated and broken static requirements = warnings; surplus = info. Checked only on placed modules and drawn routes, as the DES runs them.
+- `tests/test_library_page_checks.py` runs the JS engine in headless Edge on ISRU_Mission and compares it with the Python: same checks, statuses, rates and texts, same requirement results. Skipped when no Edge or Chromium is found.
+- `run_des.yml` checks the same again (`check_before_run` in `scenario_overrides.py`) from the scenario JSON's `scenario_logic` and the scenario SysML, stops on a blocking link, and writes `compatibility` and `static_requirements` into `des_results.json`. Local run of the workflow script on ISRU_Mission with the 8 models: success; 2 insufficient regolith deliveries (12 % and 14 % of the 1600 kg/h need), solar supply uncertain, LOX transport oversized; static requirements 10 met, LSP1_2_1 not met (`lml-hauler-r-35` maxCapacity 3500 kg < 5000 kg). With an added LOX link from the solar array to the habitat: `status: error`, "Compatibility (missing_port)".
 
 ## Library-only run (Dec 23, local)
 
@@ -162,9 +175,9 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 - The bot commit 6ff527d on `des-test` changes 16 files: the ISRU_Mission SysML, JSON and assets, `graph.json`, `library/log.jsonl`, `des_results`, and the Omniverse manifest and `scene.usda`. The USD scene step therefore ran too. The scenario JSON keeps its 12 connections, 4 routes and 7 placed modules.
 - Not checked: the same run started from the page (dispatch by API only), and the content of the USD scene.
 
-2. **Show compatibility in the page at step 3.** Add a badge per connection that blocks or flags, following point 2, using `compatibility.py` (a JSON produced by a workflow, or a port of the logic to JS). Then gate Run DES on the blocking cases.
+2. ~~**Show compatibility in the page at step 3.**~~ Done on Dec 23 (59af458), with the static requirements. Still to come: unit and range checks (block), which need port units and ranges in the template.
 3. **Move model choices out of the SysML.** `run_des.yml` should overlay library values on the assets and the JSON, not on the `.sysml`. Depends on decision 2.
-4. **Parse the requirement packages** and write `requirements_status.json`: static checks at step 3, result checks at step 5. Needs the variable → output mapping and decision 5.
+4. **Check the result requirements at step 5.** Parsing and static checks are done (59af458). Needs the variable → output mapping (`LOXStored`, `totalEnergyConsumed`… to DES output names) and decision 5.
 5. **Add the missing outputs** to the ISRU engine (unserved energy, trips, delivery rate, utilization), or move ISRU_Mission onto the generic engine.
 6. **Library submission from the page** (step 1).
 7. **Template-aware parser** (`attribute def`, `part def`, typed attributes) once Elizabeth's format is fixed. The module list then comes from types (step 2).
@@ -174,6 +187,7 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 - Elizabeth's template format for ports and interfaces.
 - Whether MSOSA needs a Mission X SysML filled with values.
 - A Run DES started from the page on GitHub Actions (the Dec 23 run was dispatched by API), and the content of the USD scene it wrote.
+- The step 3 badges in a browser: the JS engine was run in Edge on test data and its scripts parse, but the page itself was not used.
 - The library-only page in a browser: picker, locked controls and Run DES refusal were checked by reading the code, by tests on the page text, and by parsing its scripts in Edge; not by using the page.
 - Whether the ISRU simulation part of the 4 failing `test_isru_runtime` tests passes with the per-flow rover settings: they fail on Windows temp-folder cleanup before and after the change.
 - `chillingPowerPerKgLox = 0.31 kW/kg` seems to have a wrong unit: it gives about 15.5 MW at peak. It was reported to the user, not fixed.
