@@ -1,15 +1,17 @@
 # Target pipeline: status and next steps
 
-*Handoff for an agent picking up the work. State on Dec 22, 2026. Branch `library-ingestion`.*
+*Handoff for an agent picking up the work. State on Dec 22, 2026. Branch `florent-pipeline` (created from arthur12-ux `main`, with `library-ingestion` merged in).*
 *Deadline for the team: January 12, 2027.*
 
 ## How to work on this repository
 
-- Work on branch `library-ingestion`. Never commit to `main`.
-- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change.
-- GitHub Actions on the fork also commit to this branch (bot "chore: update SysML JSON + graph"). Run `git pull --ff-only fork library-ingestion` before each push.
-- Tests: `python -m pytest tests -q`. On Windows, 4 tests in `test_isru_runtime` fail because of temp directories; that failure is known and comes from before this work.
-- To see the page with the fork's data, open https://florent41.github.io/ECLIPSE_2.0/ScenarioIndex.html?owner=Florent41&ref=library-ingestion. GitHub Pages rebuilds on each push. The page reads scenarios, graphs and results through the GitHub API of the target given by `?owner=&repo=&ref=`. It reads local files only if that call fails.
+- Work on branch `florent-pipeline`. Never commit to `main`. `library-ingestion` is kept as an archive.
+- Push to the remote `fork` (https://github.com/Florent41/ECLIPSE_2.0.git) after every change. Florent41 cannot push to `origin` (arthur12-ux/ECLIPSE_2.0, the team repository): work reaches it by pull request from `Florent41:florent-pipeline` to `arthur12-ux:main`.
+- GitHub Actions on the fork may also commit to this branch (bot "chore: update SysML JSON + graph"). Run `git pull --ff-only fork florent-pipeline` before each push.
+- When Arthur updates `main`: `git fetch origin`, then `git merge origin/main`, resolve conflicts, run the tests and push.
+- Tests: `python -X utf8 -m pytest tests -q`. Without `-X utf8`, tests that read `ScenarioIndex.html` fail on Windows. Six failures are known on Arthur's `main` too: 4 in `test_isru_runtime` (Windows temp directories), `test_step_three_remembers_catalog_choices_and_can_publish_one_cad` and `test_comparison_keeps_selection_baseline_and_the_two_views` (page text changed in main).
+- The page reads scenarios, graphs and results, and runs workflows, through the GitHub API of its target. It reads local files only if that call fails. The default target is arthur12-ux/ECLIPSE_2.0 @ main. Change it from the address: `?branch=<name>` (or `?ref=`), and `?owner=<user>&repo=<name>` for a fork. A badge at the bottom right shows the target.
+- GitHub Pages on the fork builds from `library-ingestion`. To see `florent-pipeline` there, switch the Pages source to this branch in the fork's settings, then open https://florent41.github.io/ECLIPSE_2.0/ScenarioIndex.html?owner=Florent41&branch=florent-pipeline. The workflows must also be enabled for the fork.
 - **Reference documents.** Update both after each step of the work.
   - "Target pipeline vs. today's code" (artifact "Pipeline gap analysis"): https://claude.ai/artifact/2FogqudDRQsCZxuF1qq861. Edit it in place; never make a copy. Each row is `[step, before, notes, after]`. Never change the Before value. Fill After with `[Fixed|Adapted|Added, what changed, commit sha]`.
   - The one-page schematic "ECLIPSE target pipeline": https://claude.ai/artifact/BD6CCVEgaqv4YFtmvwqmCj. Update the badge of each step.
