@@ -19,19 +19,17 @@ package ECLIPSE_LSP1 {
         attribute missionDuration = 9;
         satisfy requirement missionDurationTest :> 'Mission Duration';
         part HabitationModule {
-            // LIBRARY MODEL: habitat-systems-co-hsc-surface-habitat-h-4@v1 (HSC Surface Habitat H-4, Habitat Systems Co. (fictional stakeholder B))
-            attribute libraryModel = "habitat-systems-co-hsc-surface-habitat-h-4@v1";
             part HabitationModule_dims {
-                attribute length = 12;
-                attribute width = 6;
-                attribute height = 5;
+                attribute length = 20;
+                attribute width = 10;
+                attribute height = 8;
                 attribute metersPerUnit = 1;
                 attribute upAxis = "Z";
                 attribute X = 0;
                 attribute Y = 0;
                 attribute Z = 0;
             }
-            attribute constantPowerRate = 4.2;
+            attribute constantPowerRate = 5;
             attribute totalEnergyConsumed = 0;
             attribute HabitationModule_volume = HabitationModule_dims.length * HabitationModule_dims.width * HabitationModule_dims.height *
                                                       HabitationModule_dims.metersPerUnit ^ 3 * 1000;
@@ -45,8 +43,23 @@ package ECLIPSE_LSP1 {
             satisfy requirement habitatEnergyTest :> LSP1_8::LSP1_8_2;
 
             // BEGIN AUTO CAD METADATA: HabitationModule
-            attribute cadSurfaceAreaM2 = 330;
-            attribute cadVolumeM3 = 300;
+            attribute cadAreaScaleFactor = 403.580063574;
+            attribute cadCenterOfMassXM = 0.685675050283;
+            attribute cadCenterOfMassYM = 3.28553946567;
+            attribute cadCenterOfMassZM = 0.954978730281;
+            attribute cadLengthScaleFactor = 20.0893022172;
+            attribute cadMetadataScaleFactor = 20.0893022172;
+            attribute cadSourceCenterOfMassXM = -0.0450327138669;
+            attribute cadSourceCenterOfMassYM = 0.37874091546;
+            attribute cadSourceCenterOfMassZM = 0.0373024441854;
+            attribute cadSourceFile = "habitationmodule.usdc";
+            attribute cadSourceFrontAxis = "+X";
+            attribute cadSourceSurfaceAreaM2 = 1.60374852394;
+            attribute cadSourceUpAxis = "Y";
+            attribute cadSurfaceAreaM2 = 647.240931246;
+            attribute cadVolumeAvailable = false;
+            attribute cadVolumeScaleFactor = 8107.64186597;
+            attribute cadVolumeStatus = "mesh_not_watertight";
             // END AUTO CAD METADATA: HabitationModule
 
         }
@@ -335,25 +348,23 @@ package ECLIPSE_LSP1 {
 
         }
         part RegolithRover {
-            // LIBRARY MODEL: lunar-mobility-lab-lml-hauler-r-35@v1 (LML Hauler R-35, Lunar Mobility Lab (fictional stakeholder A))
-            attribute libraryModel = "lunar-mobility-lab-lml-hauler-r-35@v1";
             part RegolithRover_dims {
-                attribute length = 4.2;
-                attribute width = 2.6;
-                attribute height = 2.1;
+                attribute length = 5;
+                attribute width = 3;
+                attribute height = 3;
                 attribute metersPerUnit = 1;
                 attribute upAxis = "Z";
                 attribute X = 0;
                 attribute Y = 0;
                 attribute Z = 0;
             }
-            attribute batteryCapacity = 120;
-            attribute maxCapacity = 3500;
-            attribute energyPerKmPerKg = 0.00028;
+            attribute batteryCapacity = 100;
+            attribute maxCapacity = 5000;
+            attribute energyPerKmPerKg = 3.4E-4;
             attribute batteryCharge = 100;
             attribute totalDistanceTraveled = 0;
             attribute totalEnergyConsumed = 0;
-            attribute hoursPerKm = 3.3333;
+            attribute hoursPerKm = 5;
             attribute RegolithRover_volume = RegolithRover_dims.length * RegolithRover_dims.width * RegolithRover_dims.height *
                                                     RegolithRover_dims.metersPerUnit ^ 3 * 1000;
 
@@ -369,11 +380,26 @@ package ECLIPSE_LSP1 {
             satisfy requirement regolithRoverRangeTest :> LSP1_2::LSP1_2_5;
 
             // BEGIN AUTO CAD METADATA: RegolithRover
-            attribute cadCenterOfMassXM = 0;
-            attribute cadCenterOfMassYM = 0;
-            attribute cadCenterOfMassZM = 0.9;
-            attribute cadSurfaceAreaM2 = 38;
-            attribute cadVolumeM3 = 9.8;
+            attribute cadAreaScaleFactor = 3.84467526874;
+            attribute cadCenterOfMassXM = -3.42837077193e-17;
+            attribute cadCenterOfMassYM = 0.490551239096;
+            attribute cadCenterOfMassZM = 1.5;
+            attribute cadFormat = "STEP";
+            attribute cadLengthScaleFactor = 1.96078435039;
+            attribute cadMetadataScaleFactor = 1.96078435039;
+            attribute cadSourceCenterOfMassXM = -1.74846906099e-17;
+            attribute cadSourceCenterOfMassYM = 1.22520585723;
+            attribute cadSourceCenterOfMassZM = 3.78834963215e-17;
+            attribute cadSourceFile = "Viper Rover.STEP";
+            attribute cadSourceFrontAxis = "+X";
+            attribute cadSourceSurfaceAreaM2 = 19.714776743;
+            attribute cadSourceUpAxis = "Y";
+            attribute cadSourceVolumeM3 = 3.92712415182;
+            attribute cadSurfaceAreaM2 = 75.7969145727;
+            attribute cadVolumeAvailable = true;
+            attribute cadVolumeM3 = 29.6049360512;
+            attribute cadVolumeScaleFactor = 7.53857909928;
+            attribute cadVolumeStatus = "available";
             // END AUTO CAD METADATA: RegolithRover
 
         }
