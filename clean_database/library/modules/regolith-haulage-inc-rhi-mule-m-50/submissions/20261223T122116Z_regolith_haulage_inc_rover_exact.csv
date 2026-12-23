@@ -1,0 +1,21 @@
+# provider: Regolith Haulage Inc. (fictional stakeholder C)
+# module_type: RegolithRover
+# model_name: RHI Mule M-50
+# vocabulary: library (exact attribute names and units, iteration 1)
+# note: no CAD file is supplied; CAD-derived values are declared by the provider
+Attribute name,Unit,Value,Description
+maxCapacity,kg,5000,Cargo mass carried per trip.
+batteryCapacity,kWh,150,Usable battery capacity.
+energyPerKmPerKg,kWh/km/kg,0.00035,Traction energy per km and per kg of cargo.
+hoursPerKm,h/km,1,Travel time per km on flat terrain (1 km/h).
+RegolithRover_dims.length,m,5.1,Overall length of the vehicle envelope.
+RegolithRover_dims.width,m,3,Overall width of the vehicle envelope.
+RegolithRover_dims.height,m,2.4,Overall height of the vehicle envelope.
+RegolithRover_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+RegolithRover_dims.upAxis,—,Z,Up axis of the model.
+cadVolumeM3,m³,14.2,Enclosed volume of the vehicle.
+cadSurfaceAreaM2,m²,49,External surface area.
+cadCenterOfMassXM,m,0,Center of mass along X (vehicle centerline).
+cadCenterOfMassYM,m,0,Center of mass along Y.
+cadCenterOfMassZM,m,1.0,Center of mass height above ground.
+slopeSpeedPenaltyPerDeg,1/°,0.05,"Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026)."

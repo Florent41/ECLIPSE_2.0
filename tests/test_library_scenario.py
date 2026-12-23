@@ -85,8 +85,8 @@ class SysmlWriterTests(unittest.TestCase):
     def test_part_is_marked_and_writing_twice_changes_nothing(self):
         once, _ = apply_model_to_sysml(SYSML, self.rover, "RegolithRover")
         twice, report = apply_model_to_sysml(once, self.rover, "RegolithRover")
-        self.assertIn(f"// LIBRARY MODEL: {ROVER_ID}@v1", once)
-        self.assertIn(f'attribute libraryModel = "{ROVER_ID}@v1";', once)
+        self.assertIn(f"// LIBRARY MODEL: {self.rover.ref}", once)
+        self.assertIn(f'attribute libraryModel = "{self.rover.ref}";', once)
         self.assertEqual(once, twice)
         self.assertTrue(all(change.old == change.new for change in report.changes))
 
@@ -172,7 +172,7 @@ class OverrideTests(unittest.TestCase):
         self.assertEqual(json.loads(DES_INPUTS["scenario_config"])["rovers"]["flat_speed_kph"], 2)  # input kept
 
 
-BASELINE = "eclipse-baseline-isru-mission-{}-baseline@v1"
+BASELINE = "eclipse-baseline-isru-mission-{}-baseline"  # latest version
 ISRU_MISSION_MODELS = {
     "ISRUPlant": BASELINE.format("isru-plant"),
     "ISRUExcavation": BASELINE.format("isru-excavation"),
@@ -180,8 +180,8 @@ ISRU_MISSION_MODELS = {
     "SolarPowerSystem": BASELINE.format("solar-power-system"),
     "LaunchLandingZone": BASELINE.format("launch-and-landing-zone"),
     "PropellantDepot": BASELINE.format("propellant-depot"),
-    "HabitationModule": HABITAT_ID + "@v1",
-    "RegolithRover": ROVER_ID + "@v1",
+    "HabitationModule": HABITAT_ID,
+    "RegolithRover": ROVER_ID,
 }
 
 
@@ -225,13 +225,15 @@ class LibraryOnlyTests(unittest.TestCase):
         page = {"scenario_config": json.dumps({
             "scenario": {"json_asset_root": "clean_database/json/ECLIPSE_Project/assets"},
             "rovers": {"regolith": {"max_capacity_kg": 4000}, "lox": {"max_capacity_kg": 4000},
-                       "energy_kwh_per_km_per_kg": 0.001, "flat_speed_kph": 9},
-            "regolith": {"rover_load_kg": 1000},
-            "isru": {"processing_rate_kg_hr": 1, "conversion_efficiency": 0.5},
+                       "energy_kwh_per_km_per_kg": 0.001, "flat_speed_kph": 9, "slope_speed_penalty_per_deg": 0.9},
+            "regolith": {"rover_load_kg": 1000, "plant_batch_kg": 10, "plant_input_capacity_kg": 10},
+            "isru": {"processing_rate_kg_hr": 1, "conversion_efficiency": 0.5, "lox_storage_energy_kwh_per_kg_hr": 9},
             "power": {"supply": {"power_output_kw": 1, "battery_capacity_kwh": 1, "initial_battery_charge_kwh": 1},
                       "continuous_load_kw": {"habitation": 99, "landing_zone_utilities": 99},
                       "landing_zone_chilling_kw_per_kg": 9,
-                      "module_models": {"LaunchLandingZone": {"mode": "average", "average_kw": 7}}},
+                      "module_models": {"LaunchLandingZone": {"mode": "average", "average_kw": 7},
+                                        "ISRUPlant": {"mode": "average", "average_kw": 2},
+                                        "RegolithRover_2": {"mode": "average", "average_kw": 1}}},
         })}
         self.assertTrue(find_overrides(page, models))
         inputs = apply_library_values(page, models, asset_root="clean_database/json/ISRU_Mission/assets")
@@ -249,7 +251,17 @@ class LibraryOnlyTests(unittest.TestCase):
             "power_output_kw": 100, "battery_capacity_kwh": 500, "initial_battery_charge_kwh": 500})
         self.assertEqual(config["power"]["continuous_load_kw"]["landing_zone_utilities"], 3)
         self.assertEqual(config["power"]["landing_zone_chilling_kw_per_kg"], 0.31)
-        self.assertNotIn("LaunchLandingZone", config["power"]["module_models"])
+        self.assertEqual(config["power"]["module_models"], {})  # power from the models only
+        self.assertEqual(config["rovers"]["regolith"]["slope_speed_penalty_per_deg"], 0.05)
+        self.assertEqual(config["rovers"]["lox"]["slope_speed_penalty_per_deg"], 0.05)
+        self.assertEqual(config["regolith"]["plant_batch_kg"], 4000)
+        self.assertEqual(config["regolith"]["plant_input_capacity_kg"], 20000)
+        self.assertEqual(config["isru"]["lox_storage_energy_kwh_per_kg_hr"], 0.31)
+
+    def test_an_old_version_without_a_new_required_value_is_refused(self):
+        _, errors = check_library_models(["RegolithRover"], {"RegolithRover": ROVER_ID + "@v1"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("has no value for slopeSpeedPenaltyPerDeg", errors[0])
 
 
 class RoverSettingTests(unittest.TestCase):

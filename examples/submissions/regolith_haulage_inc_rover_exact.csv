@@ -18,3 +18,4 @@ cadSurfaceAreaM2,m²,49,External surface area.
 cadCenterOfMassXM,m,0,Center of mass along X (vehicle centerline).
 cadCenterOfMassYM,m,0,Center of mass along Y.
 cadCenterOfMassZM,m,1.0,Center of mass height above ground.
+slopeSpeedPenaltyPerDeg,1/°,0.05,"Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026)."

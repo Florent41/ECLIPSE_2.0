@@ -5,8 +5,8 @@
   "provider": "Lunar Mobility Lab (fictional stakeholder A)",
   "status": "accepted",
   "created_at": "2026-12-14T13:36:14Z",
-  "updated_at": "2026-12-14T13:36:14Z",
-  "latest_version": "v1",
+  "updated_at": "2026-12-23T12:21:15Z",
+  "latest_version": "v2",
   "versions": [
     {
       "version": "v1",
@@ -29,6 +29,16 @@
         "cadCenterOfMassZM"
       ],
       "changed": []
+    },
+    {
+      "version": "v2",
+      "created_at": "2026-12-23T12:21:15Z",
+      "submission": "submissions/20261223T122115Z_lunar_mobility_lab_rover_exact.csv",
+      "based_on": "v1",
+      "added": [
+        "slopeSpeedPenaltyPerDeg"
+      ],
+      "changed": []
     }
   ],
   "submissions": [
@@ -38,6 +48,13 @@
       "vocabulary": "library",
       "gatekeeper": "passed",
       "version": "v1"
+    },
+    {
+      "file": "submissions/20261223T122115Z_lunar_mobility_lab_rover_exact.csv",
+      "received_at": "2026-12-23T12:21:15Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v2"
     }
   ]
 }

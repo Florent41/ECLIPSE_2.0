@@ -13,14 +13,20 @@ lacks a value its type requires. This module
 The ISRU engine (``ISRU_DES_Model_V5_2_PV``) reads these values from the
 scenario config, not from the module file, so they are set there:
 
-- rover capacity, payload, energy and speed: ``rovers.<flow>.max_capacity_kg``,
+- rover capacity, payload, energy, speed and slope penalty: ``rovers.<flow>.max_capacity_kg``,
   ``regolith.rover_load_kg`` (the payload is the model capacity),
-  ``rovers.<flow>.energy_kwh_per_km_per_kg`` and ``rovers.<flow>.flat_speed_kph``;
-- ISRU plant: ``isru.processing_rate_kg_hr`` and ``isru.conversion_efficiency``;
+  ``rovers.<flow>.energy_kwh_per_km_per_kg``, ``rovers.<flow>.flat_speed_kph`` and
+  ``rovers.<flow>.slope_speed_penalty_per_deg``;
+- ISRU plant: ``isru.processing_rate_kg_hr``, ``isru.conversion_efficiency``,
+  ``isru.lox_storage_energy_kwh_per_kg_hr``, ``regolith.plant_batch_kg`` and
+  ``regolith.plant_input_capacity_kg``;
 - solar power system: ``power.supply.*``;
 - habitat: ``power.continuous_load_kw.habitation`` (its power profile is removed);
 - launch and landing zone: ``power.continuous_load_kw.landing_zone_utilities``
-  and ``power.landing_zone_chilling_kw_per_kg`` (its power profile is removed).
+  and ``power.landing_zone_chilling_kw_per_kg``.
+
+The page power profile (``power.module_models``) of every module with a model is
+removed: its power comes from the model values only.
 
 The other values are read from the module file, which ``write_model_to_scenario``
 fills from the model, under ``scenario.json_asset_root``.
@@ -37,6 +43,10 @@ from S24.library.schema import load_module_schema
 from S24.library.store import LibraryModel, load_model
 
 ROVER_FLOWS = {"RegolithRover": "regolith", "LOXRover": "lox"}
+ISRU_REGOLITH = {
+    "processingBatch": "plant_batch_kg",
+    "inputStorageCapacity": "plant_input_capacity_kg",
+}
 SOLAR_SUPPLY = {
     "powerOutput": "power_output_kw",
     "batteryCapacity": "battery_capacity_kwh",
@@ -139,6 +149,9 @@ def find_overrides(des_inputs: Dict[str, Any], models: Dict[str, LibraryModel]) 
                     "DES form value")
             compare(part, model, "hoursPerKm", _hours_per_km(des_inputs, rovers, flow_rovers),
                     f"rovers.{flow}.flat_speed_kph", "DES form speed")
+            compare(part, model, "slopeSpeedPenaltyPerDeg",
+                    _number(flow_rovers.get("slope_speed_penalty_per_deg", rovers.get("slope_speed_penalty_per_deg"))),
+                    f"rovers.{flow}.slope_speed_penalty_per_deg")
         elif module_type == "ISRUPlant":
             isru = config.get("isru") or {}
             compare(part, model, "processingRate",
@@ -146,6 +159,11 @@ def find_overrides(des_inputs: Dict[str, Any], models: Dict[str, LibraryModel]) 
                     "isru.processing_rate_kg_hr")
             compare(part, model, "conversionEfficiency", _number(isru.get("conversion_efficiency")),
                     "isru.conversion_efficiency")
+            compare(part, model, "loxStorageEnergyCoeff", _number(isru.get("lox_storage_energy_kwh_per_kg_hr")),
+                    "isru.lox_storage_energy_kwh_per_kg_hr")
+            regolith = config.get("regolith") or {}
+            for attribute, setting in ISRU_REGOLITH.items():
+                compare(part, model, attribute, _number(regolith.get(setting)), f"regolith.{setting}")
         elif module_type == "SolarPowerSystem":
             supply = (config.get("power") or {}).get("supply") or {}
             for attribute, setting in SOLAR_SUPPLY.items():
@@ -213,6 +231,11 @@ def apply_library_values(des_inputs: Dict[str, Any], models: Dict[str, LibraryMo
                     rovers["travel_time_hr_per_km"] = hours
                     rovers["flat_speed_kph"] = 1.0 / hours
                     inputs["Rover_Travel_Time"] = hours
+            slope = _value(model, "slopeSpeedPenaltyPerDeg")
+            if slope is not None:
+                rovers.setdefault(flow, {})["slope_speed_penalty_per_deg"] = slope
+                if shared:
+                    rovers["slope_speed_penalty_per_deg"] = slope
         elif module_type == "HabitationModule":
             power = config.setdefault("power", {})
             (power.get("module_models") or {}).pop(module_type, None)
@@ -229,6 +252,13 @@ def apply_library_values(des_inputs: Dict[str, Any], models: Dict[str, LibraryMo
             efficiency = _value(model, "conversionEfficiency")
             if efficiency is not None:
                 isru["conversion_efficiency"] = efficiency
+            storage = _value(model, "loxStorageEnergyCoeff")
+            if storage is not None:
+                isru["lox_storage_energy_kwh_per_kg_hr"] = storage
+            for attribute, setting in ISRU_REGOLITH.items():
+                value = _value(model, attribute)
+                if value is not None:
+                    config.setdefault("regolith", {})[setting] = value
         elif module_type == "SolarPowerSystem":
             supply = config.setdefault("power", {}).setdefault("supply", {})
             for attribute, setting in SOLAR_SUPPLY.items():
@@ -245,6 +275,13 @@ def apply_library_values(des_inputs: Dict[str, Any], models: Dict[str, LibraryMo
             chilling = _value(model, "chillingPowerPerKgLox")
             if chilling is not None:
                 power["landing_zone_chilling_kw_per_kg"] = chilling
+
+    # A module with a library model takes its power from the model values only.
+    module_models = (config.get("power") or {}).get("module_models") or {}
+    for part, model in models.items():
+        for key in [key for key in module_models
+                    if key in (part, model.record.module_type) or key.startswith(f"{part}_")]:
+            module_models.pop(key)
 
     inputs["scenario_config"] = json.dumps(config)
     return inputs

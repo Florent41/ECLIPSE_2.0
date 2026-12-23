@@ -1,0 +1,21 @@
+# provider: Lunar Mobility Lab (fictional stakeholder A)
+# module_type: RegolithRover
+# model_name: LML Hauler R-35
+# vocabulary: library (exact attribute names and units, iteration 1)
+# note: no CAD file is supplied; CAD-derived values are declared by the provider
+Attribute name,Unit,Value,Description
+maxCapacity,kg,3500,Cargo mass carried per trip.
+batteryCapacity,kWh,120,Usable battery capacity.
+energyPerKmPerKg,kWh/km/kg,0.00028,Traction energy per km and per kg of cargo.
+hoursPerKm,h/km,3.3333,Travel time per km on flat terrain (0.3 km/h).
+RegolithRover_dims.length,m,4.2,Overall length of the vehicle envelope.
+RegolithRover_dims.width,m,2.6,Overall width of the vehicle envelope.
+RegolithRover_dims.height,m,2.1,Overall height of the vehicle envelope.
+RegolithRover_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+RegolithRover_dims.upAxis,—,Z,Up axis of the model.
+cadVolumeM3,m³,9.8,Enclosed volume of the vehicle.
+cadSurfaceAreaM2,m²,38,External surface area.
+cadCenterOfMassXM,m,0,Center of mass along X (vehicle centerline).
+cadCenterOfMassYM,m,0,Center of mass along Y.
+cadCenterOfMassZM,m,0.9,Center of mass height above ground.
+slopeSpeedPenaltyPerDeg,1/°,0.05,"Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026)."

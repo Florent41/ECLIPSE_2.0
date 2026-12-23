@@ -1,0 +1,28 @@
+# provider: ECLIPSE baseline
+# module_type: ISRUPlant
+# model_name: ISRU_Mission ISRU plant baseline
+# vocabulary: library (exact attribute names and units)
+# note: values copied from clean_database/json/ISRU_Mission/assets/ISRUPlant.json (commit f2c61fe), so every module type has a library model
+Attribute name,Unit,Value,Description
+processingRate,kg/h,1600.0,Regolith processing rate.
+conversionEfficiency,kg LOX / kg regolith,0.002527902017,LOX produced = conversionEfficiency × processed regolith.
+regHeadGrade,mass fraction,0.1,Ilmenite content of the regolith (0.1 = 10 %).
+ilmeniteRecoveryFraction,fraction,0.505,Fraction of ilmenite recovered during beneficiation.
+beneficiationRegolithMultiplier,,6.0,"Enrichment factor: sets the mass of beneficiated regolith, and therefore the gangue."
+waterRecoveryFraction,fraction,0.47,Fraction of water recovered during ilmenite reduction.
+excavationEnergyCoeff,kWh/kg,6.5e-06,Excavation energy = coeff × regolith mass.
+transportEnergyCoeff,kWh/(kg·distance),0.00036,Transport energy = coeff × mass × distance.
+gangueTransportEnergyCoeff,kWh/(kg·distance),0.00036,Gangue (waste) disposal energy.
+liftHeight,m,1.0,Regolith lift height (beneficiation).
+gangueTransportDist,distance (unspecified),1.0,Gangue disposal distance.
+reactorEnergyCoeff,kWh/kg,0.385,Reactor energy per kg of beneficiated regolith.
+electrolysisEnergyCoeff,kWh/kg H₂O,8.26,Electrolysis energy per kg of water.
+liquefactionEnergyCoeff,kWh/kg O₂,1.17,Liquefaction energy per kg of O₂.
+ISRUPlant_dims.length,m,20.0,Overall length. The CAD is scaled to fit within these dimensions.
+ISRUPlant_dims.width,m,15.0,Overall width.
+ISRUPlant_dims.height,m,8.0,Overall height.
+ISRUPlant_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+ISRUPlant_dims.upAxis,—,Z,Up axis of the model.
+processingBatch,kg,4000,"Regolith mass processed in one production cycle (DES page default, added Dec 23, 2026)."
+inputStorageCapacity,kg,20000,"Maximum regolith waiting at the plant input (DES page default, added Dec 23, 2026)."
+loxStorageEnergyCoeff,kWh/kg/h,0.31,"Energy per kg of LOX stored at the plant, per hour (DES page default, added Dec 23, 2026)."

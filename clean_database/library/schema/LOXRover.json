@@ -36,6 +36,15 @@
       "description": "Travel time per km on flat terrain."
     },
     {
+      "name": "slopeSpeedPenaltyPerDeg",
+      "unit": "1/°",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Speed loss per degree of route slope: speed = flat speed / (1 + value × slope in degrees).",
+      "issue": "Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page."
+    },
+    {
       "name": "LOXRover_dims.length",
       "unit": "m",
       "status": "auto_cad",

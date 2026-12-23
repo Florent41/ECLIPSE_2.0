@@ -73,15 +73,20 @@ class PageTests(unittest.TestCase):
         # Controls fed by a model value are locked to it.
         locks = re.search(r"const LIBRARY_LOCKED_CONTROLS = \{(.*?)\n  \};", PAGE, re.S).group(1)
         for control in ("desRoverEnergy", "desRoverTravel", "desProcessRate", "desConversionEfficiency",
-                        "desSolarPowerOutput", "desSolarBatteryCapacity", "desSolarInitialCharge"):
+                        "desSolarPowerOutput", "desSolarBatteryCapacity", "desSolarInitialCharge",
+                        "desRoverSlopeSpeed", "desPlantBatch", "desPlantInputCapacity", "desLoxStorageCoeff"):
             self.assertIn(control + ":", locks)
         self.assertIn("input.disabled = locked;", PAGE)
         self.assertIn("const locked = !!getSelectedLibraryModel(definition.roverType)", PAGE)
+        # A module with a library model takes its power from the model: no editable power profile.
+        self.assertIn("if (libraryModel) return renderLibraryPowerCard(moduleId, libraryModel);", PAGE)
+        self.assertIn("module_models: ignorePower ? {} : getPowerModelsForRun(),", PAGE)
 
     def test_index_lists_the_values_each_type_requires(self):
         index = json.loads((ROOT / "clean_database" / "library" / "index.json").read_text(encoding="utf-8"))
         names = {spec["name"] for spec in index["required_values"]["RegolithRover"]}
-        self.assertEqual(names, {"batteryCapacity", "maxCapacity", "energyPerKmPerKg", "hoursPerKm"})
+        self.assertEqual(names, {"batteryCapacity", "maxCapacity", "energyPerKmPerKg", "hoursPerKm",
+                                 "slopeSpeedPenaltyPerDeg"})
         self.assertEqual(index["required_values"]["PropellantDepot"], [])
 
 

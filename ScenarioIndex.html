@@ -9353,7 +9353,7 @@ let up42MoonImg = null;
         <div id="desPowerSupplySection" style="grid-column:1/-1;">
           <div style="padding:4px 0 7px;border-bottom:1px solid var(--border2);">
             <div style="font-size:10px;color:var(--accent);font-weight:700;letter-spacing:0.8px;">POWER GENERATION &amp; STORAGE</div>
-            <div style="font-size:9px;color:var(--text3);margin-top:3px;">Scenario overrides for the active power-generation system. Defaults are read from the SysML asset.</div>
+            <div style="font-size:9px;color:var(--text3);margin-top:3px;">Values of the SolarPowerSystem library model chosen in step 2, shown locked: module values come from the library model only.</div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;">
             <label style="padding:8px;border:1px solid var(--border2);border-radius:7px;font-size:10px;color:var(--text2);line-height:1.4;">Generation power <small style="color:#ffd166;">[SolarPowerSystem]</small>
@@ -9375,7 +9375,7 @@ let up42MoonImg = null;
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0 7px;border-bottom:1px solid var(--border2);">
             <div>
               <div style="font-size:10px;color:var(--accent);font-weight:700;letter-spacing:0.8px;">4. MODULE POWER CONSUMPTION</div>
-              <div style="font-size:9px;color:var(--text3);margin-top:3px;">Define an average demand, a time profile, or a state-dependent equation for every active module.</div>
+              <div style="font-size:9px;color:var(--text3);margin-top:3px;">A module with a library model takes its power from the model values (locked). For a module without one, define an average demand, a time profile, or a state-dependent equation.</div>
             </div>
           </div>
           <div id="desModulePowerModels" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px;margin-top:8px;"></div>
@@ -14948,6 +14948,11 @@ let up42MoonImg = null;
     desSolarPowerOutput: {types: ['SolarPowerSystem'], attribute: 'powerOutput', fromModel: value => value},
     desSolarBatteryCapacity: {types: ['SolarPowerSystem'], attribute: 'batteryCapacity', fromModel: value => value},
     desSolarInitialCharge: {types: ['SolarPowerSystem'], attribute: 'batteryCharge', fromModel: value => value},
+    desRoverSlopeSpeed: {types: ['RegolithRover', 'LOXRover'], attribute: 'slopeSpeedPenaltyPerDeg',
+      fromModel: value => value, label: value => `${Math.round(Number(value) * 100)}% / deg`},
+    desPlantBatch: {types: ['ISRUPlant'], attribute: 'processingBatch', fromModel: value => value},
+    desPlantInputCapacity: {types: ['ISRUPlant'], attribute: 'inputStorageCapacity', fromModel: value => value},
+    desLoxStorageCoeff: {types: ['ISRUPlant'], attribute: 'loxStorageEnergyCoeff', fromModel: value => value},
   };
 
   function applyLibraryModelLocks() {
@@ -15183,6 +15188,30 @@ let up42MoonImg = null;
     </div>`;
   }
 
+  // A module with a library model takes its power from the model values only: its
+  // power profile is not editable and not sent (the workflow also drops it).
+  function getPowerModelsForRun() {
+    const models = cloneScenarioValue(scenarioPowerModels);
+    Object.keys(models).forEach(moduleId => {
+      if (getSelectedLibraryModel(getBaseModuleId(moduleId))) delete models[moduleId];
+    });
+    return models;
+  }
+
+  function renderLibraryPowerCard(moduleId, selected) {
+    const values = Object.entries(selected.entry?.values || {})
+      .filter(([name, item]) => item?.category === 'performances' && /power|energy/i.test(name))
+      .map(([name, item]) => `${escapeHtml(name)} ${escapeHtml(formatModuleNumber(item.value))}${item.unit && item.unit !== '—' ? ` ${escapeHtml(item.unit)}` : ''}`);
+    const detail = values.length
+      ? `Power from the model values: ${values.join(' · ')}.`
+      : 'The model gives no power value, so the DES counts no power demand for this module.';
+    return `<div style="padding:10px;border:1px solid var(--border2);border-radius:8px;background:rgba(255,255,255,0.02);min-width:0;">
+        <div style="font-size:10px;font-weight:800;color:${getModuleColor(moduleId)};margin-bottom:6px;">${escapeHtml(moduleId)}</div>
+        <div style="font-size:9px;color:var(--text2);line-height:1.45;">Library model ${escapeHtml(selected.model.model_name)} ${escapeHtml(selected.entry.version)}. ${detail}</div>
+        <div style="font-size:8px;color:var(--text3);margin-top:4px;">Locked: module values come from the library model only.</div>
+      </div>`;
+  }
+
   function renderScenarioPowerModels() {
     const wrap = document.getElementById('desModulePowerModels');
     if (!wrap) return;
@@ -15196,6 +15225,8 @@ let up42MoonImg = null;
       return;
     }
     wrap.innerHTML = moduleIds.map(moduleId => {
+      const libraryModel = getSelectedLibraryModel(getBaseModuleId(moduleId));
+      if (libraryModel) return renderLibraryPowerCard(moduleId, libraryModel);
       const model = ensurePowerModel(moduleId);
       const tokens = getEquationTokenGroups(moduleId);
       const modeButton = (mode, label) => `<button type="button" class="btn" onclick="setPowerModelMode('${jsString(moduleId)}','${mode}')" style="padding:5px 7px;font-size:8px;${model.mode === mode ? 'border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.10);' : ''}">${label}</button>`;
@@ -15470,7 +15501,7 @@ let up42MoonImg = null;
           communications: [],
           landing_zone: [],
         },
-	        module_models: ignorePower ? {} : cloneScenarioValue(scenarioPowerModels),
+	        module_models: ignorePower ? {} : getPowerModelsForRun(),
 	      },
       scenario_builder: buildScenarioLogicPayload(),
     };

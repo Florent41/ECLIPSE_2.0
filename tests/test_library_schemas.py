@@ -34,6 +34,20 @@ WORKBOOK_SUMMARY = {
     "ISRUExcavation":    (1, 24, 0, 1, 6, 0, 6, 2, 1, 41),
     "PropellantDepot":   (0, 24, 0, 1, 6, 0, 6, 2, 0, 39),
 }
+# Added after the workbook (Dec 23, 2026, user decision: module values come from
+# library models only). Not in the workbook nor in the reference SysML yet.
+ADDED_AFTER_WORKBOOK = {
+    "RegolithRover": {"slopeSpeedPenaltyPerDeg"},
+    "LOXRover": {"slopeSpeedPenaltyPerDeg"},
+    "ISRUPlant": {"processingBatch", "inputStorageCapacity", "loxStorageEnergyCoeff"},
+}
+
+
+def workbook_attributes(module_type):
+    added = ADDED_AFTER_WORKBOOK.get(module_type, set())
+    return [spec for spec in load_module_schema(module_type).attributes if spec.name not in added]
+
+
 COLUMNS = ("to_provide", "auto_cad", "counter", "computed", "placement",
            "physical_constant", "reference", "port", "requirement")
 
@@ -45,17 +59,24 @@ class WorkbookTranscriptionTests(unittest.TestCase):
     def test_counts_match_workbook_summary(self):
         for module_type, expected in WORKBOOK_SUMMARY.items():
             with self.subTest(module_type=module_type):
-                counts = load_module_schema(module_type).status_counts()
+                attributes = workbook_attributes(module_type)
+                counts = {c: sum(1 for spec in attributes if spec.status == c) for c in COLUMNS}
                 self.assertEqual(tuple(counts[c] for c in COLUMNS), expected[:-1])
-                self.assertEqual(sum(counts.values()), expected[-1])
+                self.assertEqual(len(attributes), expected[-1])
 
     def test_total_is_339(self):
-        total = sum(len(load_module_schema(m).attributes) for m in WORKBOOK_SUMMARY)
+        total = sum(len(workbook_attributes(m)) for m in WORKBOOK_SUMMARY)
         self.assertEqual(total, 339)
 
     def test_minimum_set_is_32_values(self):
-        required = sum(len(load_module_schema(m).required()) for m in WORKBOOK_SUMMARY)
+        required = sum(1 for m in WORKBOOK_SUMMARY for spec in workbook_attributes(m) if spec.required)
         self.assertEqual(required, 32)
+
+    def test_added_attributes_are_required_values_to_provide(self):
+        for module_type, names in ADDED_AFTER_WORKBOOK.items():
+            for name in names:
+                spec = load_module_schema(module_type).attribute(name)
+                self.assertEqual((spec.status, spec.required), ("to_provide", True), name)
 
     def test_categories_follow_status(self):
         for module_type in WORKBOOK_SUMMARY:
@@ -96,7 +117,7 @@ class SysmlAgreementTests(unittest.TestCase):
         for module_type in WORKBOOK_SUMMARY:
             names = self._sysml_names(module_type)
             known = set().union(*names.values())
-            for spec in load_module_schema(module_type).attributes:
+            for spec in workbook_attributes(module_type):
                 if spec.condition:  # e.g. only for watertight CAD meshes
                     continue
                 with self.subTest(module_type=module_type, attribute=spec.name):

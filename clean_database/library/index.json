@@ -70,6 +70,18 @@
       {
         "name": "liquefactionEnergyCoeff",
         "unit": "kWh/kg O₂"
+      },
+      {
+        "name": "processingBatch",
+        "unit": "kg"
+      },
+      {
+        "name": "inputStorageCapacity",
+        "unit": "kg"
+      },
+      {
+        "name": "loxStorageEnergyCoeff",
+        "unit": "kWh/kg/h"
       }
     ],
     "LOXRover": [
@@ -88,6 +100,10 @@
       {
         "name": "hoursPerKm",
         "unit": "h/km"
+      },
+      {
+        "name": "slopeSpeedPenaltyPerDeg",
+        "unit": "1/°"
       }
     ],
     "LaunchLandingZone": [
@@ -121,6 +137,10 @@
       {
         "name": "hoursPerKm",
         "unit": "h/km"
+      },
+      {
+        "name": "slopeSpeedPenaltyPerDeg",
+        "unit": "1/°"
       }
     ],
     "SolarPowerSystem": [
@@ -280,7 +300,7 @@
       "module_type": "ISRUPlant",
       "model_name": "ISRU_Mission ISRU plant baseline",
       "provider": "ECLIPSE baseline",
-      "latest_version": "v1",
+      "latest_version": "v2",
       "versions": [
         {
           "version": "v1",
@@ -420,6 +440,166 @@
               "category": "cad_part"
             }
           }
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-23T12:21:17Z",
+          "values": {
+            "processingRate": {
+              "value": 1600.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg/h",
+              "category": "performances"
+            },
+            "conversionEfficiency": {
+              "value": 0.002527902017,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg LOX / kg regolith",
+              "category": "performances"
+            },
+            "regHeadGrade": {
+              "value": 0.1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "mass fraction",
+              "category": "performances"
+            },
+            "ilmeniteRecoveryFraction": {
+              "value": 0.505,
+              "value_min": null,
+              "value_max": null,
+              "unit": "fraction",
+              "category": "performances"
+            },
+            "beneficiationRegolithMultiplier": {
+              "value": 6.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "performances"
+            },
+            "waterRecoveryFraction": {
+              "value": 0.47,
+              "value_min": null,
+              "value_max": null,
+              "unit": "fraction",
+              "category": "performances"
+            },
+            "excavationEnergyCoeff": {
+              "value": 6.5e-06,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg",
+              "category": "performances"
+            },
+            "transportEnergyCoeff": {
+              "value": 0.00036,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/(kg·distance)",
+              "category": "performances"
+            },
+            "gangueTransportEnergyCoeff": {
+              "value": 0.00036,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/(kg·distance)",
+              "category": "performances"
+            },
+            "liftHeight": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "performances"
+            },
+            "gangueTransportDist": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "distance (unspecified)",
+              "category": "performances"
+            },
+            "reactorEnergyCoeff": {
+              "value": 0.385,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg",
+              "category": "performances"
+            },
+            "electrolysisEnergyCoeff": {
+              "value": 8.26,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg H₂O",
+              "category": "performances"
+            },
+            "liquefactionEnergyCoeff": {
+              "value": 1.17,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg O₂",
+              "category": "performances"
+            },
+            "processingBatch": {
+              "value": 4000,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "inputStorageCapacity": {
+              "value": 20000,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "loxStorageEnergyCoeff": {
+              "value": 0.31,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/kg/h",
+              "category": "performances"
+            },
+            "ISRUPlant_dims.length": {
+              "value": 20.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.width": {
+              "value": 15.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.height": {
+              "value": 8.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "ISRUPlant_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
         }
       ]
     },
@@ -428,7 +608,7 @@
       "module_type": "LOXRover",
       "model_name": "ISRU_Mission LOX rover baseline",
       "provider": "ECLIPSE baseline",
-      "latest_version": "v1",
+      "latest_version": "v2",
       "versions": [
         {
           "version": "v1",
@@ -460,6 +640,82 @@
               "value_min": null,
               "value_max": null,
               "unit": "h/km",
+              "category": "performances"
+            },
+            "LOXRover_dims.length": {
+              "value": 5,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.width": {
+              "value": 3,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.height": {
+              "value": 3,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "LOXRover_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-23T12:21:17Z",
+          "values": {
+            "batteryCapacity": {
+              "value": 100,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "maxCapacity": {
+              "value": 5000,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "energyPerKmPerKg": {
+              "value": 0.00034,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/km/kg",
+              "category": "performances"
+            },
+            "hoursPerKm": {
+              "value": 5,
+              "value_min": null,
+              "value_max": null,
+              "unit": "h/km",
+              "category": "performances"
+            },
+            "slopeSpeedPenaltyPerDeg": {
+              "value": 0.05,
+              "value_min": null,
+              "value_max": null,
+              "unit": "1/°",
               "category": "performances"
             },
             "LOXRover_dims.length": {
@@ -627,7 +883,7 @@
       "module_type": "RegolithRover",
       "model_name": "LML Hauler R-35",
       "provider": "Lunar Mobility Lab (fictional stakeholder A)",
-      "latest_version": "v1",
+      "latest_version": "v2",
       "versions": [
         {
           "version": "v1",
@@ -732,6 +988,117 @@
               "category": "cad_part"
             }
           }
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-23T12:21:15Z",
+          "values": {
+            "maxCapacity": {
+              "value": 3500,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "batteryCapacity": {
+              "value": 120,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "energyPerKmPerKg": {
+              "value": 0.00028,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/km/kg",
+              "category": "performances"
+            },
+            "hoursPerKm": {
+              "value": 3.3333,
+              "value_min": null,
+              "value_max": null,
+              "unit": "h/km",
+              "category": "performances"
+            },
+            "slopeSpeedPenaltyPerDeg": {
+              "value": 0.05,
+              "value_min": null,
+              "value_max": null,
+              "unit": "1/°",
+              "category": "performances"
+            },
+            "RegolithRover_dims.length": {
+              "value": 4.2,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.width": {
+              "value": 2.6,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.height": {
+              "value": 2.1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "cadVolumeM3": {
+              "value": 9.8,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m³",
+              "category": "cad_part"
+            },
+            "cadSurfaceAreaM2": {
+              "value": 38,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m²",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassXM": {
+              "value": 0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassYM": {
+              "value": 0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassZM": {
+              "value": 0.9,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            }
+          }
         }
       ]
     },
@@ -740,7 +1107,7 @@
       "module_type": "RegolithRover",
       "model_name": "RHI Mule M-50",
       "provider": "Regolith Haulage Inc. (fictional stakeholder C)",
-      "latest_version": "v1",
+      "latest_version": "v2",
       "versions": [
         {
           "version": "v1",
@@ -772,6 +1139,117 @@
               "value_min": null,
               "value_max": null,
               "unit": "h/km",
+              "category": "performances"
+            },
+            "RegolithRover_dims.length": {
+              "value": 5.1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.width": {
+              "value": 3,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.height": {
+              "value": 2.4,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.metersPerUnit": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "cadVolumeM3": {
+              "value": 14.2,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m³",
+              "category": "cad_part"
+            },
+            "cadSurfaceAreaM2": {
+              "value": 49,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m²",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassXM": {
+              "value": 0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassYM": {
+              "value": 0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassZM": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            }
+          }
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-23T12:21:16Z",
+          "values": {
+            "maxCapacity": {
+              "value": 5000,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "batteryCapacity": {
+              "value": 150,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "energyPerKmPerKg": {
+              "value": 0.00035,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/km/kg",
+              "category": "performances"
+            },
+            "hoursPerKm": {
+              "value": 1,
+              "value_min": null,
+              "value_max": null,
+              "unit": "h/km",
+              "category": "performances"
+            },
+            "slopeSpeedPenaltyPerDeg": {
+              "value": 0.05,
+              "value_min": null,
+              "value_max": null,
+              "unit": "1/°",
               "category": "performances"
             },
             "RegolithRover_dims.length": {

@@ -22,6 +22,7 @@ ROVER_REQUIRED = (
     "batteryCapacity,kWh,120,Battery.\n"
     "energyPerKmPerKg,kWh/km/kg,0.00028,Energy.\n"
     "hoursPerKm,h/km,3.3333,Time.\n"
+    "slopeSpeedPenaltyPerDeg,1/°,0.05,Slope.\n"
 )
 
 
@@ -34,11 +35,11 @@ class ExampleSubmissionTests(unittest.TestCase):
         self.assertEqual(report.module_type, "RegolithRover")
         self.assertEqual(report.model_name, "LML Hauler R-35")
         values = {value.name: value for value in report.accepted}
-        self.assertEqual(len(values), 14)
+        self.assertEqual(len(values), 15)
         self.assertEqual(values["maxCapacity"].value, 3500)
         self.assertEqual(values["hoursPerKm"].value, 3.3333)
         self.assertEqual(values["RegolithRover_dims.upAxis"].value, "Z")
-        self.assertEqual(sum(v.status == "to_provide" for v in values.values()), 4)
+        self.assertEqual(sum(v.status == "to_provide" for v in values.values()), 5)
         self.assertEqual(sum(v.status == "auto_cad" for v in values.values()), 10)
         provenance = values["maxCapacity"].provenance
         self.assertEqual(provenance.kind, "declared")
@@ -57,7 +58,8 @@ class ExampleSubmissionTests(unittest.TestCase):
         report = check_file(ROVER_EXACT)
         warned = {issue.attribute for issue in report.warnings}
         self.assertEqual(warned, {"RegolithRover_dims.length", "RegolithRover_dims.width",
-                                  "RegolithRover_dims.height"})
+                                  "RegolithRover_dims.height",
+                                  "slopeSpeedPenaltyPerDeg"})  # the last one: added after the workbook
 
     def test_rover_in_own_terms_is_rejected_with_a_report(self):
         report = check_file(ROVER_OWN)
@@ -68,7 +70,8 @@ class ExampleSubmissionTests(unittest.TestCase):
         self.assertIn("Speed", unknown)
         self.assertEqual(len(unknown), 10)
         missing = {i.attribute for i in report.errors if i.code == "missing_required"}
-        self.assertEqual(missing, {"maxCapacity", "batteryCapacity", "energyPerKmPerKg", "hoursPerKm"})
+        self.assertEqual(missing, {"maxCapacity", "batteryCapacity", "energyPerKmPerKg", "hoursPerKm",
+                                   "slopeSpeedPenaltyPerDeg"})
 
     def test_habitat_in_own_terms_is_rejected_with_a_report(self):
         report = check_file(HABITAT_OWN)
@@ -103,7 +106,7 @@ class GatekeeperRuleTests(unittest.TestCase):
     def test_minimal_rover_passes(self):
         report = self._csv()
         self.assertTrue(report.passed, format_report(report))
-        self.assertEqual(len(report.accepted), 4)
+        self.assertEqual(len(report.accepted), 5)
 
     def test_wrong_unit(self):
         report = self._csv(required=ROVER_REQUIRED.replace("maxCapacity,kg,3500", "maxCapacity,t,3.5"))

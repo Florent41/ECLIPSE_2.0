@@ -5,8 +5,8 @@
   "provider": "ECLIPSE baseline",
   "status": "accepted",
   "created_at": "2026-12-23T03:25:03Z",
-  "updated_at": "2026-12-23T03:25:03Z",
-  "latest_version": "v1",
+  "updated_at": "2026-12-23T12:21:17Z",
+  "latest_version": "v2",
   "versions": [
     {
       "version": "v1",
@@ -34,6 +34,18 @@
         "ISRUPlant_dims.upAxis"
       ],
       "changed": []
+    },
+    {
+      "version": "v2",
+      "created_at": "2026-12-23T12:21:17Z",
+      "submission": "submissions/20261223T122117Z_eclipse_baseline_ISRUPlant.csv",
+      "based_on": "v1",
+      "added": [
+        "processingBatch",
+        "inputStorageCapacity",
+        "loxStorageEnergyCoeff"
+      ],
+      "changed": []
     }
   ],
   "submissions": [
@@ -43,6 +55,13 @@
       "vocabulary": "library",
       "gatekeeper": "passed",
       "version": "v1"
+    },
+    {
+      "file": "submissions/20261223T122117Z_eclipse_baseline_ISRUPlant.csv",
+      "received_at": "2026-12-23T12:21:17Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v2"
     }
   ]
 }

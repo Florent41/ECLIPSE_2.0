@@ -183,7 +183,7 @@ class MissionTests(unittest.TestCase):
     def test_assigning_a_model_changes_only_that_rover(self):
         base = network_from_mission(MISSION, root=ROOT)
         changed = assign_model(base, "RegolithRover_1", ROVER_C, ROOT)
-        self.assertEqual(changed.nodes["RegolithRover_1"].model_ref, f"{ROVER_C}@v1")
+        self.assertEqual(changed.nodes["RegolithRover_1"].model_ref, f"{ROVER_C}@v2")
         self.assertEqual(changed.nodes["RegolithRover_2"].model_ref, f"{ROVER_A}@v1")
         self.assertEqual(base.nodes["RegolithRover_1"].model_ref, f"{ROVER_A}@v1")
         with self.assertRaisesRegex(ValueError, "is a HabitationModule"):
@@ -196,7 +196,7 @@ class MissionTests(unittest.TestCase):
 
     def test_candidates_ranked_by_how_well_they_fit(self):
         results = check_candidates(network_from_mission(MISSION, root=ROOT), "RegolithRover_1", root=ROOT)
-        self.assertEqual([c.ref for c, _ in results][:2], [f"{ROVER_C}@v1", f"{ROVER_A}@v1"])
+        self.assertEqual([c.ref for c, _ in results][:2], [f"{ROVER_C}@v2", f"{ROVER_A}@v2"])
 
 
 class GenericEngineTests(unittest.TestCase):

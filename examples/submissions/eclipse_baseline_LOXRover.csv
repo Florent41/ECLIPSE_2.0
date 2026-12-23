@@ -13,3 +13,4 @@ LOXRover_dims.width,m,3,Overall width.
 LOXRover_dims.height,m,3,Overall height.
 LOXRover_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
 LOXRover_dims.upAxis,—,Z,Up axis of the model.
+slopeSpeedPenaltyPerDeg,1/°,0.05,"Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026)."

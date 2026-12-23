@@ -1,0 +1,83 @@
+{
+  "model_id": "regolith-haulage-inc-rhi-mule-m-50",
+  "module_type": "RegolithRover",
+  "version": "v2",
+  "category": "performances",
+  "values": [
+    {
+      "name": "maxCapacity",
+      "unit": "kg",
+      "value": 5000,
+      "description": "Cargo mass carried per trip.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "maxCapacity",
+        "source_value": 5000,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 150,
+      "description": "Usable battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 150,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "energyPerKmPerKg",
+      "unit": "kWh/km/kg",
+      "value": 0.00035,
+      "description": "Traction energy per km and per kg of cargo.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "energyPerKmPerKg",
+        "source_value": 0.00035,
+        "source_unit": "kWh/km/kg",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "hoursPerKm",
+      "unit": "h/km",
+      "value": 1,
+      "description": "Travel time per km on flat terrain (1 km/h).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "hoursPerKm",
+        "source_value": 1,
+        "source_unit": "h/km",
+        "recorded_at": "2026-12-14T21:14:56Z"
+      }
+    },
+    {
+      "name": "slopeSpeedPenaltyPerDeg",
+      "unit": "1/°",
+      "value": 0.05,
+      "description": "Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_haulage_inc_rover_exact.csv",
+        "source_field": "slopeSpeedPenaltyPerDeg",
+        "source_value": 0.05,
+        "source_unit": "1/°",
+        "recorded_at": "2026-12-23T12:21:16Z"
+      }
+    }
+  ]
+}

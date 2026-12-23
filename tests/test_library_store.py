@@ -54,7 +54,7 @@ class StoreTests(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertTrue(result.created)
         self.assertEqual(result.ref, f"{ROVER_ID}@v1")
-        self.assertEqual(len(result.added), 14)
+        self.assertEqual(len(result.added), 15)
         self.assertEqual(list_model_ids(self.root), [ROVER_ID])
 
         model = load_model(ROVER_ID, self.root)
@@ -62,7 +62,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(model.record.latest_version, "v1")
         self.assertEqual(model.record.module_type, "RegolithRover")
         self.assertEqual(sorted(model.values), ["cad_part", "performances"])
-        self.assertEqual(len(model.values["performances"]), 4)
+        self.assertEqual(len(model.values["performances"]), 5)
         self.assertEqual(len(model.values["cad_part"]), 10)
         capacity = model.value("maxCapacity")
         self.assertEqual((capacity.value, capacity.unit), (3500, "kg"))
@@ -127,7 +127,7 @@ class StoreTests(unittest.TestCase):
         self.assertTrue(result.new_version)
         self.assertEqual(result.ref, f"{ROVER_ID}@v2")
         self.assertEqual(result.changed, ["maxCapacity"])
-        self.assertEqual(len(result.unchanged), 13)
+        self.assertEqual(len(result.unchanged), 14)
 
         # v1 is untouched, byte for byte.
         self.assertEqual({path.name: path.read_bytes() for path in version_dir(ROVER_ID, "v1", self.root).iterdir()},
@@ -136,7 +136,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual((old.version, old.value("maxCapacity").value), ("v1", 3500))
         self.assertEqual((new.version, new.value("maxCapacity").value), ("v2", 3800))
         # v2 is a full copy: unchanged values keep their original provenance.
-        self.assertEqual(len(new.all_values()), 14)
+        self.assertEqual(len(new.all_values()), 15)
         self.assertEqual(new.value("batteryCapacity").provenance.source_file, ROVER_EXACT.name)
         self.assertEqual(new.value("maxCapacity").provenance.source_file, "rover_v2.csv")
 
@@ -177,7 +177,7 @@ class StoreTests(unittest.TestCase):
         log = read_log(self.root)
         self.assertEqual([entry["action"] for entry in log], ["create", "resubmission_unchanged", "new_version"])
         self.assertEqual([entry["version"] for entry in log], ["v1", "v1", "v2"])
-        self.assertEqual(len(log[0]["added"]), 14)
+        self.assertEqual(len(log[0]["added"]), 15)
         self.assertTrue(any(w["code"] == "open_question" for w in log[0]["warnings"]))
 
     def test_same_name_with_another_module_type_is_refused(self):
@@ -206,7 +206,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(migrate_unversioned(self.root), [ROVER_ID])
         model = load_model(ROVER_ID, self.root)
         self.assertEqual(model.version, "v1")
-        self.assertEqual(len(model.all_values()), 14)
+        self.assertEqual(len(model.all_values()), 15)
         self.assertFalse((folder / "performances.json").exists())
         self.assertEqual(migrate_unversioned(self.root), [])  # nothing left to migrate
 

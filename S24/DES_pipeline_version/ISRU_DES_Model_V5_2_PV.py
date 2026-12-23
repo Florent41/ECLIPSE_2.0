@@ -913,7 +913,7 @@ def run_scenario(optionsDict):
                 0.01,
             )
         r.slopeSpeedPenaltyPerDeg = float(
-            scenario_config["rovers"].get("slope_speed_penalty_per_deg", 0.05)
+            _rover_setting(scenario_config, "regolith", "slope_speed_penalty_per_deg", 0.05)
         )
         r.hoursPerKm = 1.0 / max(r.flatSpeedKph, 0.01)
         r.maxCapacity      = float(
@@ -964,7 +964,7 @@ def run_scenario(optionsDict):
                     0.01,
                 )
             r.slopeSpeedPenaltyPerDeg = float(
-                scenario_config["rovers"].get("slope_speed_penalty_per_deg", 0.05)
+                _rover_setting(scenario_config, "lox", "slope_speed_penalty_per_deg", 0.05)
             )
             r.hoursPerKm = 1.0 / max(r.flatSpeedKph, 0.01)
             r.maxCapacity      = float(

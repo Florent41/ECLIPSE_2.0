@@ -121,6 +121,33 @@
       "description": "Liquefaction energy per kg of O₂."
     },
     {
+      "name": "processingBatch",
+      "unit": "kg",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Regolith mass taken from the plant's input storage and processed in one production cycle.",
+      "issue": "Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page."
+    },
+    {
+      "name": "inputStorageCapacity",
+      "unit": "kg",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Maximum regolith waiting at the plant input.",
+      "issue": "Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page."
+    },
+    {
+      "name": "loxStorageEnergyCoeff",
+      "unit": "kWh/kg/h",
+      "status": "to_provide",
+      "category": "performances",
+      "required": true,
+      "description": "Energy per kg of LOX stored at the plant, per hour.",
+      "issue": "Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page."
+    },
+    {
       "name": "ISRUPlant_dims.length",
       "unit": "m",
       "status": "auto_cad",
