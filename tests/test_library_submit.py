@@ -111,6 +111,23 @@ class SubmitWithCadTests(SubmitTestCase):
         self.assertTrue((self.root / geometry).is_file())
         self.assertTrue((self.root / geometry).with_name("Rover.stl").is_file())
 
+    def test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass(self):
+        # A Y-up box: 1.5 m tall along Y, base at y = 0. Seen on GitHub Actions with a
+        # Y-up STEP: the centre of mass was left in the source frame while the USD was turned.
+        import trimesh
+
+        box = trimesh.creation.box(extents=[4.0, 1.5, 2.0])
+        box.apply_translation([0.0, 0.75, 0.0])
+        cad = self.root / "Rover.stl"
+        box.export(cad)
+        result = submit_system(self.csv, cad, up_axis="Y", root=self.root, repo_root=self.root)
+        self.assertEqual(result.status, "stored", result.messages)
+        model = load_model(result.model_ref, self.root)
+        self.assertEqual(model.value("RegolithRover_dims.height").value, 1.5)
+        self.assertAlmostEqual(model.value("cadSourceCenterOfMassYM").value, 0.75, places=6)
+        self.assertAlmostEqual(model.value("cadCenterOfMassZM").value, 0.75, places=6)
+        self.assertAlmostEqual(model.value("cadCenterOfMassYM").value, 0.0, places=6)
+
     def test_choosing_the_model_puts_its_cad_in_the_scenario_json_and_the_scene(self):
         from S24.library.scenario_writer import write_model_to_scenario
         from S24.usd import model_submission

@@ -165,7 +165,15 @@ def _build_sysml_attributes(
         attrs["cadSourceCenterOfMassXM"] = float(center[0])
         attrs["cadSourceCenterOfMassYM"] = float(center[1])
         attrs["cadSourceCenterOfMassZM"] = float(center[2])
-        transformed = _transform_center_of_mass(center, normalization=normalization)
+        # The converters measure the source file in its own frame, then bake the
+        # up-axis correction into the USD points. When the centre comes from that
+        # measurement and the orientation is baked, turn it the same way first;
+        # the scene normalization only adds the horizontal yaw and the placement.
+        center_in_usd = center
+        if normalization.get("orientation_is_baked") and geometry is (source_metadata.get("geometry") or None):
+            correction = source_metadata.get("orientation_correction_deg") or [0.0, 0.0, 0.0]
+            center_in_usd = _rotate_xyz(center, correction)
+        transformed = _transform_center_of_mass(center_in_usd, normalization=normalization)
         attrs["cadCenterOfMassXM"] = transformed[0]
         attrs["cadCenterOfMassYM"] = transformed[1]
         attrs["cadCenterOfMassZM"] = transformed[2]
