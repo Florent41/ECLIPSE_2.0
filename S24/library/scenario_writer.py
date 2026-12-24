@@ -40,6 +40,7 @@ Usage from the repository root:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -306,9 +307,18 @@ def _refresh_part_json(sysml_text: str, part: str, paths: Dict[str, Path],
 
 
 def _copy_keys(source: Dict[str, Any], target: Dict[str, Any]) -> None:
+    """Refresh ``target`` from ``source``, keeping what only the JSON holds (scenario CAD values, CAD metadata).
+
+    The JSON's scenario CAD values win over an old AUTO CAD block of the SysML. The previous
+    model's reference and library CAD are dropped: ``source`` carries the new model.
+    """
+    from S24.pipeline.scenario_state import carry_part_state
+
+    fresh = copy.deepcopy({key: source[key] for key in _REFRESHED_KEYS if key in source})
+    carry_part_state(fresh, target, drop_library=True, keep_transform=False, cad_from_previous=True)
     for key in _REFRESHED_KEYS:
-        if key in source:
-            target[key] = source[key]
+        if key in fresh:
+            target[key] = fresh[key]
 
 
 def format_report(report: WriteReport) -> str:

@@ -229,16 +229,33 @@ def update_sysml_part_metadata(
     return True
 
 
-def _update_asset_json(asset_path: Path, attrs: dict[str, Any]) -> None:
-    asset = json.loads(asset_path.read_text(encoding="utf-8"))
-    numeric_attrs = asset.setdefault("attributes", {})
-    metadata = asset.setdefault("metadata", {})
+def _put_cad_values(part: dict[str, Any], attrs: dict[str, Any]) -> None:
+    numeric_attrs = part.setdefault("attributes", {})
+    metadata = part.setdefault("metadata", {})
     for key, value in attrs.items():
         if isinstance(value, (int, float)):
             numeric_attrs[key] = value
         else:
             metadata[key] = value
+
+
+def _update_asset_json(asset_path: Path, attrs: dict[str, Any]) -> None:
+    asset = json.loads(asset_path.read_text(encoding="utf-8"))
+    _put_cad_values(asset, attrs)
     asset_path.write_text(json.dumps(asset, indent=2) + "\n", encoding="utf-8")
+
+
+def _update_scenario_json_part(json_path: Path, module_name: str, attrs: dict[str, Any]) -> bool:
+    """Put the CAD values on the part of the scenario JSON (``<scenario>.json``); False if it is not there."""
+    if not json_path.is_file():
+        return False
+    document = json.loads(json_path.read_text(encoding="utf-8"))
+    part = next((item for item in document.get("parts") or [] if item.get("name") == module_name), None)
+    if part is None:
+        return False
+    _put_cad_values(part, attrs)
+    json_path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    return True
 
 
 def _cad_path_candidates(
@@ -273,12 +290,27 @@ def _cad_path_candidates(
 
 def update_cad_metadata_from_previews(
     *,
-    sysml_path: Path,
+    sysml_path: Path | None = None,
     assets_dir: Path,
     previews_dir: Path,
     repo_root: Path,
+    scenario_json_path: Path | None = None,
+    write_sysml: bool = False,
 ) -> int:
+    """Measure each module's scenario CAD and write the values into the scenario JSON files.
+
+    The values go into the module's asset JSON and its part of the scenario JSON
+    (``assets_dir/../<scenario>.json`` by default). The SysML AUTO CAD block is
+    written only with ``write_sysml`` (the SysML holds no values of a scenario).
+    Modules whose library model was submitted with its CAD are skipped.
+    """
     from S24.usd.scene_builder import _cad_normalization
+
+    assets_dir = Path(assets_dir)
+    if scenario_json_path is None:
+        scenario_json_path = assets_dir.parent / f"{assets_dir.parent.name}.json"
+    if write_sysml and sysml_path is None:
+        raise ValueError("write_sysml needs sysml_path")
 
     updated = 0
     for asset_path in sorted(assets_dir.glob("*.json")):
@@ -333,16 +365,18 @@ def update_cad_metadata_from_previews(
                 print(f"[CAD] Skipping {module_name}: no physical CAD metadata available")
                 continue
 
-            if update_sysml_part_metadata(
+            if write_sysml and not update_sysml_part_metadata(
                 sysml_path=sysml_path,
                 module_name=module_name,
                 attrs=attrs,
             ):
-                _update_asset_json(asset_path, attrs)
-                updated += 1
-                print(f"[CAD] Updated SysML CAD metadata for {module_name} using {selected_cad_path}")
-            else:
                 print(f"[CAD] Skipping {module_name}: part not found in SysML")
+                continue
+            _update_asset_json(asset_path, attrs)
+            in_json = _update_scenario_json_part(Path(scenario_json_path), module_name, attrs)
+            updated += 1
+            print(f"[CAD] CAD values of {module_name} written to the scenario JSON files using {selected_cad_path}"
+                  + ("" if in_json else " (asset only: part not in the scenario JSON)"))
         except Exception as exc:
             print(f"[CAD] Skipping {module_name}: {type(exc).__name__}: {exc}")
 
@@ -351,12 +385,14 @@ def update_cad_metadata_from_previews(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Update SysML parts with scaled CAD physical metadata.",
+        description="Write the scaled CAD physical values of each module into the scenario JSON files.",
     )
     parser.add_argument("--sysml", default="clean_database/sysml/ECLIPSE_Project.sysml")
     parser.add_argument("--assets-dir", default="clean_database/json/ECLIPSE_Project/assets")
     parser.add_argument("--previews-dir", default="outputs/cad_previews")
     parser.add_argument("--repo-root", default=".")
+    parser.add_argument("--write-sysml", action="store_true",
+                        help="also write the AUTO CAD block into the SysML (off: the SysML holds no scenario values)")
     args = parser.parse_args(argv)
 
     count = update_cad_metadata_from_previews(
@@ -364,8 +400,9 @@ def main(argv: list[str] | None = None) -> int:
         assets_dir=Path(args.assets_dir),
         previews_dir=Path(args.previews_dir),
         repo_root=Path(args.repo_root).resolve(),
+        write_sysml=args.write_sysml,
     )
-    print(f"[CAD] SysML CAD metadata updated for {count} part(s).")
+    print(f"[CAD] CAD values written for {count} part(s).")
     return 0
 
 

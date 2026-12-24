@@ -756,19 +756,21 @@ jobs:
 
           apply_cad_axis_overrides()
 
-          # ── Update authoritative SysML CAD metadata ───────────────────────
+          # ── CAD values of the scenario modules, into the scenario JSON files ─
+          # (asset + scenario JSON part; the SysML is not changed. Modules whose
+          # library model was submitted with its CAD keep the model's values.)
           try:
               from S24.sysml.cad_metadata_updater import update_cad_metadata_from_previews
 
               updated_cad_metadata = update_cad_metadata_from_previews(
-                  sysml_path=sysml_path,
                   assets_dir=assets_dir,
+                  scenario_json_path=scenario_json_path,
                   previews_dir=Path("outputs/cad_previews") / scenario_slug,
                   repo_root=Path(".").resolve(),
               )
-              print(f"[CAD] SysML CAD metadata update complete: {updated_cad_metadata} part(s)")
+              print(f"[CAD] CAD values written for {updated_cad_metadata} part(s)")
           except Exception as e:
-              print(f"[CAD] SysML CAD metadata update failed: {e}")
+              print(f"[CAD] CAD values not written: {e}")
 
           # ── Step 3: Build submission manifest ─────────────────────────────
           try:
