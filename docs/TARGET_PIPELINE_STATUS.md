@@ -41,9 +41,9 @@ Library content: 9 models; four of them also have a v2 with the values added on 
 
 ## Conflicts between the code and the target
 
-1. **The tool writes values into the SysML.** Since ab100aa (Dec 23), Run DES writes the chosen models into the scenario JSON files only: `write_model_to_scenario` lays the model over the part's SysML text in memory, parses it (so SysML formulas such as `<Type>_volume` still apply) and writes the asset, the scenario JSON and `graph.json`; `write_sysml=True` / `--sysml` keeps the old behaviour. Still writing into the SysML: `S24/sysml/cad_metadata_updater.py` (CAD block, from the CAD step of `run_des.yml`), only for modules whose library model has no CAD since 31f1a82. Each scenario has its own SysML file, `clean_database/sysml/<scenario>.sysml`, copied from `ECLIPSE_Project.sysml` (or the preset's `template_sysml`) when the page creates the scenario (`initializeScenarioRepositoryFiles`); the project SysML itself was never written by Run DES. Note: Run Graph rebuilds the scenario JSON from the SysML, so the model values are back in the JSON only after the next Run DES. Urban Planning (`update_sysml_with_urban_planning` in `run_des.yml`) already writes only to the JSON.
+1. **The tool writes values into the SysML.** Since ab100aa (Dec 23), Run DES writes the chosen models into the scenario JSON files only: `write_model_to_scenario` lays the model over the part's SysML text in memory, parses it (so SysML formulas such as `<Type>_volume` still apply) and writes the asset, the scenario JSON and `graph.json`; `write_sysml=True` / `--sysml` keeps the old behaviour. Since a8315c3 (Dec 24) nothing in the run writes into the SysML: the scenario CAD step (`S24/sysml/cad_metadata_updater.py`) writes the asset and the scenario JSON part; `--write-sysml` keeps the old AUTO CAD block. The team's SysML files still hold AUTO CAD blocks written before; the JSON's CAD values win over them (see "Scenario JSON state" below). Each scenario has its own SysML file, `clean_database/sysml/<scenario>.sysml`, copied from `ECLIPSE_Project.sysml` (or the preset's `template_sysml`) when the page creates the scenario (`initializeScenarioRepositoryFiles`); the project SysML itself was never written by Run DES. Since a8315c3, Run Graph lays the chosen models over the SysML in memory too, so the model values stay in the JSON. Urban Planning (`update_sysml_with_urban_planning` in `run_des.yml`) already writes only to the JSON.
 2. **The module list comes from SysML parts that carry values.** It should come from the `part def`s plus the counts in the scenario JSON.
-3. **Run Graph overwrites the scenario JSON.** It drops `urban_planning`, `scenario_logic` and the operational routes. For this reason `tests/test_library_compatibility.py` uses the fixture `tests/fixtures/ISRU_Mission_with_routes.json`.
+3. ~~**Run Graph overwrites the scenario JSON.**~~ Fixed on Dec 24 (a8315c3), see "Scenario JSON state" below. Left: the ISRU connections Run DES renames before giving them a path (`CONN_RENAME` in `run_des.yml`) lose that path until the next Run DES. `tests/test_library_compatibility.py` still uses the fixture `tests/fixtures/ISRU_Mission_with_routes.json`.
 4. **Requirements are ignored by the model parser.** `S24/sysml/parser.py` line 28 skips every package whose name contains "Requirement". Since 59af458, `S24/sysml/requirements.py` reads them separately (static ones checked at step 3); result requirements are not checked yet.
 5. **The ISRU engine supports one model per type.** It loads assets by type name. The generic engine already takes a model per instance (`model_assignments`, commit 487dbf2).
 6. ~~**The picker's "SysML values" option.**~~ Removed on Dec 23 (d985ed1): module values come from library models only.
@@ -131,6 +131,22 @@ Submitting a system to the library should take, in one go, its SysML attribute v
 - **Bug found by that run, fixed in 341dc6b:** with a Y- or X-up CAD the centre of mass stayed in the source frame (z 0.25 m for a 2.45 m rover) because the converters measure before baking the up-axis rotation into the USD. `_build_sysml_attributes` now turns it first; the per-scenario CAD step had the same bug. Test `test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass`.
 - **Not checked:** the page section in a browser (upload, dispatch from the page, reading `result.json`); the corrected centre of mass on GitHub Actions (checked locally with a Y-up STL).
 
+## Scenario JSON state (Dec 24, a8315c3)
+
+The scenario JSON files (`clean_database/json/<scenario>/`: scenario JSON, assets) hold what the SysML does not. `S24/pipeline/scenario_state.py` lists it and carries it over:
+
+- top-level sections `urban_planning` and `scenario_logic` (and any other key the parser does not write);
+- connections of type `OperationalRoute` (rover routes added by Run DES) and the `path` of a connection that keeps its name;
+- per part: `transform` (placement), metadata missing from the parse (CAD upload metadata, `libraryModel`, `libraryCad`…), `cad*` attributes.
+
+Who uses it:
+
+- **Run Graph** (`run_sysml_to_json_pipeline`) reads the previous scenario JSON and assets, lays each chosen model (`metadata.libraryModel`) over the SysML text in memory, parses, then keeps the rest. For CAD values the JSON wins over the SysML's old AUTO CAD blocks, unless the model has its own CAD. A model missing from the library is a warning; its reference stays in the JSON. The result has `kept` (sections, connections, models, parts, warnings); `graph.json` is built from the same data.
+- **`write_model_to_scenario`** keeps the scenario CAD values and drops the previous model's reference and CAD.
+- **The scenario CAD step** writes the asset and the scenario JSON part.
+
+Checked: `tests/test_scenario_json_state.py` (6 tests). On a copy of ISRU_Mission, Run Graph now keeps `urban_planning`, `scenario_logic` and the 4 operational routes; part values differ from the committed JSON only by the rounding of CAD values (the SysML blocks have 12 digits, the assets full precision) and by CAD upload metadata of `LOXRover` that was in its asset only. The SysML file is unchanged. Not checked: Run Graph and Run DES on GitHub Actions with these changes.
+
 ## Step 3 checks (Dec 23, 59af458)
 
 - `S24/sysml/requirements.py` reads the `*Requirements` packages and sorts each requirement: **static** (`<type>.<attribute> <op> <number>` on a value a library model gives, schema status `to_provide` or `auto_cad`), **result** (same form on a DES counter, status `counter` or `computed`), or **unchecked** with the reason (text only, the whole architecture as subject, no subject, another form). Subjects are inherited from the parent requirement. ISRU_Mission: 29 requirements, 11 static, 7 result, 11 unchecked.
@@ -188,16 +204,17 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 - Not checked: the same run started from the page (dispatch by API only), and the content of the USD scene.
 
 2. ~~**Show compatibility in the page at step 3.**~~ Done on Dec 23 (59af458), with the static requirements. Still to come: unit and range checks (block), which need port units and ranges in the template.
-3. ~~**Move model choices out of the SysML.**~~ Done on Dec 23 (ab100aa): Run DES writes the models into the scenario JSON files only. Local run of the workflow script on ISRU_Mission with the 8 models: the SysML file is unchanged, the JSON and assets carry the model values, and the MoEs equal those of GitHub Actions run 51336763391. Left: the CAD block written by `cad_metadata_updater.py`.
+3. ~~**Move model choices out of the SysML.**~~ Done on Dec 23 (ab100aa), finished on Dec 24 (a8315c3: CAD step to the JSON, Run Graph keeps the JSON state): Run DES writes the models into the scenario JSON files only. Local run of the workflow script on ISRU_Mission with the 8 models: the SysML file is unchanged, the JSON and assets carry the model values, and the MoEs equal those of GitHub Actions run 51336763391. The CAD block left on Dec 23 was moved to the JSON on Dec 24.
 4. **Check the result requirements at step 5.** Parsing and static checks are done (59af458). Needs the variable → output mapping (`LOXStored`, `totalEnergyConsumed`… to DES output names) and decision 5.
 5. **Add the missing outputs** to the ISRU engine (unserved energy, trips, delivery rate, utilization), or move ISRU_Mission onto the generic engine.
-6. ~~**Library submission from the page** (step 1).~~ Built on Dec 23 (31f1a82), run on GitHub Actions on Dec 24 (STEP, two versions). Left: a submission from the page in a browser, and moving the scenario CAD step (`cad_metadata_updater`) to the JSON for modules without library CAD.
+6. ~~**Library submission from the page** (step 1).~~ Built on Dec 23 (31f1a82), run on GitHub Actions on Dec 24 (STEP, two versions). Left: a submission from the page in a browser. The scenario CAD step writes the JSON since a8315c3.
 7. **Template-aware parser** (`attribute def`, `part def`, typed attributes) once Elizabeth's format is fixed. The module list then comes from types (step 2).
 
 ## Not checked
 
 - Elizabeth's template format for ports and interfaces.
-- Step 1 (31f1a82): the page section in a browser. The workflow and the STEP conversion ran on GitHub Actions on Dec 24 (see "Step 1: submission with CAD").
+- Step 1 (31f1a82): the page section in a browser.
+- Scenario JSON state (a8315c3): Run Graph and Run DES on GitHub Actions with the change. The workflow and the STEP conversion ran on GitHub Actions on Dec 24 (see "Step 1: submission with CAD").
 - Whether MSOSA needs a Mission X SysML filled with values.
 - A Run DES started from the page on GitHub Actions (the Dec 23 run was dispatched by API), and the content of the USD scene it wrote.
 - The step 3 badges in a browser: the JS engine was run in Edge on test data and its scripts parse, but the page itself was not used.
