@@ -2834,6 +2834,9 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       #activation .sys-title { grid-column: 2; grid-row: 1; }
       #activation .sys-class select { grid-column: 2; grid-row: 2; justify-self: start; }
       #activation .sys-card .toggle { grid-column: 3; grid-row: 1 / 3; }
+      /* library model picker, values and checks: a full-width row under the module */
+      #activation .sys-library { grid-column: 1 / -1; grid-row: 3; min-width: 0; overflow-wrap: anywhere; font-size: 9.5px; line-height: 1.45; color: var(--text3); }
+      #activation .sys-library:empty { display: none; }
       #activation .sys-meta { display: none; }
       #activation .sys-class > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       #activation .sys-icon {
@@ -3498,7 +3501,7 @@ function buildAssemblyTreeFromActiveSystems() {
             ${SCENARIO_MODULE_CLASSES.map(className => `<option value="${className}" ${className === moduleClass ? 'selected' : ''}>${className}</option>`).join('')}
           </select>
         </label>
-        ${typeof renderLibraryModelPicker === 'function' ? renderLibraryModelPicker(sys.id) : ''}
+        <div class="sys-library">${typeof renderLibraryModelPicker === 'function' ? renderLibraryModelPicker(sys.id) : ''}</div>
       `;
       wrap.appendChild(card);
     });
