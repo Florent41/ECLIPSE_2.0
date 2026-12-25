@@ -5,7 +5,7 @@
   "provider": "Cryo Mobility (fictional)",
   "status": "accepted",
   "created_at": "2026-12-25T22:45:57Z",
-  "updated_at": "2026-12-25T22:45:57Z",
+  "updated_at": "2026-12-25T23:01:56Z",
   "latest_version": "v1",
   "versions": [
     {
@@ -31,6 +31,13 @@
     {
       "file": "submissions/20261225T224557Z_cryo_mobility_cm_tanker_5.csv",
       "received_at": "2026-12-25T22:45:57Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v1"
+    },
+    {
+      "file": "submissions/20261225T230156Z_cryo_mobility_cm_tanker_5.csv",
+      "received_at": "2026-12-25T23:01:56Z",
       "vocabulary": "library",
       "gatekeeper": "passed",
       "version": "v1"

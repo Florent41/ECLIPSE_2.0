@@ -1,0 +1,209 @@
+{
+  "status": "unchanged",
+  "attribute_file": "cryo_mobility_cm_tanker_5.csv",
+  "cad_file": "",
+  "model_ref": "cryo-mobility-cm-tanker-5@v1",
+  "module_type": "LOXRover",
+  "model_name": "CM Tanker 5",
+  "provider": "Cryo Mobility (fictional)",
+  "messages": [
+    "Nothing changed, still cryo-mobility-cm-tanker-5@v1 (0 added, 0 changed, 10 unchanged).",
+    "warning: Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD.",
+    "warning: Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD.",
+    "warning: Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD.",
+    "warning: Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page."
+  ],
+  "gatekeeper": {
+    "source_file": "cryo_mobility_cm_tanker_5.csv",
+    "provider": "Cryo Mobility (fictional)",
+    "module_type": "LOXRover",
+    "model_name": "CM Tanker 5",
+    "result": "passed",
+    "accepted": [
+      {
+        "name": "batteryCapacity",
+        "unit": "kWh",
+        "value": 110,
+        "description": "Rover battery capacity.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "batteryCapacity",
+          "source_value": 110,
+          "source_unit": "kWh",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "maxCapacity",
+        "unit": "kg",
+        "value": 5000,
+        "description": "Cargo mass carried per trip.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "maxCapacity",
+          "source_value": 5000,
+          "source_unit": "kg",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "energyPerKmPerKg",
+        "unit": "kWh/km/kg",
+        "value": 0.00032,
+        "description": "Energy per trip = distance × coeff × cargo mass.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "energyPerKmPerKg",
+          "source_value": 0.00032,
+          "source_unit": "kWh/km/kg",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "hoursPerKm",
+        "unit": "h/km",
+        "value": 4.5,
+        "description": "Travel time per km on flat terrain.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "hoursPerKm",
+          "source_value": 4.5,
+          "source_unit": "h/km",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "LOXRover_dims.length",
+        "unit": "m",
+        "value": 5,
+        "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+        "status": "auto_cad",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "LOXRover_dims.length",
+          "source_value": 5,
+          "source_unit": "m",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "LOXRover_dims.width",
+        "unit": "m",
+        "value": 3,
+        "description": "Overall width.",
+        "status": "auto_cad",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "LOXRover_dims.width",
+          "source_value": 3,
+          "source_unit": "m",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "LOXRover_dims.height",
+        "unit": "m",
+        "value": 3,
+        "description": "Overall height.",
+        "status": "auto_cad",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "LOXRover_dims.height",
+          "source_value": 3,
+          "source_unit": "m",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "LOXRover_dims.metersPerUnit",
+        "unit": "m/unit",
+        "value": 1,
+        "description": "Model unit (1 = meters).",
+        "status": "auto_cad",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "LOXRover_dims.metersPerUnit",
+          "source_value": 1,
+          "source_unit": "m/unit",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "LOXRover_dims.upAxis",
+        "unit": "—",
+        "value": "Z",
+        "description": "Up axis of the model.",
+        "status": "auto_cad",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "LOXRover_dims.upAxis",
+          "source_value": "Z",
+          "source_unit": "—",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      },
+      {
+        "name": "slopeSpeedPenaltyPerDeg",
+        "unit": "1/°",
+        "value": 0.05,
+        "description": "Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026).",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "cryo_mobility_cm_tanker_5.csv",
+          "source_field": "slopeSpeedPenaltyPerDeg",
+          "source_value": 0.05,
+          "source_unit": "1/°",
+          "recorded_at": "2026-12-25T23:01:56Z"
+        }
+      }
+    ],
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "open_question",
+        "message": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD.",
+        "attribute": "LOXRover_dims.length",
+        "location": "row 11"
+      },
+      {
+        "severity": "warning",
+        "code": "open_question",
+        "message": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD.",
+        "attribute": "LOXRover_dims.width",
+        "location": "row 12"
+      },
+      {
+        "severity": "warning",
+        "code": "open_question",
+        "message": "Labelled Auto (CAD), but the CAD is scaled to fit these dimensions: they are inputs, not values derived from the CAD.",
+        "attribute": "LOXRover_dims.height",
+        "location": "row 13"
+      },
+      {
+        "severity": "warning",
+        "code": "open_question",
+        "message": "Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page.",
+        "attribute": "slopeSpeedPenaltyPerDeg",
+        "location": "row 16"
+      }
+    ]
+  },
+  "cad_values": {},
+  "cad_values_not_in_schema": [],
+  "files": [],
+  "request_id": "lib_1798239684416"
+}
