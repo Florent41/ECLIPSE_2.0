@@ -1,0 +1,140 @@
+{
+  "status": "stored",
+  "attribute_file": "rover_page_test.csv",
+  "cad_file": "viper_rover.step",
+  "model_ref": "test-labs-page-test-rover-p-1@v2",
+  "module_type": "RegolithRover",
+  "model_name": "Page Test Rover P-1",
+  "provider": "Test Labs",
+  "messages": [
+    "Stored test-labs-page-test-rover-p-1@v2 (0 added, 6 changed, 25 unchanged).",
+    "warning: Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page."
+  ],
+  "gatekeeper": {
+    "source_file": "rover_page_test.csv",
+    "provider": "Test Labs",
+    "module_type": "RegolithRover",
+    "model_name": "Page Test Rover P-1",
+    "result": "passed",
+    "accepted": [
+      {
+        "name": "batteryCapacity",
+        "unit": "kWh",
+        "value": 140,
+        "description": "Battery.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "rover_page_test.csv",
+          "source_field": "batteryCapacity",
+          "source_value": 140,
+          "source_unit": "kWh",
+          "recorded_at": "2026-12-25T01:41:55Z"
+        }
+      },
+      {
+        "name": "maxCapacity",
+        "unit": "kg",
+        "value": 5500,
+        "description": "Cargo.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "rover_page_test.csv",
+          "source_field": "maxCapacity",
+          "source_value": 5500,
+          "source_unit": "kg",
+          "recorded_at": "2026-12-25T01:41:55Z"
+        }
+      },
+      {
+        "name": "energyPerKmPerKg",
+        "unit": "kWh/km/kg",
+        "value": 0.0003,
+        "description": "Energy.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "rover_page_test.csv",
+          "source_field": "energyPerKmPerKg",
+          "source_value": 0.0003,
+          "source_unit": "kWh/km/kg",
+          "recorded_at": "2026-12-25T01:41:55Z"
+        }
+      },
+      {
+        "name": "hoursPerKm",
+        "unit": "h/km",
+        "value": 4,
+        "description": "Speed.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "rover_page_test.csv",
+          "source_field": "hoursPerKm",
+          "source_value": 4,
+          "source_unit": "h/km",
+          "recorded_at": "2026-12-25T01:41:55Z"
+        }
+      },
+      {
+        "name": "slopeSpeedPenaltyPerDeg",
+        "unit": "1/°",
+        "value": 0.05,
+        "description": "Slope.",
+        "status": "to_provide",
+        "provenance": {
+          "kind": "declared",
+          "source_file": "rover_page_test.csv",
+          "source_field": "slopeSpeedPenaltyPerDeg",
+          "source_value": 0.05,
+          "source_unit": "1/°",
+          "recorded_at": "2026-12-25T01:41:55Z"
+        }
+      }
+    ],
+    "issues": [
+      {
+        "severity": "warning",
+        "code": "open_question",
+        "message": "Added on Dec 23, 2026 (user decision: module values come from library models only). Not in the ECLIPSE_SysML_attributes_per_module PDF nor in the SysML template yet: was a DES setting of the web page.",
+        "attribute": "slopeSpeedPenaltyPerDeg",
+        "location": "row 9"
+      }
+    ]
+  },
+  "cad_values": {
+    "RegolithRover_dims.height": 1.53,
+    "RegolithRover_dims.length": 1.53,
+    "RegolithRover_dims.metersPerUnit": 1.0,
+    "RegolithRover_dims.upAxis": "Z",
+    "RegolithRover_dims.width": 2.449951,
+    "cadAreaScaleFactor": 1.0,
+    "cadCenterOfMassXM": -1.748469060990417e-17,
+    "cadCenterOfMassYM": 0.250181127260632,
+    "cadCenterOfMassZM": 0.7649999856948853,
+    "cadFormat": "STEP",
+    "cadLengthScaleFactor": 1.0,
+    "cadMetadataScaleFactor": 1.0,
+    "cadSourceCenterOfMassXM": -1.748469060990417e-17,
+    "cadSourceCenterOfMassYM": 1.2252058572277493,
+    "cadSourceCenterOfMassZM": 3.7883496321459025e-17,
+    "cadSourceFile": "viper_rover.step",
+    "cadSourceFrontAxis": "+X",
+    "cadSourceSurfaceAreaM2": 19.71477674304271,
+    "cadSourceUpAxis": "Z",
+    "cadSourceVolumeM3": 3.9271241518197133,
+    "cadSurfaceAreaM2": 19.71477674304271,
+    "cadVolumeAvailable": true,
+    "cadVolumeM3": 3.9271241518197133,
+    "cadVolumeScaleFactor": 1.0,
+    "cadVolumeStatus": "available",
+    "geometry": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T014155Z/RegolithRover.usdc"
+  },
+  "cad_values_not_in_schema": [],
+  "files": [
+    "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T014155Z/RegolithRover.usdc",
+    "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T014155Z/viper_rover.step"
+  ],
+  "request_id": "lib_1798162872587"
+}

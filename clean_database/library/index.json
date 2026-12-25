@@ -1325,7 +1325,7 @@
       "module_type": "RegolithRover",
       "model_name": "Page Test Rover P-1",
       "provider": "Test Labs",
-      "latest_version": "v1",
+      "latest_version": "v2",
       "versions": [
         {
           "version": "v1",
@@ -1543,6 +1543,229 @@
             },
             "geometry": {
               "value": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T012459Z/RegolithRover.usdc",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            }
+          }
+        },
+        {
+          "version": "v2",
+          "created_at": "2026-12-25T01:41:55Z",
+          "values": {
+            "batteryCapacity": {
+              "value": 140,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh",
+              "category": "performances"
+            },
+            "maxCapacity": {
+              "value": 5500,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kg",
+              "category": "performances"
+            },
+            "energyPerKmPerKg": {
+              "value": 0.0003,
+              "value_min": null,
+              "value_max": null,
+              "unit": "kWh/km/kg",
+              "category": "performances"
+            },
+            "hoursPerKm": {
+              "value": 4,
+              "value_min": null,
+              "value_max": null,
+              "unit": "h/km",
+              "category": "performances"
+            },
+            "slopeSpeedPenaltyPerDeg": {
+              "value": 0.05,
+              "value_min": null,
+              "value_max": null,
+              "unit": "1/°",
+              "category": "performances"
+            },
+            "RegolithRover_dims.height": {
+              "value": 1.53,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.length": {
+              "value": 1.53,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.metersPerUnit": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m/unit",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.upAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "RegolithRover_dims.width": {
+              "value": 2.449951,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadAreaScaleFactor": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "×",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassXM": {
+              "value": -1.748469060990417e-17,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassYM": {
+              "value": 0.250181127260632,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadCenterOfMassZM": {
+              "value": 0.7649999856948853,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadFormat": {
+              "value": "STEP",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "cadLengthScaleFactor": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "×",
+              "category": "cad_part"
+            },
+            "cadMetadataScaleFactor": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "×",
+              "category": "cad_part"
+            },
+            "cadSourceCenterOfMassXM": {
+              "value": -1.748469060990417e-17,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadSourceCenterOfMassYM": {
+              "value": 1.2252058572277493,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadSourceCenterOfMassZM": {
+              "value": 3.7883496321459025e-17,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m",
+              "category": "cad_part"
+            },
+            "cadSourceFile": {
+              "value": "viper_rover.step",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "cadSourceFrontAxis": {
+              "value": "+X",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "cadSourceSurfaceAreaM2": {
+              "value": 19.71477674304271,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m²",
+              "category": "cad_part"
+            },
+            "cadSourceUpAxis": {
+              "value": "Z",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "cadSourceVolumeM3": {
+              "value": 3.9271241518197133,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m³",
+              "category": "cad_part"
+            },
+            "cadSurfaceAreaM2": {
+              "value": 19.71477674304271,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m²",
+              "category": "cad_part"
+            },
+            "cadVolumeAvailable": {
+              "value": true,
+              "value_min": null,
+              "value_max": null,
+              "unit": "boolean",
+              "category": "cad_part"
+            },
+            "cadVolumeM3": {
+              "value": 3.9271241518197133,
+              "value_min": null,
+              "value_max": null,
+              "unit": "m³",
+              "category": "cad_part"
+            },
+            "cadVolumeScaleFactor": {
+              "value": 1.0,
+              "value_min": null,
+              "value_max": null,
+              "unit": "×",
+              "category": "cad_part"
+            },
+            "cadVolumeStatus": {
+              "value": "available",
+              "value_min": null,
+              "value_max": null,
+              "unit": "—",
+              "category": "cad_part"
+            },
+            "geometry": {
+              "value": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T014155Z/RegolithRover.usdc",
               "value_min": null,
               "value_max": null,
               "unit": "—",
