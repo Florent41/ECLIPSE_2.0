@@ -131,6 +131,20 @@ Submitting a system to the library should take, in one go, its SysML attribute v
 - **Bug found by that run, fixed in 341dc6b:** with a Y- or X-up CAD the centre of mass stayed in the source frame (z 0.25 m for a 2.45 m rover) because the converters measure before baking the up-axis rotation into the USD. `_build_sysml_attributes` now turns it first; the per-scenario CAD step had the same bug. Test `test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass`.
 - **Not checked:** the page section in a browser (upload, dispatch from the page, reading `result.json`); the corrected centre of mass on GitHub Actions (checked locally with a Y-up STL).
 
+## Full pipeline tested in the real page (Dec 25)
+
+Florent ran the five steps in the live page (GitHub Pages of the fork, served from `florent-next`), with the data on the fork's throwaway branch `page-test` (`?owner=Florent41&branch=page-test`, created from `florent-next` at 528749e; kept for now, to delete later with `Documents\ECLIPSE_page_test`).
+
+1. **Submit:** CSV + Viper STEP (up axis Y) → `test-labs-page-test-rover-p-1@v1`, CAD 1.53 × 1.53 × 2.45 m, centre of mass z 1.475 m (fix 341dc6b confirmed on GitHub Actions). `workflow_dispatch` of `library_submit.yml` worked although the file is not on the fork's `main`.
+2. **Scenario:** new scenario `pagetest`, Run Graph.
+3. **Models:** `Page Test Rover P-1` chosen for RegolithRover; static requirements 2/2 met. After Urban Planning: LOX transport surplus, power uncertain (need up to 15.5 MW from `chillingPowerPerKgLox`, see "Not checked"), regolith delivery insufficient (551 of 1,600 kg/h).
+4. **Run DES:** success with the 8 library models. The run changed the scenario JSON, assets, `graph.json`, results and USD scene, not `pagetest.sysml`. `scene.usda` references the library USD of the rover.
+5. **Outputs:** LOX 80.9 kg; result requirements 4 met, 3 not met (LSP1_1_4 plant energy 2,569 kWh, uncertain mapping; LSP1_2_3 regolith rover energy 14.4 kWh; LSP1_8_2 habitat 247.8 kWh, a 4.2 kW model cannot meet 50 kWh over 60 h); static 11/11 met.
+
+Fixed during the test: module cards crushed by the library model block (ac91b5b, own full-width row). Seen, not investigated: the "First LOX delivery: 5 hr, Delivery occurred" card while the summary says 0.0 kg delivered to the landing zone; the bot commit message of Run DES still says "SysML".
+
+**Section 3 (Model Submission)** is collapsed by default since 5ef1b80 (opened by its title or the menu): a system's CAD now comes with its model in step 1. Florent finds the section redundant. Not done yet (to decide): give the baseline models their reference CAD in the library, then remove the section and the per-scenario CAD seeding.
+
 ## Result requirements (Dec 25, 2b08fa7)
 
 - **Rule:** a requirement on a module type is checked on the fleet total of that type (user decision, Dec 25).
@@ -222,9 +236,9 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 ## Not checked
 
 - Elizabeth's template format for ports and interfaces.
-- Step 1 (31f1a82): the page section in a browser.
+- Step 1 (31f1a82): checked in the real page on Dec 25.
 - Scenario JSON state (a8315c3): Run Graph and Run DES on GitHub Actions with the change.
-- Result requirements (2b08fa7): a Run DES on GitHub Actions, the block in the real page. The workflow and the STEP conversion ran on GitHub Actions on Dec 24 (see "Step 1: submission with CAD").
+- Result requirements (2b08fa7): checked in the real page on Dec 25 (see "Full pipeline tested in the real page"). The workflow and the STEP conversion ran on GitHub Actions on Dec 24 (see "Step 1: submission with CAD").
 - Whether MSOSA needs a Mission X SysML filled with values.
 - A Run DES started from the page on GitHub Actions (the Dec 23 run was dispatched by API), and the content of the USD scene it wrote.
 - The step 3 badges in a browser: the JS engine was run in Edge on test data and its scripts parse, but the page itself was not used.
