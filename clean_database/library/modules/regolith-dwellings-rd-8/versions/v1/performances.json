@@ -1,0 +1,23 @@
+{
+  "model_id": "regolith-dwellings-rd-8",
+  "module_type": "HabitationModule",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "constantPowerRate",
+      "unit": "kW",
+      "value": 7.0,
+      "description": "Continuous electrical consumption of the habitat.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "regolith_dwellings_rd_8.csv",
+        "source_field": "constantPowerRate",
+        "source_value": 7.0,
+        "source_unit": "kW",
+        "recorded_at": "2026-12-25T22:45:59Z"
+      }
+    }
+  ]
+}

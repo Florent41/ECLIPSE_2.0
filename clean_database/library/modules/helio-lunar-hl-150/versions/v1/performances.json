@@ -1,0 +1,83 @@
+{
+  "model_id": "helio-lunar-hl-150",
+  "module_type": "SolarPowerSystem",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "powerOutput",
+      "unit": "kW",
+      "value": 150.0,
+      "description": "Nominal output, constant over time (no day/night cycle).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "powerOutput",
+        "source_value": 150.0,
+        "source_unit": "kW",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "powerDegradationFactor",
+      "unit": "(0 to 1)",
+      "value": 1.0,
+      "description": "Actual output = powerOutput × factor.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "powerDegradationFactor",
+        "source_value": 1.0,
+        "source_unit": "(0 to 1)",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 800.0,
+      "description": "Storage capacity for surplus production.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 800.0,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "batteryDegradationFactor",
+      "unit": "(0 to 1)",
+      "value": 1.0,
+      "description": "Reduces the usable battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "batteryDegradationFactor",
+        "source_value": 1.0,
+        "source_unit": "(0 to 1)",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "batteryCharge",
+      "unit": "kWh",
+      "value": 800.0,
+      "description": "Initial battery charge (≤ capacity).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "batteryCharge",
+        "source_value": 800.0,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    }
+  ]
+}

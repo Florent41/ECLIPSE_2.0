@@ -1,0 +1,14 @@
+# provider: Regolith Dwellings (fictional)
+# module_type: HabitationModule
+# model_name: RD-8
+# vocabulary: library (exact attribute names and units)
+# note: fictional model for DoE / tradespace tests (large crew, high power; breaks LSP1_8_1 (constant power <= 5 kW)). Written by tools/make_doe_submissions.py
+Attribute name,Unit,Value,Description
+constantPowerRate,kW,7.0,Continuous electrical consumption of the habitat.
+HabitationModule_dims.length,m,18,Overall length of the pressurized envelope.
+HabitationModule_dims.width,m,8,Overall width.
+HabitationModule_dims.height,m,6,Overall height.
+HabitationModule_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+HabitationModule_dims.upAxis,—,Z,Up axis of the model.
+cadVolumeM3,m³,300,Enclosed volume of the structure.
+cadSurfaceAreaM2,m²,330,External surface area.

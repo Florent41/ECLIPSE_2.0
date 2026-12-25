@@ -1,0 +1,83 @@
+{
+  "model_id": "selene-rovers-sr-light-3",
+  "module_type": "RegolithRover",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "maxCapacity",
+      "unit": "kg",
+      "value": 3000,
+      "description": "Cargo mass carried per trip.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "selene_rovers_sr_light_3.csv",
+        "source_field": "maxCapacity",
+        "source_value": 3000,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-25T22:46:00Z"
+      }
+    },
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 80,
+      "description": "Usable battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "selene_rovers_sr_light_3.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 80,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-25T22:46:00Z"
+      }
+    },
+    {
+      "name": "energyPerKmPerKg",
+      "unit": "kWh/km/kg",
+      "value": 0.00022,
+      "description": "Traction energy per km and per kg of cargo.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "selene_rovers_sr_light_3.csv",
+        "source_field": "energyPerKmPerKg",
+        "source_value": 0.00022,
+        "source_unit": "kWh/km/kg",
+        "recorded_at": "2026-12-25T22:46:00Z"
+      }
+    },
+    {
+      "name": "hoursPerKm",
+      "unit": "h/km",
+      "value": 2.5,
+      "description": "Travel time per km on flat terrain (0.3 km/h).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "selene_rovers_sr_light_3.csv",
+        "source_field": "hoursPerKm",
+        "source_value": 2.5,
+        "source_unit": "h/km",
+        "recorded_at": "2026-12-25T22:46:00Z"
+      }
+    },
+    {
+      "name": "slopeSpeedPenaltyPerDeg",
+      "unit": "1/°",
+      "value": 0.04,
+      "description": "Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "selene_rovers_sr_light_3.csv",
+        "source_field": "slopeSpeedPenaltyPerDeg",
+        "source_value": 0.04,
+        "source_unit": "1/°",
+        "recorded_at": "2026-12-25T22:46:00Z"
+      }
+    }
+  ]
+}

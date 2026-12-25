@@ -1,0 +1,262 @@
+{
+  "model_id": "ilmenox-ix-1200-compact",
+  "module_type": "ISRUPlant",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "processingRate",
+      "unit": "kg/h",
+      "value": 1200,
+      "description": "Regolith processing rate.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "processingRate",
+        "source_value": 1200,
+        "source_unit": "kg/h",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "conversionEfficiency",
+      "unit": "kg LOX / kg regolith",
+      "value": 0.0025,
+      "description": "LOX produced = conversionEfficiency × processed regolith.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "conversionEfficiency",
+        "source_value": 0.0025,
+        "source_unit": "kg LOX / kg regolith",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "regHeadGrade",
+      "unit": "mass fraction",
+      "value": 0.1,
+      "description": "Ilmenite content of the regolith (0.1 = 10 %).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "regHeadGrade",
+        "source_value": 0.1,
+        "source_unit": "mass fraction",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "ilmeniteRecoveryFraction",
+      "unit": "fraction",
+      "value": 0.505,
+      "description": "Fraction of ilmenite recovered during beneficiation.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "ilmeniteRecoveryFraction",
+        "source_value": 0.505,
+        "source_unit": "fraction",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "beneficiationRegolithMultiplier",
+      "unit": "—",
+      "value": 6.0,
+      "description": "Enrichment factor: sets the mass of beneficiated regolith, and therefore the gangue.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "beneficiationRegolithMultiplier",
+        "source_value": 6.0,
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "waterRecoveryFraction",
+      "unit": "fraction",
+      "value": 0.47,
+      "description": "Fraction of water recovered during ilmenite reduction.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "waterRecoveryFraction",
+        "source_value": 0.47,
+        "source_unit": "fraction",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "excavationEnergyCoeff",
+      "unit": "kWh/kg",
+      "value": 6.5e-06,
+      "description": "Excavation energy = coeff × regolith mass.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "excavationEnergyCoeff",
+        "source_value": 6.5e-06,
+        "source_unit": "kWh/kg",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "transportEnergyCoeff",
+      "unit": "kWh/(kg·distance)",
+      "value": 0.00036,
+      "description": "Transport energy = coeff × mass × distance.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "transportEnergyCoeff",
+        "source_value": 0.00036,
+        "source_unit": "kWh/(kg·distance)",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "gangueTransportEnergyCoeff",
+      "unit": "kWh/(kg·distance)",
+      "value": 0.00036,
+      "description": "Gangue (waste) disposal energy.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "gangueTransportEnergyCoeff",
+        "source_value": 0.00036,
+        "source_unit": "kWh/(kg·distance)",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "liftHeight",
+      "unit": "m",
+      "value": 1.0,
+      "description": "Regolith lift height (beneficiation).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "liftHeight",
+        "source_value": 1.0,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "gangueTransportDist",
+      "unit": "distance (unspecified)",
+      "value": 1.0,
+      "description": "Gangue disposal distance.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "gangueTransportDist",
+        "source_value": 1.0,
+        "source_unit": "distance (unspecified)",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "reactorEnergyCoeff",
+      "unit": "kWh/kg",
+      "value": 0.36,
+      "description": "Reactor energy per kg of beneficiated regolith.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "reactorEnergyCoeff",
+        "source_value": 0.36,
+        "source_unit": "kWh/kg",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "electrolysisEnergyCoeff",
+      "unit": "kWh/kg H₂O",
+      "value": 8.26,
+      "description": "Electrolysis energy per kg of water.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "electrolysisEnergyCoeff",
+        "source_value": 8.26,
+        "source_unit": "kWh/kg H₂O",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "liquefactionEnergyCoeff",
+      "unit": "kWh/kg O₂",
+      "value": 1.17,
+      "description": "Liquefaction energy per kg of O₂.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "liquefactionEnergyCoeff",
+        "source_value": 1.17,
+        "source_unit": "kWh/kg O₂",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "processingBatch",
+      "unit": "kg",
+      "value": 3000,
+      "description": "Regolith mass processed in one production cycle (DES page default, added Dec 23, 2026).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "processingBatch",
+        "source_value": 3000,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "inputStorageCapacity",
+      "unit": "kg",
+      "value": 15000,
+      "description": "Maximum regolith waiting at the plant input (DES page default, added Dec 23, 2026).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "inputStorageCapacity",
+        "source_value": 15000,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    },
+    {
+      "name": "loxStorageEnergyCoeff",
+      "unit": "kWh/kg/h",
+      "value": 0.31,
+      "description": "Energy per kg of LOX stored at the plant, per hour (DES page default, added Dec 23, 2026).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "loxStorageEnergyCoeff",
+        "source_value": 0.31,
+        "source_unit": "kWh/kg/h",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    }
+  ]
+}

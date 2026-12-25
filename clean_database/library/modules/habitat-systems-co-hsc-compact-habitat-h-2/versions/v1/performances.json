@@ -1,0 +1,23 @@
+{
+  "model_id": "habitat-systems-co-hsc-compact-habitat-h-2",
+  "module_type": "HabitationModule",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "constantPowerRate",
+      "unit": "kW",
+      "value": 2.5,
+      "description": "Continuous electrical consumption of the habitat.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "habitat_systems_co_h_2_compact.csv",
+        "source_field": "constantPowerRate",
+        "source_value": 2.5,
+        "source_unit": "kW",
+        "recorded_at": "2026-12-25T22:45:58Z"
+      }
+    }
+  ]
+}

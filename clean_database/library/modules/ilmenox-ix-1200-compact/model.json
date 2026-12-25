@@ -1,0 +1,51 @@
+{
+  "model_id": "ilmenox-ix-1200-compact",
+  "module_type": "ISRUPlant",
+  "model_name": "IX-1200 Compact",
+  "provider": "Ilmenox (fictional)",
+  "status": "accepted",
+  "created_at": "2026-12-25T22:45:58Z",
+  "updated_at": "2026-12-25T22:45:58Z",
+  "latest_version": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "created_at": "2026-12-25T22:45:58Z",
+      "submission": "submissions/20261225T224558Z_ilmenox_ix_1200_compact.csv",
+      "added": [
+        "processingRate",
+        "conversionEfficiency",
+        "regHeadGrade",
+        "ilmeniteRecoveryFraction",
+        "beneficiationRegolithMultiplier",
+        "waterRecoveryFraction",
+        "excavationEnergyCoeff",
+        "transportEnergyCoeff",
+        "gangueTransportEnergyCoeff",
+        "liftHeight",
+        "gangueTransportDist",
+        "reactorEnergyCoeff",
+        "electrolysisEnergyCoeff",
+        "liquefactionEnergyCoeff",
+        "ISRUPlant_dims.length",
+        "ISRUPlant_dims.width",
+        "ISRUPlant_dims.height",
+        "ISRUPlant_dims.metersPerUnit",
+        "ISRUPlant_dims.upAxis",
+        "processingBatch",
+        "inputStorageCapacity",
+        "loxStorageEnergyCoeff"
+      ],
+      "changed": []
+    }
+  ],
+  "submissions": [
+    {
+      "file": "submissions/20261225T224558Z_ilmenox_ix_1200_compact.csv",
+      "received_at": "2026-12-25T22:45:58Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v1"
+    }
+  ]
+}

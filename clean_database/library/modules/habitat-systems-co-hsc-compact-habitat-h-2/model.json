@@ -1,0 +1,37 @@
+{
+  "model_id": "habitat-systems-co-hsc-compact-habitat-h-2",
+  "module_type": "HabitationModule",
+  "model_name": "HSC Compact Habitat H-2",
+  "provider": "Habitat Systems Co. (fictional stakeholder B)",
+  "status": "accepted",
+  "created_at": "2026-12-25T22:45:58Z",
+  "updated_at": "2026-12-25T22:45:58Z",
+  "latest_version": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "created_at": "2026-12-25T22:45:58Z",
+      "submission": "submissions/20261225T224558Z_habitat_systems_co_h_2_compact.csv",
+      "added": [
+        "constantPowerRate",
+        "HabitationModule_dims.length",
+        "HabitationModule_dims.width",
+        "HabitationModule_dims.height",
+        "HabitationModule_dims.metersPerUnit",
+        "HabitationModule_dims.upAxis",
+        "cadVolumeM3",
+        "cadSurfaceAreaM2"
+      ],
+      "changed": []
+    }
+  ],
+  "submissions": [
+    {
+      "file": "submissions/20261225T224558Z_habitat_systems_co_h_2_compact.csv",
+      "received_at": "2026-12-25T22:45:58Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v1"
+    }
+  ]
+}

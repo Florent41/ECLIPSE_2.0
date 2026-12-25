@@ -1,0 +1,39 @@
+{
+  "model_id": "mare-logistics-ml-cryo-light-3",
+  "module_type": "LOXRover",
+  "model_name": "ML Cryo Light 3",
+  "provider": "Mare Logistics (fictional)",
+  "status": "accepted",
+  "created_at": "2026-12-25T22:45:59Z",
+  "updated_at": "2026-12-25T22:45:59Z",
+  "latest_version": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "created_at": "2026-12-25T22:45:59Z",
+      "submission": "submissions/20261225T224559Z_mare_logistics_ml_cryo_light_3.csv",
+      "added": [
+        "batteryCapacity",
+        "maxCapacity",
+        "energyPerKmPerKg",
+        "hoursPerKm",
+        "LOXRover_dims.length",
+        "LOXRover_dims.width",
+        "LOXRover_dims.height",
+        "LOXRover_dims.metersPerUnit",
+        "LOXRover_dims.upAxis",
+        "slopeSpeedPenaltyPerDeg"
+      ],
+      "changed": []
+    }
+  ],
+  "submissions": [
+    {
+      "file": "submissions/20261225T224559Z_mare_logistics_ml_cryo_light_3.csv",
+      "received_at": "2026-12-25T22:45:59Z",
+      "vocabulary": "library",
+      "gatekeeper": "passed",
+      "version": "v1"
+    }
+  ]
+}

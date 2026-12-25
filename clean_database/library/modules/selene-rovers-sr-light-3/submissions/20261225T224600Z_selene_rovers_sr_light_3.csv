@@ -1,0 +1,21 @@
+# provider: Selene Rovers (fictional)
+# module_type: RegolithRover
+# model_name: SR Light 3
+# vocabulary: library (exact attribute names and units)
+# note: fictional model for DoE / tradespace tests (light and fast; breaks LSP1_2_1 (capacity) and LSP1_2_4 (battery)). Written by tools/make_doe_submissions.py
+Attribute name,Unit,Value,Description
+maxCapacity,kg,3000,Cargo mass carried per trip.
+batteryCapacity,kWh,80,Usable battery capacity.
+energyPerKmPerKg,kWh/km/kg,0.00022,Traction energy per km and per kg of cargo.
+hoursPerKm,h/km,2.5,Travel time per km on flat terrain (0.3 km/h).
+RegolithRover_dims.length,m,3.5,Overall length of the vehicle envelope.
+RegolithRover_dims.width,m,2.2,Overall width of the vehicle envelope.
+RegolithRover_dims.height,m,1.6,Overall height of the vehicle envelope.
+RegolithRover_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+RegolithRover_dims.upAxis,—,Z,Up axis of the model.
+cadVolumeM3,m³,9.8,Enclosed volume of the vehicle.
+cadSurfaceAreaM2,m²,38,External surface area.
+cadCenterOfMassXM,m,0,Center of mass along X (vehicle centerline).
+cadCenterOfMassYM,m,0,Center of mass along Y.
+cadCenterOfMassZM,m,0.9,Center of mass height above ground.
+slopeSpeedPenaltyPerDeg,1/°,0.04,"Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026)."

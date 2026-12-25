@@ -1,0 +1,83 @@
+{
+  "model_id": "mare-logistics-ml-cryo-light-3",
+  "module_type": "LOXRover",
+  "version": "v1",
+  "category": "performances",
+  "values": [
+    {
+      "name": "batteryCapacity",
+      "unit": "kWh",
+      "value": 90,
+      "description": "Rover battery capacity.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "mare_logistics_ml_cryo_light_3.csv",
+        "source_field": "batteryCapacity",
+        "source_value": 90,
+        "source_unit": "kWh",
+        "recorded_at": "2026-12-25T22:45:59Z"
+      }
+    },
+    {
+      "name": "maxCapacity",
+      "unit": "kg",
+      "value": 3000,
+      "description": "Cargo mass carried per trip.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "mare_logistics_ml_cryo_light_3.csv",
+        "source_field": "maxCapacity",
+        "source_value": 3000,
+        "source_unit": "kg",
+        "recorded_at": "2026-12-25T22:45:59Z"
+      }
+    },
+    {
+      "name": "energyPerKmPerKg",
+      "unit": "kWh/km/kg",
+      "value": 0.00025,
+      "description": "Energy per trip = distance × coeff × cargo mass.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "mare_logistics_ml_cryo_light_3.csv",
+        "source_field": "energyPerKmPerKg",
+        "source_value": 0.00025,
+        "source_unit": "kWh/km/kg",
+        "recorded_at": "2026-12-25T22:45:59Z"
+      }
+    },
+    {
+      "name": "hoursPerKm",
+      "unit": "h/km",
+      "value": 3,
+      "description": "Travel time per km on flat terrain.",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "mare_logistics_ml_cryo_light_3.csv",
+        "source_field": "hoursPerKm",
+        "source_value": 3,
+        "source_unit": "h/km",
+        "recorded_at": "2026-12-25T22:45:59Z"
+      }
+    },
+    {
+      "name": "slopeSpeedPenaltyPerDeg",
+      "unit": "1/°",
+      "value": 0.05,
+      "description": "Speed loss per degree of route slope (value of the DES page default, added Dec 23, 2026).",
+      "status": "to_provide",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "mare_logistics_ml_cryo_light_3.csv",
+        "source_field": "slopeSpeedPenaltyPerDeg",
+        "source_value": 0.05,
+        "source_unit": "1/°",
+        "recorded_at": "2026-12-25T22:45:59Z"
+      }
+    }
+  ]
+}
