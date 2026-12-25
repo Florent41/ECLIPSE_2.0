@@ -131,6 +131,16 @@ Submitting a system to the library should take, in one go, its SysML attribute v
 - **Bug found by that run, fixed in 341dc6b:** with a Y- or X-up CAD the centre of mass stayed in the source frame (z 0.25 m for a 2.45 m rover) because the converters measure before baking the up-axis rotation into the USD. `_build_sysml_attributes` now turns it first; the per-scenario CAD step had the same bug. Test `test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass`.
 - **Not checked:** the page section in a browser (upload, dispatch from the page, reading `result.json`); the corrected centre of mass on GitHub Actions (checked locally with a Y-up STL).
 
+## Library browser (Dec 25)
+
+A **Library** button in the top bar (after "6 Simulator") opens a read-only side panel. It shows the library as a tree that follows the "Model library" slide: Modules → module type → model (name, provider, version) → Performances / CAD / Part / Ports / Flows / Requirements → attribute.
+
+- **Data:** the tree comes from `clean_database/library/index.json`, the index the page already loads for model choice, so a new submission shows up at the next load. The panel's Reload button reloads the index. Description, status and provenance are not in the index. When a category is opened, the panel reads them from `modules/<model_id>/versions/<v>/<category>.json`, first through the GitHub API with the page's token on the target branch, then from the file next to the page. Nothing is hard-coded and nothing in the library is written.
+- **Shown:** a model with several versions has a version selector (latest by default). Clicking an attribute shows its name, unit, value (or min–max range), description, status (To provide, Auto (CAD), Computed…), source (provenance), model reference, provider, version and flags.
+- **Today:** no stored model has `ports_flows.json` or `requirements.json`, so those two branches say "No values stored for this model yet". Attribute names are the stored ones (`RegolithRover_dims.length`), not the slide's `CAD_dims_length`.
+- **Code:** the block "Library browser" at the end of `ScenarioIndex.html` (`openLibraryBrowser`, `renderLibraryBrowser`, `loadLibraryBrowserFile`). `refreshAfterLibraryModelChange` redraws the panel when the index arrives.
+- **Checked:** `tests/test_library_browser.py` (7 tests, 5 run the panel in Edge on a test library: tree, provider and version, attribute metadata read from the category file, empty categories, older version, closing, no editing control). The real page was rendered in headless Edge with the local library of `florent-next` (9 models). **Not checked:** the panel in the live page on GitHub Pages (GitHub API path with a token).
+
 ## Full pipeline tested in the real page (Dec 25)
 
 Florent ran the five steps in the live page (GitHub Pages of the fork, served from `florent-next`), with the data on the fork's throwaway branch `page-test` (`?owner=Florent41&branch=page-test`, created from `florent-next` at 528749e; kept for now, to delete later with `Documents\ECLIPSE_page_test`).

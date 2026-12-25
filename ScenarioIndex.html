@@ -1107,6 +1107,9 @@
       <a href="#urban-planning" title="Urban Planning"><span class="nav-num">4</span>Urban Planning</a>
       <a href="#des" title="Mission Tradespace Selection (DES)"><span class="nav-num">5</span>Tradespace (DES)</a>
       <a href="#consquence" title="Simulator"><span class="nav-num">6</span>Simulator</a>
+      <button type="button" class="nav-library" id="libraryNavButton" title="Browse the model library (read-only)" aria-haspopup="dialog" aria-controls="libraryBrowser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1zM8 4h4v16H8zM14.5 5.2l3.4-.9 3.1 14.6-3.4.9z"/></svg>Library
+      </button>
     </nav>
     <a href="#scenario-entry" class="topbar-scenario" id="topbarScenario" hidden>
       <span class="topbar-scenario__dot" aria-hidden="true"></span>
@@ -15541,6 +15544,7 @@ let up42MoonImg = null;
     if (typeof renderSystems === 'function' && document.getElementById('systemGrid')) renderSystems();
     if (typeof syncDesPowerDefaultsFromSysML === 'function') syncDesPowerDefaultsFromSysML();
     if (typeof renderScenarioValidation === 'function') renderScenarioValidation();
+    if (typeof renderLibraryBrowser === 'function') renderLibraryBrowser();
   }
 
   // Library models chosen in the page for the modules of this run: {moduleType: "model_id@vN"}.
@@ -18711,4 +18715,407 @@ window.addEventListener('load', () => {
   .radar-table td { font-family: var(--mono); color: var(--text); }
   @media (max-width: 760px) { .radar-table { font-size: 9px; } .radar-table th, .radar-table td { padding: 4px 5px; } }
 </style>
+<!-- Library browser: read-only tree of the model library, opened by "Library" in the top bar -->
+<style>
+  body > header.topbar .nav .nav-library {
+    display: inline-flex; align-items: center; gap: 8px; margin-left: 4px;
+    padding: 10px 16px 10px 12px; border-radius: 11px; cursor: pointer;
+    border: 1px solid rgba(255, 213, 74, 0.35); background: rgba(255, 213, 74, 0.06);
+    font-family: var(--sans); font-size: 15px; font-weight: 500; white-space: nowrap;
+    color: rgba(233, 242, 255, 0.82); transition: color 160ms ease, background 160ms ease;
+  }
+  body > header.topbar .nav .nav-library:hover { color: #fff; background: rgba(255, 213, 74, 0.14); }
+  body > header.topbar .nav .nav-library svg { width: 16px; height: 16px; color: var(--team-gold); }
+  @media (max-width: 1399px) { body > header.topbar .nav .nav-library { padding: 9px 12px 9px 10px; font-size: 14px; } }
+
+  html.lib-browser-open { overflow: hidden; }
+  .lib-browser[hidden] { display: none !important; }
+  .lib-browser { position: fixed; inset: 0; z-index: 9000; font-family: var(--mono); }
+  .lib-browser__backdrop { position: absolute; inset: 0; background: rgba(2, 6, 12, 0.6); backdrop-filter: blur(2px); }
+  .lib-browser__panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(1040px, 96vw);
+    display: flex; flex-direction: column; color: var(--text);
+    background: var(--panel-2, #0c1a2d); border-left: 1px solid rgba(160, 204, 255, 0.18);
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
+  }
+  .lib-browser__head {
+    display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(160, 204, 255, 0.12);
+  }
+  .lib-browser__kicker { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--team-gold); }
+  .lib-browser__title { margin: 2px 0 4px; font-family: var(--sans); font-size: 22px; font-weight: 700; color: #fff; }
+  .lib-browser__summary { font-size: 11px; color: var(--text3); }
+  .lib-browser__actions { margin-left: auto; display: flex; gap: 8px; }
+  .lib-browser__btn {
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 11px;
+    color: var(--text2); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(160, 204, 255, 0.22);
+  }
+  .lib-browser__btn:hover { color: #fff; border-color: var(--accent); }
+  .lib-browser__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+  .lib-browser__tree, .lib-browser__detail { scrollbar-width: thin; scrollbar-color: rgba(160, 204, 255, 0.3) transparent; }
+  .lib-browser__tree { overflow: auto; padding: 14px 12px 24px 16px; }
+  .lib-browser__detail { overflow: auto; padding: 16px 18px; border-left: 1px solid rgba(160, 204, 255, 0.12); background: rgba(0, 0, 0, 0.16); }
+  @media (max-width: 820px) {
+    .lib-browser__body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .lib-browser__detail { border-left: 0; border-top: 1px solid rgba(160, 204, 255, 0.12); max-height: 45vh; }
+  }
+
+  .lib-tree, .lib-tree ul { list-style: none; margin: 0; padding: 0; }
+  .lib-tree ul { margin-left: 13px; padding-left: 12px; border-left: 1px solid rgba(255, 213, 74, 0.28); }
+  .lib-tree li { margin: 3px 0; }
+  .lib-node {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; border-radius: 8px;
+    cursor: pointer; text-align: left; font: inherit; font-size: 11.5px; color: var(--text);
+    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(160, 204, 255, 0.1);
+  }
+  .lib-node:hover { border-color: rgba(160, 204, 255, 0.35); }
+  .lib-node.is-open { background: rgba(62, 104, 190, 0.22); border-color: rgba(120, 160, 240, 0.35); }
+  .lib-node__toggle {
+    flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+    font-size: 12px; line-height: 1; color: var(--team-gold); border: 1px solid rgba(255, 213, 74, 0.6);
+  }
+  .lib-node__label { font-weight: 600; color: #fff; }
+  .lib-node__meta { color: var(--text3); font-size: 10.5px; }
+  .lib-node__count { margin-left: auto; color: var(--text3); font-size: 10px; }
+  .lib-node select {
+    margin-left: auto; font: inherit; font-size: 10.5px; padding: 2px 4px; border-radius: 6px;
+    color: var(--text); background: #0a1524; border: 1px solid rgba(160, 204, 255, 0.3);
+  }
+  .lib-node__tag { font-size: 9.5px; padding: 1px 6px; border-radius: 999px; color: var(--team-gold); border: 1px solid rgba(255, 213, 74, 0.4); }
+  .lib-attr {
+    display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; text-align: left; font: inherit; font-size: 11px; color: var(--text2);
+    background: transparent; border: 1px solid transparent;
+  }
+  .lib-attr:hover { background: rgba(255, 255, 255, 0.05); }
+  .lib-attr.is-selected { background: rgba(255, 213, 74, 0.1); border-color: rgba(255, 213, 74, 0.45); color: #fff; }
+  .lib-attr__value { margin-left: auto; color: var(--text3); white-space: nowrap; }
+  .lib-empty { padding: 5px 9px; font-size: 10.5px; color: var(--text3); font-style: italic; }
+
+  .lib-detail__empty { font-size: 11px; line-height: 1.6; color: var(--text3); }
+  .lib-detail__path { font-size: 10px; color: var(--text3); margin-bottom: 4px; overflow-wrap: anywhere; }
+  .lib-detail__name { font-size: 15px; font-weight: 700; color: #fff; overflow-wrap: anywhere; margin-bottom: 12px; }
+  .lib-detail__grid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 10px; font-size: 11px; }
+  .lib-detail__grid dt { color: var(--text3); }
+  .lib-detail__grid dd { margin: 0; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; }
+  .lib-status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; border: 1px solid currentColor; }
+  .lib-flag { color: #ffd166; }
+</style>
+<div class="lib-browser" id="libraryBrowser" hidden role="dialog" aria-modal="true" aria-labelledby="libraryBrowserTitle">
+  <div class="lib-browser__backdrop" data-lib-close></div>
+  <aside class="lib-browser__panel">
+    <header class="lib-browser__head">
+      <div>
+        <div class="lib-browser__kicker">Read-only view</div>
+        <h2 class="lib-browser__title" id="libraryBrowserTitle">Model library</h2>
+        <div class="lib-browser__summary" id="libraryBrowserSummary"></div>
+      </div>
+      <div class="lib-browser__actions">
+        <button type="button" class="lib-browser__btn" id="libraryBrowserReload">Reload</button>
+        <button type="button" class="lib-browser__btn" data-lib-close aria-label="Close the library">Close ✕</button>
+      </div>
+    </header>
+    <div class="lib-browser__body">
+      <div class="lib-browser__tree" id="libraryBrowserTree"></div>
+      <div class="lib-browser__detail" id="libraryBrowserDetail"></div>
+    </div>
+  </aside>
+</div>
+<!-- /Library browser markup -->
+<script>
+  // ── Library browser ──
+  // Read-only tree of clean_database/library (diagram "Model library"):
+  // Modules → module type → model (provider, version) → category → attribute.
+  // The tree comes from library/index.json, the index the page already loads for model choice
+  // (libraryIndex); a new submission appears with the next index load. Description, status and
+  // provenance are not in the index: they are read from modules/<id>/versions/<v>/<category>.json
+  // when a category is opened, through the same GitHub reader, then the file next to the page.
+  const LIBRARY_BROWSER_ROOT = 'clean_database/library/modules';
+  const LIBRARY_BROWSER_CATEGORIES = [
+    ['performances', 'Performances'],
+    ['cad_part', 'CAD / Part'],
+    ['ports_flows', 'Ports / Flows'],
+    ['requirements', 'Requirements'],
+  ];
+  const LIBRARY_BROWSER_STATUS = {
+    to_provide: ['To provide', '#9ad7ff'],
+    auto_cad: ['Auto (CAD)', '#7ee0b1'],
+    counter: ['Counter', '#c7b8ff'],
+    computed: ['Computed', '#c7b8ff'],
+    placement: ['Placement', '#ffb3c7'],
+    physical_constant: ['Physical constant', '#d4dae8'],
+    reference: ['Reference', '#d4dae8'],
+    port: ['Port', '#ffd54a'],
+    requirement: ['Requirement', '#ffd166'],
+  };
+  const libraryBrowserState = {open: new Set(['root']), versions: {}, selected: null, files: {}};
+
+  function libraryBrowserFormat(value) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return String(value ?? '—');
+    if (value !== 0 && Math.abs(value) < 1e-3) return value.toExponential(3).replace(/\.?0+e/, 'e');
+    return String(Number(value.toPrecision(6)));
+  }
+
+  function libraryBrowserValueText(item) {
+    if (!item) return '—';
+    const unit = item.unit && item.unit !== '—' ? ` ${item.unit}` : '';
+    if ((item.value === null || item.value === undefined) && (item.value_min != null || item.value_max != null)) {
+      return `${libraryBrowserFormat(item.value_min)} – ${libraryBrowserFormat(item.value_max)}${unit}`;
+    }
+    return `${libraryBrowserFormat(item.value)}${unit}`;
+  }
+
+  function libraryBrowserModels() {
+    return (typeof libraryIndex !== 'undefined' && libraryIndex?.models) || [];
+  }
+
+  function libraryBrowserVersion(model) {
+    const versions = model.versions || [];
+    const wanted = libraryBrowserState.versions[model.model_id] || model.latest_version;
+    return versions.find(entry => entry.version === wanted) || versions[versions.length - 1] || null;
+  }
+
+  function libraryBrowserFilePath(modelId, version, category) {
+    return `${LIBRARY_BROWSER_ROOT}/${modelId}/versions/${version}/${category}.json`;
+  }
+
+  // Description, status and provenance of one category file, read once and kept.
+  async function loadLibraryBrowserFile(path) {
+    const files = libraryBrowserState.files;
+    if (files[path]) return files[path];
+    files[path] = {status: 'loading', values: {}};
+    let data = null;
+    try {
+      if (typeof getGithubContent === 'function') {
+        const meta = await getGithubContent(path);
+        if (meta?.content) data = JSON.parse(githubContentToText(meta));
+      }
+    } catch (error) {
+      console.warn('[LIBRARY BROWSER] GitHub read failed; trying the local file.', path, error);
+    }
+    if (!data) {
+      try {
+        const response = await fetch(`${path}?ts=${Date.now()}`, {cache: 'no-store'});
+        if (response.ok) data = await response.json();
+      } catch (error) {
+        console.warn('[LIBRARY BROWSER] File unavailable.', path, error);
+      }
+    }
+    const values = {};
+    (data?.values || []).forEach(item => { if (item?.name) values[item.name] = item; });
+    files[path] = {status: data ? 'ready' : 'error', values};
+    renderLibraryBrowser();
+    return files[path];
+  }
+
+  function libraryBrowserNode(key, label, {meta = '', count = '', extra = '', depth = 0} = {}) {
+    const open = libraryBrowserState.open.has(key);
+    return `<button type="button" class="lib-node${open ? ' is-open' : ''}" data-lib-node="${escapeHtml(key)}"
+      aria-expanded="${open}" style="--depth:${depth}"><span class="lib-node__toggle" aria-hidden="true">${open ? '−' : '+'}</span>
+      <span class="lib-node__label">${escapeHtml(label)}</span>${meta ? `<span class="lib-node__meta">${escapeHtml(meta)}</span>` : ''}
+      ${extra}${count !== '' ? `<span class="lib-node__count">${escapeHtml(count)}</span>` : ''}</button>`;
+  }
+
+  function libraryBrowserCategoryHtml(model, entry, category, title) {
+    const key = `cat:${model.model_id}@${entry.version}:${category}`;
+    const names = Object.keys(entry.values || {}).filter(name => entry.values[name]?.category === category);
+    const open = libraryBrowserState.open.has(key);
+    let children = '';
+    if (open) {
+      if (!names.length) {
+        children = '<li class="lib-empty">No values stored for this model yet.</li>';
+      } else {
+        const selected = libraryBrowserState.selected;
+        children = names.map(name => {
+          const isSelected = selected && selected.modelId === model.model_id && selected.version === entry.version
+            && selected.category === category && selected.name === name;
+          return `<li><button type="button" class="lib-attr${isSelected ? ' is-selected' : ''}"
+            data-lib-attr="${escapeHtml(JSON.stringify({modelId: model.model_id, version: entry.version, category, name}))}">
+            <span>${escapeHtml(name)}</span><span class="lib-attr__value">${escapeHtml(libraryBrowserValueText(entry.values[name]))}</span>
+          </button></li>`;
+        }).join('');
+      }
+    }
+    return `<li data-lib-category="${escapeHtml(category)}">${libraryBrowserNode(key, title, {count: names.length ? String(names.length) : '—'})}
+      ${open ? `<ul>${children}</ul>` : ''}</li>`;
+  }
+
+  function libraryBrowserModelHtml(model) {
+    const key = `model:${model.model_id}`;
+    const entry = libraryBrowserVersion(model);
+    const versions = model.versions || [];
+    const versionHtml = versions.length > 1
+      ? `<select data-lib-version="${escapeHtml(model.model_id)}" aria-label="Version of ${escapeHtml(model.model_name || model.model_id)}">${versions.map(item =>
+          `<option value="${escapeHtml(item.version)}"${item.version === entry?.version ? ' selected' : ''}>${escapeHtml(item.version)}${item.version === model.latest_version ? ' (latest)' : ''}</option>`).join('')}</select>`
+      : `<span class="lib-node__tag" style="margin-left:auto">${escapeHtml(entry?.version || '—')}</span>`;
+    const open = libraryBrowserState.open.has(key);
+    const categories = open && entry
+      ? `<ul>${LIBRARY_BROWSER_CATEGORIES.map(([category, title]) => libraryBrowserCategoryHtml(model, entry, category, title)).join('')}</ul>`
+      : '';
+    return `<li data-lib-model="${escapeHtml(model.model_id)}">${libraryBrowserNode(key, model.model_name || model.model_id,
+      {meta: model.provider || 'Provider not given', extra: versionHtml})}${categories}</li>`;
+  }
+
+  function libraryBrowserDetailHtml() {
+    const selected = libraryBrowserState.selected;
+    const model = selected && libraryBrowserModels().find(item => item.model_id === selected.modelId);
+    const entry = model && (model.versions || []).find(item => item.version === selected.version);
+    const item = entry?.values?.[selected?.name];
+    if (!item) {
+      return `<div class="lib-detail__empty">Open a module type, a model and a category, then click an attribute to see
+        its name, unit, value, description, status and source.<br><br>The library is additive: a new version never
+        replaces an old one, and each model keeps its provider.</div>`;
+    }
+    const path = libraryBrowserFilePath(selected.modelId, selected.version, selected.category);
+    const file = libraryBrowserState.files[path];
+    const stored = file?.values?.[selected.name];
+    const pending = !file || file.status === 'loading';
+    const missing = '<span class="lib-detail__empty">Not given</span>';
+    const description = stored?.description ? escapeHtml(stored.description)
+      : pending ? '<span class="lib-detail__empty">Loading…</span>' : missing;
+    const statusInfo = stored?.status ? (LIBRARY_BROWSER_STATUS[stored.status] || [stored.status, '#d4dae8']) : null;
+    const status = statusInfo
+      ? `<span class="lib-status" style="color:${statusInfo[1]}">${escapeHtml(statusInfo[0])}</span>`
+      : pending ? '<span class="lib-detail__empty">Loading…</span>' : missing;
+    const provenance = stored?.provenance;
+    const source = provenance
+      ? [provenance.kind, provenance.source_file, provenance.source_field && provenance.source_field !== selected.name ? `field ${provenance.source_field}` : '',
+         provenance.recorded_at].filter(Boolean).map(escapeHtml).join(' · ')
+      : (pending ? '<span class="lib-detail__empty">Loading…</span>' : missing);
+    const flags = (stored?.flags || []).map(flag => `<div class="lib-flag">${escapeHtml(typeof flag === 'string' ? flag : flag.message || JSON.stringify(flag))}</div>`).join('');
+    const categoryTitle = (LIBRARY_BROWSER_CATEGORIES.find(([key]) => key === selected.category) || [0, selected.category])[1];
+    return `<div class="lib-detail__path">${escapeHtml(model.module_type)} › ${escapeHtml(model.model_name || model.model_id)} › ${escapeHtml(categoryTitle)}</div>
+      <div class="lib-detail__name">${escapeHtml(selected.name)}</div>
+      <dl class="lib-detail__grid" data-lib-detail="${escapeHtml(selected.name)}">
+        <dt>Name</dt><dd>${escapeHtml(selected.name)}</dd>
+        <dt>Unit</dt><dd>${escapeHtml(item.unit || '—')}</dd>
+        <dt>Value</dt><dd>${escapeHtml(libraryBrowserValueText(item))}</dd>
+        <dt>Description</dt><dd>${description}</dd>
+        <dt>Status</dt><dd>${status}</dd>
+        <dt>Source</dt><dd>${source}</dd>
+        <dt>Model</dt><dd>${escapeHtml(model.model_id)}@${escapeHtml(entry.version)}</dd>
+        <dt>Provider</dt><dd>${escapeHtml(model.provider || 'Not given')}</dd>
+        <dt>Version</dt><dd>${escapeHtml(entry.version)}${entry.version === model.latest_version ? ' (latest)' : ''}${entry.created_at ? ` · ${escapeHtml(entry.created_at)}` : ''}</dd>
+        ${flags ? `<dt>Flags</dt><dd>${flags}</dd>` : ''}
+      </dl>`;
+  }
+
+  function renderLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    const tree = document.getElementById('libraryBrowserTree');
+    if (!panel || !tree || panel.hidden) return;
+    const models = libraryBrowserModels();
+    const status = typeof libraryIndexStatus !== 'undefined' ? libraryIndexStatus : 'idle';
+    const byType = {};
+    models.forEach(model => { (byType[model.module_type || 'Unknown'] = byType[model.module_type || 'Unknown'] || []).push(model); });
+    const types = Object.keys(byType).sort();
+    const target = typeof GH_OWNER !== 'undefined' ? ` · ${GH_OWNER}/${GH_REPO} @ ${GH_REF}` : '';
+    document.getElementById('libraryBrowserSummary').textContent = status === 'loading' && !models.length
+      ? 'Loading the library…'
+      : status === 'error' && !models.length
+        ? 'The library index could not be read.'
+        : `${models.length} model${models.length === 1 ? '' : 's'} · ${types.length} module type${types.length === 1 ? '' : 's'}${target}`;
+    const rootOpen = libraryBrowserState.open.has('root');
+    const typesHtml = types.map(type => {
+      const key = `type:${type}`;
+      const list = byType[type].slice().sort((a, b) => String(a.model_name || a.model_id).localeCompare(String(b.model_name || b.model_id)));
+      const open = libraryBrowserState.open.has(key);
+      return `<li data-lib-type="${escapeHtml(type)}">${libraryBrowserNode(key, type, {count: `${list.length} model${list.length === 1 ? '' : 's'}`})}
+        ${open ? `<ul>${list.map(libraryBrowserModelHtml).join('')}</ul>` : ''}</li>`;
+    }).join('');
+    tree.innerHTML = `<ul class="lib-tree"><li>${libraryBrowserNode('root', 'Modules', {count: `${types.length} types`})}
+      ${rootOpen ? `<ul>${typesHtml || '<li class="lib-empty">No model in the library yet.</li>'}</ul>` : ''}</li></ul>`;
+    document.getElementById('libraryBrowserDetail').innerHTML = libraryBrowserDetailHtml();
+  }
+
+  function openLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    if (!panel) return;
+    panel.hidden = false;
+    document.documentElement.classList.add('lib-browser-open');
+    if (typeof libraryIndexStatus !== 'undefined' && (libraryIndexStatus === 'idle' || libraryIndexStatus === 'error')
+        && typeof loadLibraryIndex === 'function') {
+      loadLibraryIndex();
+    }
+    renderLibraryBrowser();
+    panel.querySelector('[data-lib-close].lib-browser__btn')?.focus();
+  }
+
+  function closeLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    if (!panel) return;
+    panel.hidden = true;
+    document.documentElement.classList.remove('lib-browser-open');
+  }
+
+  async function reloadLibraryBrowser() {
+    libraryBrowserState.files = {};
+    if (typeof loadLibraryIndex === 'function') {
+      const loading = loadLibraryIndex();
+      renderLibraryBrowser();
+      await loading;
+    }
+    renderLibraryBrowser();
+    const selected = libraryBrowserState.selected;
+    if (selected) loadLibraryBrowserFile(libraryBrowserFilePath(selected.modelId, selected.version, selected.category));
+  }
+
+  (function wireLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    if (!panel) return;
+    panel.addEventListener('click', event => {
+      if (event.target.closest('[data-lib-close]')) { closeLibraryBrowser(); return; }
+      if (event.target.closest('select')) return;
+      const attr = event.target.closest('[data-lib-attr]');
+      if (attr) {
+        const selected = JSON.parse(attr.dataset.libAttr);
+        libraryBrowserState.selected = selected;
+        loadLibraryBrowserFile(libraryBrowserFilePath(selected.modelId, selected.version, selected.category));
+        renderLibraryBrowser();
+        return;
+      }
+      const node = event.target.closest('[data-lib-node]');
+      if (!node) return;
+      const key = node.dataset.libNode;
+      const open = libraryBrowserState.open;
+      if (open.has(key)) open.delete(key); else open.add(key);
+      // Opening a category reads its file, so the details are ready when an attribute is clicked.
+      const match = open.has(key) && key.match(/^cat:(.+)@([^@:]+):([a-z_]+)$/);
+      if (match) {
+        const model = libraryBrowserModels().find(item => item.model_id === match[1]);
+        const entry = model && (model.versions || []).find(item => item.version === match[2]);
+        const hasValues = entry && Object.values(entry.values || {}).some(item => item?.category === match[3]);
+        if (hasValues) loadLibraryBrowserFile(libraryBrowserFilePath(match[1], match[2], match[3]));
+      }
+      renderLibraryBrowser();
+    });
+    panel.addEventListener('change', event => {
+      const select = event.target.closest('select[data-lib-version]');
+      if (!select) return;
+      const modelId = select.dataset.libVersion;
+      libraryBrowserState.versions[modelId] = select.value;
+      const selected = libraryBrowserState.selected;
+      if (selected && selected.modelId === modelId) libraryBrowserState.selected = null;
+      // Keep the same categories open in the version now shown.
+      LIBRARY_BROWSER_CATEGORIES.forEach(([category]) => {
+        const wasOpen = [...libraryBrowserState.open].some(key => key.startsWith(`cat:${modelId}@`) && key.endsWith(`:${category}`));
+        if (!wasOpen) return;
+        const key = `cat:${modelId}@${select.value}:${category}`;
+        libraryBrowserState.open.add(key);
+        const model = libraryBrowserModels().find(item => item.model_id === modelId);
+        const entry = model && (model.versions || []).find(item => item.version === select.value);
+        if (entry && Object.values(entry.values || {}).some(item => item?.category === category)) {
+          loadLibraryBrowserFile(libraryBrowserFilePath(modelId, select.value, category));
+        }
+      });
+      renderLibraryBrowser();
+    });
+    document.getElementById('libraryBrowserReload')?.addEventListener('click', reloadLibraryBrowser);
+    document.getElementById('libraryNavButton')?.addEventListener('click', openLibraryBrowser);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) closeLibraryBrowser();
+    });
+  })();
+  // ── /Library browser ──
+</script>
 </html>
