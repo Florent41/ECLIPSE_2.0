@@ -1,0 +1,9 @@
+# provider: Test Labs
+# module_type: RegolithRover
+# model_name: Page Test Rover P-1
+Attribute name,Unit,Value,Description
+batteryCapacity,kWh,140,Battery.
+maxCapacity,kg,5500,Cargo.
+energyPerKmPerKg,kWh/km/kg,0.0003,Energy.
+hoursPerKm,h/km,4,Speed.
+slopeSpeedPenaltyPerDeg,1/°,0.05,Slope.
