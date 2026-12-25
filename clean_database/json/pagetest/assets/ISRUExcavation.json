@@ -45,6 +45,7 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-isru-excavation-baseline@v1",
     "geometryRef": "assets/geom/ISRUExcavation_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "ISRUExcavation.usdc",

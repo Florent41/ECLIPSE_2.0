@@ -47,6 +47,7 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-solar-power-system-baseline@v1",
     "geometryRef": "assets/geom/SolarPowerSystem_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "solar_panels.usdc",

@@ -45,6 +45,7 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-launch-and-landing-zone-baseline@v1",
     "geometryRef": "assets/geom/LaunchLandingZone_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "launchlandingzone.usdc",

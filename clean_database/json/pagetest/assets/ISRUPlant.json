@@ -24,6 +24,9 @@
     ]
   },
   "attributes": {
+    "loxStorageEnergyCoeff": 0.31,
+    "inputStorageCapacity": 20000.0,
+    "processingBatch": 4000.0,
     "processingRate": 1600.0,
     "conversionEfficiency": 0.002527902017,
     "regHeadGrade": 0.1,
@@ -61,6 +64,7 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-isru-plant-baseline@v2",
     "geometryRef": "assets/geom/ISRUPlant_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "isruplant.usdc",

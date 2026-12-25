@@ -44,6 +44,7 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-propellant-depot-baseline@v1",
     "geometryRef": "assets/geom/Propellant_Depot_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "PropellantDepot.usdc",
