@@ -56,3 +56,25 @@ and passes LSP1_2_4 (battery ≥ 100 kWh); the habitat passes LSP1_8_1 (continuo
 second RegolithRover to choose from: 5000 kg, 150 kWh, 3.5e-4 kWh/km/kg, 1 h/km (1 km/h),
 dims 5.1 × 3.0 × 2.4 m. It passes LSP1_2_1 (cargo ≥ 5000 kg) where the LML Hauler R-35 fails,
 and is faster but uses more energy per tonne-km.
+
+## DoE / tradespace test models (`doe/`, Dec 25, 2026)
+
+Fictional models written by `tools/make_doe_submissions.py` (run it again to rewrite them),
+for testing a design of experiments on ISRU_Mission. Each file starts from a library
+submission of the same type above and changes the values that drive the DES, so that
+the models trade one thing against another. Some models break a static requirement of
+ISRU_Mission on purpose, to test pruning before a DoE. None of them is stored in the
+library yet.
+
+| Module type | Models (file stem) | Breaks a static requirement |
+|---|---|---|
+| RegolithRover | `selene_rovers_sr_light_3`, `selene_rovers_sr_hauler_6`, `mare_logistics_ml_titan_9`, `mare_logistics_ml_sprint_5` | SR Light 3: LSP1_2_1, LSP1_2_4 |
+| LOXRover | `cryo_mobility_cm_tanker_5`, `cryo_mobility_cm_tanker_8`, `mare_logistics_ml_cryo_light_3` | ML Cryo Light 3: LSP1_3_1, LSP1_3_2 |
+| ISRUPlant | `ilmenox_ix_1200_compact`, `ilmenox_ix_2400`, `oxyflow_of_3200_high_yield` | IX-1200 Compact: LSP1_1_1 |
+| SolarPowerSystem | `helio_lunar_hl_80`, `helio_lunar_hl_150`, `photon_basin_pb_300` | HL-80: LSP1_6_1, LSP1_6_2 |
+| HabitationModule | `habitat_systems_co_h_2_compact`, `regolith_dwellings_rd_8` | RD-8: LSP1_8_1 |
+
+All 15 pass the gatekeeper (iteration 1). With the models already in the library, the five
+types give 6 × 4 × 4 × 4 × 3 = 1,152 combinations, and 4 × 3 × 3 × 3 × 2 = 216 after removing
+the models that break a static requirement (the library's `LML Hauler R-35` breaks LSP1_2_1 too).
+To store them: `python -X utf8 -m S24.library.store examples/submissions/doe/<file>.csv`.

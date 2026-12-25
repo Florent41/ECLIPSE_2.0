@@ -1,0 +1,14 @@
+# provider: Habitat Systems Co. (fictional stakeholder B)
+# module_type: HabitationModule
+# model_name: HSC Compact Habitat H-2
+# vocabulary: library (exact attribute names and units)
+# note: fictional model for DoE / tradespace tests (small crew, low power). Written by tools/make_doe_submissions.py
+Attribute name,Unit,Value,Description
+constantPowerRate,kW,2.5,Continuous electrical consumption of the habitat.
+HabitationModule_dims.length,m,8,Overall length of the pressurized envelope.
+HabitationModule_dims.width,m,5,Overall width.
+HabitationModule_dims.height,m,4,Overall height.
+HabitationModule_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+HabitationModule_dims.upAxis,—,Z,Up axis of the model.
+cadVolumeM3,m³,300,Enclosed volume of the structure.
+cadSurfaceAreaM2,m²,330,External surface area.

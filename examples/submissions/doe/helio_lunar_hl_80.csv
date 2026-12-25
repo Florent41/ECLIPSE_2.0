@@ -1,0 +1,16 @@
+# provider: Helio Lunar (fictional)
+# module_type: SolarPowerSystem
+# model_name: HL-80
+# vocabulary: library (exact attribute names and units)
+# note: fictional model for DoE / tradespace tests (small; breaks LSP1_6_1 (power output >= 100 kW) and LSP1_6_2 (battery >= 500 kWh)). Written by tools/make_doe_submissions.py
+Attribute name,Unit,Value,Description
+powerOutput,kW,80.0,"Nominal output, constant over time (no day/night cycle)."
+powerDegradationFactor,(0 to 1),1.0,Actual output = powerOutput × factor.
+batteryCapacity,kWh,400.0,Storage capacity for surplus production.
+batteryDegradationFactor,(0 to 1),1.0,Reduces the usable battery capacity.
+batteryCharge,kWh,400.0,Initial battery charge (≤ capacity).
+SolarPowerSystem_dims.length,m,20.0,Overall length. The CAD is scaled to fit within these dimensions.
+SolarPowerSystem_dims.width,m,20.0,Overall width.
+SolarPowerSystem_dims.height,m,4.0,Overall height.
+SolarPowerSystem_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
+SolarPowerSystem_dims.upAxis,—,Z,Up axis of the model.
