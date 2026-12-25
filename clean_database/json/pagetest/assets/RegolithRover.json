@@ -46,8 +46,7 @@
     "cadSourceVolumeM3": 3.92712415182,
     "cadSurfaceAreaM2": 19.714776743,
     "cadVolumeM3": 3.92712415182,
-    "cadVolumeScaleFactor": 1.0,
-    "cadVolumeAvailable": true
+    "cadVolumeScaleFactor": 1.0
   },
   "metadata": {
     "libraryModel": "test-labs-page-test-rover-p-1@v1",
@@ -61,9 +60,7 @@
     "libraryCad": "test-labs-page-test-rover-p-1@v1",
     "cadUsdPath": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T012459Z/RegolithRover.usdc",
     "sourceCadPath": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T012459Z/viper_rover.step",
-    "cadFileName": "RegolithRover.usdc",
-    "glbPreviewRef": "outputs/cad_previews/pagetest/RegolithRover.glb",
-    "cadImportedFromScenario": "ECLIPSE_Project"
+    "glbPreviewRef": "outputs/cad_previews/pagetest/RegolithRover.glb"
   },
   "materialRef": null,
   "ports": [
