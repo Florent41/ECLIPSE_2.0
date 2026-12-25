@@ -8,7 +8,9 @@ static     a constraint "<type>.<attribute> <op> <number>" on a value a
            library model gives (schema status to_provide or auto_cad):
            checked against the chosen model at step 3, before Run DES.
 result     the same form on a simulation counter (schema status counter or
-           computed): checked on the DES outputs at step 5 (not done yet).
+           computed): checked on the DES outputs after Run DES (check_results),
+           on the fleet total of the type (user decision, Dec 25), through the
+           mapping clean_database/library/requirements/result_outputs.json.
 unchecked  anything else, with the reason: no constraint, a constraint on
            the whole architecture, a variable with no subject, a form other
            than "path operator number", an attribute the type does not have.
@@ -41,6 +43,7 @@ OPERATORS = {
     "!=": lambda a, b: a != b,
 }
 REQUIREMENTS_FILE = "requirements.json"
+RESULT_OUTPUTS_FILE = Path("clean_database/library/requirements/result_outputs.json")
 
 _HEADER_RE = re.compile(r"requirement\s*(?:<(?P<id>[^>]+)>)?\s*(?:'(?P<qname>[^']*)'|(?P<name>\w+))?\s*$")
 _PACKAGE_RE = re.compile(r"package\s+(?:'(?P<qname>[^']*)'|(?P<name>\w+))\s*$")
@@ -83,6 +86,26 @@ class StaticCheck:
     status: str  # met | not_met | no_value | no_model
     value: Optional[float] = None
     model: str = ""
+    message: str = ""
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class ResultCheck:
+    """Verdict of a result requirement on the DES outputs (fleet total of the type)."""
+    requirement: str
+    name: str
+    module_type: str
+    attribute: str
+    operator: str
+    required: float
+    unit: str
+    status: str  # met | not_met | no_output | unit_mismatch
+    value: Optional[float] = None
+    output: str = ""
+    note: str = ""
     message: str = ""
 
     def to_dict(self) -> dict:
@@ -329,6 +352,79 @@ def check_static(requirements, models: Dict[str, Tuple[str, Dict[str, object]]],
                 f"required {req.operator} {req.value:g}{unit}")
         checks.append(StaticCheck(**base, status="met" if met else "not_met", value=value, model=ref,
                                   message=text + ("" if met else f" ({ref})")))
+    return checks
+
+
+def load_result_outputs(root: Optional[Path] = None) -> dict:
+    """The requirement variable -> DES output mapping (``result_outputs.json``)."""
+    path = (Path(root) if root is not None else _repo_root()) / RESULT_OUTPUTS_FILE
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _output_value(results: dict, path: str) -> Optional[float]:
+    node = results
+    for key in path.split("/"):
+        if not isinstance(node, dict) or key not in node:
+            return None
+        node = node[key]
+    return _number(node)
+
+
+def engine_of(results: dict) -> str:
+    """Engine that produced ``results`` (des_results.json "results")."""
+    if not isinstance(results, dict):
+        return ""
+    if results.get("Engine") == "GenericScenario":
+        return "generic"
+    engine = (results.get("Scenario_Config") or {}).get("engine") or {}
+    return str(engine.get("mode") or "isru")
+
+
+def check_results(requirements, results: dict, mapping: Optional[dict] = None, *,
+                  root: Optional[Path] = None) -> List[ResultCheck]:
+    """Result requirements against the DES outputs, on the fleet total of each module type.
+
+    ``results`` is the "results" object of des_results.json. ``mapping`` defaults to
+    ``result_outputs.json``.
+    """
+    mapping = mapping if mapping is not None else load_result_outputs(root)
+    engine = engine_of(results)
+    outputs = (mapping.get("engines") or {}).get(engine) or {}
+    checks = []
+    for req in requirements:
+        req = req if isinstance(req, Requirement) else Requirement(**req)
+        if req.kind != "result":
+            continue
+        unit = f" {req.unit}" if req.unit else ""
+        base = dict(requirement=req.id, name=req.name, module_type=req.module_type, attribute=req.attribute,
+                    operator=req.operator, required=req.value, unit=req.unit)
+        variable = f"{req.module_type}.{req.attribute}"
+        entry = outputs.get(variable)
+        if not entry:
+            why = f"no DES output mapped for {variable}" + (f" ({engine} engine)" if engine else "")
+            checks.append(ResultCheck(**base, status="no_output", message=f"{req.id}: {why}"))
+            continue
+        note = entry.get("note", "")
+        out_unit = entry.get("unit") or ""
+        if req.unit and out_unit and req.unit != out_unit:
+            checks.append(ResultCheck(**base, status="unit_mismatch", output=entry["output"], note=note,
+                                      message=f"{req.id}: requirement in {req.unit}, output in {out_unit}"))
+            continue
+        value = _output_value(results, entry["output"])
+        if value is None:
+            checks.append(ResultCheck(**base, status="no_output", output=entry["output"], note=note,
+                                      message=f"{req.id}: the run has no {entry['output']} "
+                                              f"(is {req.module_type} active?)"))
+            continue
+        met = OPERATORS[req.operator](value, req.value)
+        text = (f"{req.id} {req.name}: {req.module_type} fleet total {req.attribute} = {value:g}{unit}, "
+                f"required {req.operator} {req.value:g}{unit}")
+        checks.append(ResultCheck(**base, status="met" if met else "not_met", value=value,
+                                  output=entry["output"], note=note, message=text))
     return checks
 
 

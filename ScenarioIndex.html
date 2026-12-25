@@ -9617,6 +9617,12 @@ let up42MoonImg = null;
       <div id="desMetricsWrap" style="flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:0;">
         <div style="color:var(--text3);font-size:11px;text-align:center;margin-top:40px;">Run the simulation to see results.</div>
       </div>
+      <!-- Requirement verdicts of the run: result requirements on the DES outputs (fleet totals) and static ones on the chosen models -->
+      <div id="desRequirementsSection" style="display:none;border-top:1px solid var(--border);padding:12px 14px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px;">Requirements</div>
+        <div style="font-size:9px;color:var(--text3);margin-bottom:10px;">Requirements of the scenario SysML. Results: checked on the DES outputs, on the fleet total of each module type. Models: checked on the chosen library models before the run.</div>
+        <div id="desRequirementsWrap"></div>
+      </div>
       <div id="desTimeSeriesSection" style="display:none;border-top:1px solid var(--border);padding:12px 14px;">
         <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:3px;">Mission Time Histories</div>
         <div style="font-size:9px;color:var(--text3);margin-bottom:10px;">Full-duration DES trends. The vertical marker follows the selected simulation time.</div>
@@ -17108,9 +17114,66 @@ let up42MoonImg = null;
   let desLogTimes = [];
   const DES_FINAL_TIME_HR = 60;
 
+  // ── Requirement verdicts of a run (des_results.json requirement_results / static_requirements) ──
+  const DES_REQUIREMENT_STATUS = {
+    met: { label: 'Met', color: '#7ee0b1' },
+    not_met: { label: 'Not met', color: '#ff7a8a' },
+    no_output: { label: 'No output', color: 'rgba(255,255,255,0.6)' },
+    no_value: { label: 'No value', color: 'rgba(255,255,255,0.6)' },
+    no_model: { label: 'No model', color: 'rgba(255,255,255,0.6)' },
+    unit_mismatch: { label: 'Unit mismatch', color: '#ffd36e' },
+  };
+
+  function summarizeRequirementChecks(checks) {
+    const counts = {};
+    (checks || []).forEach(check => { counts[check.status] = (counts[check.status] || 0) + 1; });
+    return counts;
+  }
+
+  function renderRequirementCheckRows(checks) {
+    return (checks || []).map(check => {
+      const status = DES_REQUIREMENT_STATUS[check.status] || { label: check.status, color: 'var(--text3)' };
+      const unit = check.unit ? ` ${check.unit}` : '';
+      const value = typeof check.value === 'number' ? `${compatFormatG(check.value)}${unit}` : '—';
+      const where = check.output ? `DES output ${check.output}` : (check.model ? `model ${check.model}` : '');
+      const note = check.note ? `<div style="font-size:9px;color:#ffd36e;margin-top:2px;">${escapeHtml(check.note)}</div>` : '';
+      const detail = (check.status === 'met' || check.status === 'not_met') ? '' :
+        `<div style="font-size:9px;color:var(--text3);margin-top:2px;">${escapeHtml(check.message || '')}</div>`;
+      return `<div style="display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px;align-items:start;padding:6px 0;border-bottom:1px solid var(--border2);font-size:10px;">
+        <span style="font-weight:700;color:${status.color};">${escapeHtml(status.label)}</span>
+        <div><div style="color:var(--text1);">${escapeHtml(check.requirement)} · ${escapeHtml(check.name || '')}</div>
+          <div style="font-size:9px;color:var(--text3);">${escapeHtml(check.module_type)}.${escapeHtml(check.attribute)} ${escapeHtml(check.operator)} ${compatFormatG(check.required)}${escapeHtml(unit)}${where ? ` · ${escapeHtml(where)}` : ''}</div>${note}${detail}</div>
+        <span style="font-family:var(--mono);color:var(--text1);white-space:nowrap;">${escapeHtml(value)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderDesRequirements(data) {
+    const section = document.getElementById('desRequirementsSection');
+    const wrap = document.getElementById('desRequirementsWrap');
+    if (!section || !wrap) return;
+    const results = Array.isArray(data?.requirement_results) ? data.requirement_results : [];
+    const models = Array.isArray(data?.static_requirements) ? data.static_requirements : [];
+    if (!results.length && !models.length) {
+      section.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+    const block = (title, checks) => {
+      if (!checks.length) return '';
+      const counts = summarizeRequirementChecks(checks);
+      const summary = Object.entries(counts)
+        .map(([status, count]) => `${count} ${(DES_REQUIREMENT_STATUS[status]?.label || status).toLowerCase()}`).join(' · ');
+      return `<div style="margin-bottom:10px;"><div style="font-size:10px;font-weight:700;color:var(--text2);">${escapeHtml(title)} <span style="font-weight:400;color:var(--text3);">${escapeHtml(summary)}</span></div>${renderRequirementCheckRows(checks)}</div>`;
+    };
+    wrap.innerHTML = block('Results (DES outputs, fleet totals)', results) + block('Models (before the run)', models);
+    section.style.display = 'block';
+  }
+
   function renderDesResults(data) {
     desData = data;
     if (latestRunScenarioSnapshot) latestRunScenarioSnapshot.results = cloneScenarioValue(data);
+    renderDesRequirements(data);
 
     if (data.status === 'error') {
       document.getElementById('desMetricsWrap').innerHTML =

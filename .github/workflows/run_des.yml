@@ -668,6 +668,20 @@ jobs:
           result["library_values_replaced"] = library_replaced
           result["compatibility"] = step3_checks["compatibility"]
           result["static_requirements"] = step3_checks["static_requirements"]
+          # Result requirements of the SysML on the DES outputs, fleet total per module type
+          # (mapping: clean_database/library/requirements/result_outputs.json).
+          result["requirement_results"] = []
+          if result.get("status") == "success":
+              try:
+                  from S24.sysml.requirements import check_results, read_requirements
+                  result["requirement_results"] = [
+                      check.to_dict()
+                      for check in check_results(read_requirements(sysml_file), result.get("results") or {})
+                  ]
+                  for check in result["requirement_results"]:
+                      print(f"[REQ] {check['status']}: {check['message']}")
+              except Exception as exc:  # the results must still be written
+                  print(f"[REQ] Result requirements not checked: {exc}")
           result["scenario_name"] = scenario_name
           result["scenario_slug"] = scenario_slug
           result["request_id"] = request_id

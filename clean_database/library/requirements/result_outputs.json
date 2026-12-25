@@ -1,0 +1,38 @@
+{
+  "description": "Which DES output answers each result requirement variable (<module type>.<attribute> in the SysML requirements). Read by S24/sysml/requirements.py check_results after Run DES. A requirement on a module type is checked on the fleet total of that type (user decision, Dec 25, 2026). Paths are keys inside des_results.json 'results', separated by '/'. Edit this file to add or change a mapping; a variable with no mapping gives the verdict 'no_output'.",
+  "rule": "fleet_total",
+  "engines": {
+    "isru": {
+      "ISRUPlant.LOXStored": {
+        "output": "ISRU_Plants/Fleet_Totals/LOX_Stored_kg",
+        "unit": "kg",
+        "note": "LOX left in the plants at the end of the run. The requirement text says 'produce at least 10 kg'; the production total is ISRU_Plants/Fleet_Totals/Total_LOX_Production_kg (to confirm with the requirements team)."
+      },
+      "ISRUPlant.totalEnergyConsumed": {
+        "output": "ISRU_Plants/Fleet_Totals/Energy_Consumed_kWh",
+        "unit": "kWh",
+        "note": "Energy over the whole run. The requirement text says 'during a single regolith processing cycle'; the DES gives no per-cycle energy (to confirm with the requirements team)."
+      },
+      "RegolithRover.totalEnergyConsumed": {
+        "output": "Regolith_Cargo_Rovers/Fleet_Totals/Energy_Consumed_kWh",
+        "unit": "kWh"
+      },
+      "RegolithRover.totalDistanceTraveled": {
+        "output": "Regolith_Cargo_Rovers/Fleet_Totals/Total_Distance_km",
+        "unit": "km"
+      },
+      "LOXRover.totalEnergyConsumed": {
+        "output": "LOX_Cargo_Rovers/Fleet_Totals/Energy_Consumed_kWh",
+        "unit": "kWh"
+      },
+      "SolarPowerSystem.totalEnergyGenerated": {
+        "output": "Solar_Power_System/Total_Generated_kWh",
+        "unit": "kWh"
+      },
+      "HabitationModule.totalEnergyConsumed": {
+        "output": "Habitat/Energy_Consumed_kWh",
+        "unit": "kWh"
+      }
+    }
+  }
+}
