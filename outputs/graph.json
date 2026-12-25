@@ -1,8 +1,8 @@
 {
-  "written_at": 1797362517930,
-  "scenario_name": "ISRU_MissionTESTV3",
-  "scenario_slug": "ISRU_MissionTESTV3",
-  "sysml_file": "clean_database/sysml/ISRU_MissionTESTV3.sysml",
+  "written_at": 1798162460600,
+  "scenario_name": "pagetest",
+  "scenario_slug": "pagetest",
+  "sysml_file": "clean_database/sysml/pagetest.sysml",
   "active_nodes": [
     "HabitationModule",
     "ISRUPlant",
@@ -162,18 +162,19 @@
         "constantPowerRate": 5.0,
         "totalEnergyConsumed": 0.0,
         "HabitationModule_volume_m3": 1600.0,
-        "cadAreaScaleFactor": 403.580063574,
-        "cadCenterOfMassXM": 0.685675050283,
-        "cadCenterOfMassYM": 3.28553946567,
-        "cadCenterOfMassZM": 0.954978730281,
-        "cadLengthScaleFactor": 20.0893022172,
-        "cadMetadataScaleFactor": 20.0893022172,
-        "cadSourceCenterOfMassXM": -0.0450327138669,
-        "cadSourceCenterOfMassYM": 0.37874091546,
-        "cadSourceCenterOfMassZM": 0.0373024441854,
-        "cadSourceSurfaceAreaM2": 1.60374852394,
-        "cadSurfaceAreaM2": 647.240931246,
-        "cadVolumeScaleFactor": 8107.64186597
+        "cadAreaScaleFactor": 403.5800635738535,
+        "cadCenterOfMassXM": 0.6856750502827403,
+        "cadCenterOfMassYM": 3.2855394656658685,
+        "cadCenterOfMassZM": 0.9549787302811494,
+        "cadLengthScaleFactor": 20.089302217196433,
+        "cadMetadataScaleFactor": 20.089302217196433,
+        "cadSourceCenterOfMassXM": -0.04503271386690474,
+        "cadSourceCenterOfMassYM": 0.378740915459828,
+        "cadSourceCenterOfMassZM": 0.037302444185441784,
+        "cadSourceSurfaceAreaM2": 1.6037485239356744,
+        "cadSurfaceAreaM2": 647.2409312464332,
+        "cadVolumeScaleFactor": 8107.641865970493,
+        "cadVolumeAvailable": false
       },
       "materialRef": null,
       "ports": [
@@ -189,11 +190,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/HabitationModule_geom.usda",
+        "cadFormat": "USDC",
         "cadSourceFile": "habitationmodule.usdc",
         "cadSourceFrontAxis": "+X",
         "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "false",
-        "cadVolumeStatus": "mesh_not_watertight"
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/HabitationModule/habitationmodule.usdc",
+        "cadFileName": "habitationmodule.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/HabitationModule.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "ISRUPlant": {
@@ -243,18 +249,19 @@
         "reactorEnergyCoeff": 0.385,
         "electrolysisEnergyCoeff": 8.26,
         "liquefactionEnergyCoeff": 1.17,
-        "cadAreaScaleFactor": 19.6450829907,
-        "cadCenterOfMassXM": 0.00773617730256,
-        "cadCenterOfMassYM": 0.258932262227,
-        "cadCenterOfMassZM": 1.49095969563,
-        "cadLengthScaleFactor": 4.43227740453,
-        "cadMetadataScaleFactor": 4.43227740453,
-        "cadSourceCenterOfMassXM": 0.310870675744,
-        "cadSourceCenterOfMassYM": 0.185093954844,
-        "cadSourceCenterOfMassZM": 0.224178281065,
-        "cadSourceSurfaceAreaM2": 21.3006266858,
-        "cadSurfaceAreaM2": 418.452578998,
-        "cadVolumeScaleFactor": 87.07245745
+        "cadAreaScaleFactor": 19.645082990736874,
+        "cadCenterOfMassXM": 0.007736177302558378,
+        "cadCenterOfMassYM": 0.2589322622268767,
+        "cadCenterOfMassZM": 1.4909596956254547,
+        "cadLengthScaleFactor": 4.432277404533348,
+        "cadMetadataScaleFactor": 4.432277404533348,
+        "cadSourceCenterOfMassXM": 0.3108706757438577,
+        "cadSourceCenterOfMassYM": 0.1850939548437272,
+        "cadSourceCenterOfMassZM": 0.2241782810654395,
+        "cadSourceSurfaceAreaM2": 21.300626685828387,
+        "cadSurfaceAreaM2": 418.4525789978032,
+        "cadVolumeScaleFactor": 87.07245745002545,
+        "cadVolumeAvailable": false
       },
       "materialRef": null,
       "ports": [
@@ -288,11 +295,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/ISRUPlant_geom.usda",
+        "cadFormat": "USDC",
         "cadSourceFile": "isruplant.usdc",
         "cadSourceFrontAxis": "+X",
         "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "false",
-        "cadVolumeStatus": "mesh_not_watertight"
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/ISRUPlant/isruplant.usdc",
+        "cadFileName": "isruplant.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/ISRUPlant.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "LaunchLandingZone": {
@@ -326,18 +338,19 @@
         "totalEnergyConsumed": 0.0,
         "chillingPowerPerKgLox": 0.31,
         "LaunchLandingZone_volume_m3": 25000.0,
-        "cadAreaScaleFactor": 57.7273618468,
-        "cadCenterOfMassXM": 0.609205335822,
-        "cadCenterOfMassYM": 0.844316722688,
-        "cadCenterOfMassZM": 1.5671814238,
-        "cadLengthScaleFactor": 7.59785244966,
-        "cadMetadataScaleFactor": 7.59785244966,
-        "cadSourceCenterOfMassXM": 0.080181253829,
-        "cadSourceCenterOfMassYM": 1.06048016453,
-        "cadSourceCenterOfMassZM": 0.205796549158,
-        "cadSourceSurfaceAreaM2": 32.7543266808,
-        "cadSurfaceAreaM2": 1890.82086835,
-        "cadVolumeScaleFactor": 438.60397762
+        "cadAreaScaleFactor": 57.72736184682528,
+        "cadCenterOfMassXM": 0.6092053358218976,
+        "cadCenterOfMassYM": 0.8443167226881254,
+        "cadCenterOfMassZM": 1.5671814238001611,
+        "cadLengthScaleFactor": 7.59785244966137,
+        "cadMetadataScaleFactor": 7.59785244966137,
+        "cadSourceCenterOfMassXM": 0.08018125382904055,
+        "cadSourceCenterOfMassYM": 1.060480164531163,
+        "cadSourceCenterOfMassZM": 0.20579654915816037,
+        "cadSourceSurfaceAreaM2": 32.75432668084237,
+        "cadSurfaceAreaM2": 1890.820868354111,
+        "cadVolumeScaleFactor": 438.60397762038974,
+        "cadVolumeAvailable": false
       },
       "materialRef": null,
       "ports": [
@@ -353,11 +366,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/LaunchLandingZone_geom.usda",
+        "cadFormat": "USDC",
         "cadSourceFile": "launchlandingzone.usdc",
         "cadSourceFrontAxis": "+X",
         "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "false",
-        "cadVolumeStatus": "mesh_not_watertight"
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/LaunchLandingZone/launchlandingzone.usdc",
+        "cadFileName": "launchlandingzone.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/LaunchLandingZone.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "PropellantDepot": {
@@ -390,18 +408,19 @@
       },
       "attributes": {
         "PropellantDepot_volume_m3": 40.0,
-        "cadAreaScaleFactor": 59.1437042219,
-        "cadCenterOfMassXM": 0.0441818826344,
-        "cadCenterOfMassYM": 0.098826606475,
-        "cadCenterOfMassZM": 0.783243752505,
-        "cadLengthScaleFactor": 7.69049440686,
-        "cadMetadataScaleFactor": 7.69049440686,
-        "cadSourceCenterOfMassXM": -14.2430094959,
-        "cadSourceCenterOfMassYM": -0.799236554259,
-        "cadSourceCenterOfMassZM": -811.985589339,
-        "cadSourceSurfaceAreaM2": 0.438406535711,
-        "cadSurfaceAreaM2": 25.928986477,
-        "cadVolumeScaleFactor": 454.844326519
+        "cadAreaScaleFactor": 59.14370422188536,
+        "cadCenterOfMassXM": 0.044181882634447334,
+        "cadCenterOfMassYM": 0.09882660647502739,
+        "cadCenterOfMassZM": 0.783243752504859,
+        "cadLengthScaleFactor": 7.690494406856126,
+        "cadMetadataScaleFactor": 7.690494406856126,
+        "cadSourceCenterOfMassXM": -14.243009495947415,
+        "cadSourceCenterOfMassYM": -0.7992365542586575,
+        "cadSourceCenterOfMassZM": -811.9855893386346,
+        "cadSourceSurfaceAreaM2": 0.4384065357107239,
+        "cadSurfaceAreaM2": 25.928986477016476,
+        "cadVolumeScaleFactor": 454.84432651916234,
+        "cadVolumeAvailable": false
       },
       "materialRef": "Aluminum_2219_T87",
       "ports": [
@@ -426,11 +445,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/Propellant_Depot_geom.usda",
+        "cadFormat": "USDC",
         "cadSourceFile": "PropellantDepot.usdc",
         "cadSourceFrontAxis": "+X",
         "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "false",
-        "cadVolumeStatus": "mesh_not_watertight"
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/PropellantDepot/PropellantDepot.usdc",
+        "cadFileName": "PropellantDepot.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/PropellantDepot.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "LOXRover": {
@@ -466,20 +490,19 @@
         "totalEnergyConsumed": 0.0,
         "hoursPerKm": 5.0,
         "LOXRover_volume_m3": 45.0,
-        "cadAreaScaleFactor": 3.84467526874,
-        "cadCenterOfMassXM": -3.42837077193e-17,
-        "cadCenterOfMassYM": 0.490551239096,
-        "cadCenterOfMassZM": 1.5,
-        "cadLengthScaleFactor": 1.96078435039,
-        "cadMetadataScaleFactor": 1.96078435039,
-        "cadSourceCenterOfMassXM": -1.74846906099e-17,
-        "cadSourceCenterOfMassYM": 1.22520585723,
-        "cadSourceCenterOfMassZM": 3.78834963215e-17,
-        "cadSourceSurfaceAreaM2": 19.714776743,
-        "cadSourceVolumeM3": 3.92712415182,
-        "cadSurfaceAreaM2": 75.7969145727,
-        "cadVolumeM3": 29.6049360512,
-        "cadVolumeScaleFactor": 7.53857909928
+        "cadAreaScaleFactor": 10.115408862432707,
+        "cadCenterOfMassXM": -2.4936133526610364e-08,
+        "cadCenterOfMassYM": -0.12987112675790208,
+        "cadCenterOfMassZM": 0.4845214496187235,
+        "cadLengthScaleFactor": 3.1804730563915657,
+        "cadMetadataScaleFactor": 3.1804730563915657,
+        "cadSourceCenterOfMassXM": -7.840385088783578e-09,
+        "cadSourceCenterOfMassYM": -0.04149283413090417,
+        "cadSourceCenterOfMassZM": 0.15234095204984757,
+        "cadSourceSurfaceAreaM2": 4.454986583704249,
+        "cadSurfaceAreaM2": 45.06401077082077,
+        "cadVolumeScaleFactor": 32.171785341351686,
+        "cadVolumeAvailable": false
       },
       "materialRef": null,
       "ports": [
@@ -497,12 +520,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/Rover_geom.usda",
-        "cadFormat": "STEP",
-        "cadSourceFile": "Viper Rover.STEP",
+        "cadFormat": "USDC",
+        "cadSourceFile": "LOXRover.usdc",
         "cadSourceFrontAxis": "+X",
-        "cadSourceUpAxis": "Z",
-        "cadVolumeAvailable": "true",
-        "cadVolumeStatus": "available"
+        "cadSourceUpAxis": "Y",
+        "cadVolumeAvailable": "false",
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/LOXRover/LOXRover.usdc",
+        "cadFileName": "LOXRover.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/LOXRover.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "SolarPowerSystem": {
@@ -538,18 +565,19 @@
         "totalEnergyGenerated": 0.0,
         "totalEnergyFromBattery": 0.0,
         "SolarPowerSystem_volume_m3": 2500.0,
-        "cadAreaScaleFactor": 177.777781645,
-        "cadCenterOfMassXM": 0.454395652488,
-        "cadCenterOfMassYM": 0.248785183066,
-        "cadCenterOfMassZM": 0.754174470046,
-        "cadLengthScaleFactor": 13.3333334783,
-        "cadMetadataScaleFactor": 13.3333334783,
-        "cadSourceCenterOfMassXM": 0.00790950754972,
-        "cadSourceCenterOfMassYM": 0.0194416118803,
-        "cadSourceCenterOfMassZM": 0.0565630057093,
-        "cadSourceSurfaceAreaM2": 1.37934411445,
-        "cadSurfaceAreaM2": 245.216736791,
-        "cadVolumeScaleFactor": 2370.37044771
+        "cadAreaScaleFactor": 177.77778164479426,
+        "cadCenterOfMassXM": 0.4543956524880871,
+        "cadCenterOfMassYM": 0.24878518306600833,
+        "cadCenterOfMassZM": 0.7541744700463536,
+        "cadLengthScaleFactor": 13.33333347834645,
+        "cadMetadataScaleFactor": 13.33333347834645,
+        "cadSourceCenterOfMassXM": 0.007909507549718064,
+        "cadSourceCenterOfMassYM": 0.01944161188027248,
+        "cadSourceCenterOfMassZM": 0.05656300570927111,
+        "cadSourceSurfaceAreaM2": 1.3793441144455252,
+        "cadSurfaceAreaM2": 245.21673679092868,
+        "cadVolumeScaleFactor": 2370.3704477107003,
+        "cadVolumeAvailable": false
       },
       "materialRef": null,
       "ports": [
@@ -601,11 +629,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/SolarPowerSystem_geom.usda",
+        "cadFormat": "USDC",
         "cadSourceFile": "solar_panels.usdc",
         "cadSourceFrontAxis": "+X",
         "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "false",
-        "cadVolumeStatus": "mesh_not_watertight"
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/SolarPowerSystem/solar_panels.usdc",
+        "cadFileName": "solar_panels.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/SolarPowerSystem.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "RegolithRover": {
@@ -641,20 +674,21 @@
         "totalEnergyConsumed": 0.0,
         "hoursPerKm": 5.0,
         "RegolithRover_volume_m3": 45.0,
-        "cadAreaScaleFactor": 3.84467526874,
-        "cadCenterOfMassXM": -3.42837077193e-17,
-        "cadCenterOfMassYM": 0.490551239096,
-        "cadCenterOfMassZM": 1.5,
-        "cadLengthScaleFactor": 1.96078435039,
-        "cadMetadataScaleFactor": 1.96078435039,
-        "cadSourceCenterOfMassXM": -1.74846906099e-17,
-        "cadSourceCenterOfMassYM": 1.22520585723,
-        "cadSourceCenterOfMassZM": 3.78834963215e-17,
-        "cadSourceSurfaceAreaM2": 19.714776743,
-        "cadSourceVolumeM3": 3.92712415182,
-        "cadSurfaceAreaM2": 75.7969145727,
-        "cadVolumeM3": 29.6049360512,
-        "cadVolumeScaleFactor": 7.53857909928
+        "cadAreaScaleFactor": 1.4994356833671936,
+        "cadCenterOfMassXM": -2.1410256627655537e-17,
+        "cadCenterOfMassYM": 1.5002822989669462,
+        "cadCenterOfMassZM": 0.3060681110890448,
+        "cadLengthScaleFactor": 1.2245144684188887,
+        "cadMetadataScaleFactor": 1.2245144684188887,
+        "cadSourceCenterOfMassXM": -1.748469060990417e-17,
+        "cadSourceCenterOfMassYM": 1.2252058572277493,
+        "cadSourceCenterOfMassZM": 3.7883496321459025e-17,
+        "cadSourceSurfaceAreaM2": 19.71477674304271,
+        "cadSourceVolumeM3": 3.9271241518197133,
+        "cadSurfaceAreaM2": 29.5610397381359,
+        "cadVolumeM3": 7.210516817466908,
+        "cadVolumeScaleFactor": 1.836080688746692,
+        "cadVolumeAvailable": true
       },
       "materialRef": null,
       "ports": [
@@ -675,9 +709,13 @@
         "cadFormat": "STEP",
         "cadSourceFile": "Viper Rover.STEP",
         "cadSourceFrontAxis": "+X",
-        "cadSourceUpAxis": "Z",
+        "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "true",
-        "cadVolumeStatus": "available"
+        "cadVolumeStatus": "available",
+        "sourceCadPath": "clean_database/cad_models/pagetest/RegolithRover/RegolithRover.usdc",
+        "cadFileName": "RegolithRover.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/RegolithRover.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     },
     "ISRUExcavation": {
@@ -711,18 +749,19 @@
       "attributes": {
         "ISRUExcavation_volume_m3": 40.0,
         "excavationEnergyCoeff": 6.5e-06,
-        "cadAreaScaleFactor": 0.374614236272,
-        "cadCenterOfMassXM": -0.131913291676,
-        "cadCenterOfMassYM": -0.0892818044328,
-        "cadCenterOfMassZM": 0.12265806199,
-        "cadLengthScaleFactor": 0.612057379885,
-        "cadMetadataScaleFactor": 0.612057379885,
-        "cadSourceCenterOfMassXM": 0.251615315939,
-        "cadSourceCenterOfMassYM": 0.20146750712,
-        "cadSourceCenterOfMassZM": 0.0135780763968,
-        "cadSourceSurfaceAreaM2": 25.663819114,
-        "cadSurfaceAreaM2": 9.61403199719,
-        "cadVolumeScaleFactor": 0.22928540792
+        "cadAreaScaleFactor": 0.37461423627160134,
+        "cadCenterOfMassXM": -0.13191329167588697,
+        "cadCenterOfMassYM": -0.08928180443282985,
+        "cadCenterOfMassZM": 0.12265806198996274,
+        "cadLengthScaleFactor": 0.6120573798849266,
+        "cadMetadataScaleFactor": 0.6120573798849266,
+        "cadSourceCenterOfMassXM": 0.25161531593939407,
+        "cadSourceCenterOfMassYM": 0.20146750712048325,
+        "cadSourceCenterOfMassZM": 0.01357807639679412,
+        "cadSourceSurfaceAreaM2": 25.663819113963893,
+        "cadSurfaceAreaM2": 9.614031997190109,
+        "cadVolumeScaleFactor": 0.22928540791998914,
+        "cadVolumeAvailable": false
       },
       "materialRef": "Aluminum_2219_T87",
       "ports": [
@@ -747,11 +786,16 @@
       ],
       "metadata": {
         "geometryRef": "assets/geom/ISRUExcavation_geom.usda",
+        "cadFormat": "USDC",
         "cadSourceFile": "ISRUExcavation.usdc",
         "cadSourceFrontAxis": "+X",
         "cadSourceUpAxis": "Y",
         "cadVolumeAvailable": "false",
-        "cadVolumeStatus": "mesh_not_watertight"
+        "cadVolumeStatus": "mesh_not_watertight",
+        "sourceCadPath": "clean_database/cad_models/pagetest/ISRUExcavation/ISRUExcavation.usdc",
+        "cadFileName": "ISRUExcavation.usdc",
+        "glbPreviewRef": "outputs/cad_previews/pagetest/ISRUExcavation.glb",
+        "cadImportedFromScenario": "ECLIPSE_Project"
       }
     }
   }

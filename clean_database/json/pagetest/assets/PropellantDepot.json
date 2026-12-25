@@ -4,8 +4,8 @@
   "name": "PropellantDepot",
   "dimensions": {
     "size_m": {
-      "length": 4,
-      "width": 4,
+      "length": 4.0,
+      "width": 4.0,
       "height": 2.5
     },
     "metersPerUnit": 1,
@@ -17,18 +17,18 @@
   },
   "transform": {
     "position_m": [
-      0,
-      5,
-      0
+      0.0,
+      5.0,
+      0.0
     ],
     "rotation_deg": [
-      0,
-      0,
-      0
+      0.0,
+      0.0,
+      0.0
     ]
   },
   "attributes": {
-    "PropellantDepot_volume_m3": 40,
+    "PropellantDepot_volume_m3": 40.0,
     "cadAreaScaleFactor": 59.14370422188536,
     "cadCenterOfMassXM": 0.044181882634447334,
     "cadCenterOfMassYM": 0.09882660647502739,
@@ -44,7 +44,7 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
-    "geometryRef": "clean_database/cad_models/pagetest/PropellantDepot/PropellantDepot.usdc",
+    "geometryRef": "assets/geom/Propellant_Depot_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "PropellantDepot.usdc",
     "cadSourceFrontAxis": "+X",
