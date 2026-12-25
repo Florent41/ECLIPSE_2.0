@@ -1,0 +1,398 @@
+{
+  "model_id": "test-labs-page-test-rover-p-1",
+  "module_type": "RegolithRover",
+  "version": "v1",
+  "category": "cad_part",
+  "values": [
+    {
+      "name": "RegolithRover_dims.height",
+      "unit": "m",
+      "value": 2.449951,
+      "description": "Overall height.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "RegolithRover_dims.height",
+        "source_value": 2.449951,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.length",
+      "unit": "m",
+      "value": 1.53,
+      "description": "Overall length. The CAD is scaled to fit within these dimensions.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "RegolithRover_dims.length",
+        "source_value": 1.53,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.metersPerUnit",
+      "unit": "m/unit",
+      "value": 1.0,
+      "description": "Model unit (1 = meters).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "RegolithRover_dims.metersPerUnit",
+        "source_value": 1,
+        "source_unit": "m/unit",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.upAxis",
+      "unit": "—",
+      "value": "Z",
+      "description": "Up axis of the model.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "RegolithRover_dims.upAxis",
+        "source_value": "Z",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "RegolithRover_dims.width",
+      "unit": "m",
+      "value": 1.53,
+      "description": "Overall width.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "RegolithRover_dims.width",
+        "source_value": 1.53,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadAreaScaleFactor",
+      "unit": "×",
+      "value": 1.0,
+      "description": "Length factor squared.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadAreaScaleFactor",
+        "source_value": 1.0,
+        "source_unit": "×",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadCenterOfMassXM",
+      "unit": "m",
+      "value": -1.748469060990417e-17,
+      "description": "Center of mass in the scene, X axis (after scaling, rotation and recentering).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadCenterOfMassXM",
+        "source_value": -1.748469060990417e-17,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadCenterOfMassYM",
+      "unit": "m",
+      "value": 3.7138725246068587e-17,
+      "description": "Center of mass in the scene, Y axis.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadCenterOfMassYM",
+        "source_value": 3.7138725246068587e-17,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadCenterOfMassZM",
+      "unit": "m",
+      "value": 1.4751564449772305,
+      "description": "Center of mass in the scene, Z axis (0 = ground).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadCenterOfMassZM",
+        "source_value": 1.4751564449772305,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadFormat",
+      "unit": "—",
+      "value": "STEP",
+      "description": "Format of the source CAD file.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadFormat",
+        "source_value": "STEP",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadLengthScaleFactor",
+      "unit": "×",
+      "value": 1.0,
+      "description": "Uniform (fit) scale factor applied to the CAD so it fits the _dims dimensions.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadLengthScaleFactor",
+        "source_value": 1.0,
+        "source_unit": "×",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadMetadataScaleFactor",
+      "unit": "×",
+      "value": 1.0,
+      "description": "Equal to the length factor.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadMetadataScaleFactor",
+        "source_value": 1.0,
+        "source_unit": "×",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceCenterOfMassXM",
+      "unit": "m",
+      "value": -1.748469060990417e-17,
+      "description": "Center of mass of the source CAD, X axis (surface centroid if the mesh is not watertight).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceCenterOfMassXM",
+        "source_value": -1.748469060990417e-17,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceCenterOfMassYM",
+      "unit": "m",
+      "value": 1.2252058572277493,
+      "description": "Center of mass of the source CAD, Y axis.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceCenterOfMassYM",
+        "source_value": 1.2252058572277493,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceCenterOfMassZM",
+      "unit": "m",
+      "value": 3.7883496321459025e-17,
+      "description": "Center of mass of the source CAD, Z axis.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceCenterOfMassZM",
+        "source_value": 3.7883496321459025e-17,
+        "source_unit": "m",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceFile",
+      "unit": "—",
+      "value": "viper_rover.step",
+      "description": "Name of the uploaded CAD file.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceFile",
+        "source_value": "viper_rover.step",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceFrontAxis",
+      "unit": "—",
+      "value": "+X",
+      "description": "Front axis of the source CAD, chosen at upload.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceFrontAxis",
+        "source_value": "+X",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceSurfaceAreaM2",
+      "unit": "m²",
+      "value": 19.71477674304271,
+      "description": "Surface area of the CAD as uploaded (before scaling).",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceSurfaceAreaM2",
+        "source_value": 19.71477674304271,
+        "source_unit": "m²",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceUpAxis",
+      "unit": "—",
+      "value": "Y",
+      "description": "Up axis of the source CAD, chosen at upload.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceUpAxis",
+        "source_value": "Y",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSourceVolumeM3",
+      "unit": "m³",
+      "value": 3.9271241518197133,
+      "description": "Volume of the CAD as uploaded. Only if the mesh is watertight.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSourceVolumeM3",
+        "source_value": 3.9271241518197133,
+        "source_unit": "m³",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadSurfaceAreaM2",
+      "unit": "m²",
+      "value": 19.71477674304271,
+      "description": "Surface area at scene scale.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadSurfaceAreaM2",
+        "source_value": 19.71477674304271,
+        "source_unit": "m²",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadVolumeAvailable",
+      "unit": "boolean",
+      "value": true,
+      "description": "Could the volume be computed (watertight mesh)?",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadVolumeAvailable",
+        "source_value": true,
+        "source_unit": "boolean",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadVolumeM3",
+      "unit": "m³",
+      "value": 3.9271241518197133,
+      "description": "Volume at scene scale. Only if the mesh is watertight.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadVolumeM3",
+        "source_value": 3.9271241518197133,
+        "source_unit": "m³",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadVolumeScaleFactor",
+      "unit": "×",
+      "value": 1.0,
+      "description": "Length factor cubed.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadVolumeScaleFactor",
+        "source_value": 1.0,
+        "source_unit": "×",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "cadVolumeStatus",
+      "unit": "—",
+      "value": "available",
+      "description": "available, or mesh_not_watertight if the mesh is not watertight.",
+      "status": "auto_cad",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "cadVolumeStatus",
+        "source_value": "available",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    },
+    {
+      "name": "geometry",
+      "unit": "—",
+      "value": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T012459Z/RegolithRover.usdc",
+      "description": "USD geometry file.",
+      "status": "reference",
+      "provenance": {
+        "kind": "computed",
+        "source_file": "viper_rover.step",
+        "source_field": "geometry",
+        "source_value": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T012459Z/RegolithRover.usdc",
+        "source_unit": "—",
+        "recorded_at": "2026-12-25T01:24:59Z"
+      }
+    }
+  ]
+}
