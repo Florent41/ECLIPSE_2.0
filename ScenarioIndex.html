@@ -3342,7 +3342,7 @@ let nodeCounter = 0;
 
   function getSysmlPartData(nodeId) {
     const part = sysmlPartsCache[nodeId] || window._lastGraphData?.parts?.[nodeId] || sysmlModuleCatalog.parts[nodeId] || {};
-    // A library model chosen in "2. Mission Network Activation" replaces the SysML values of its type.
+    // A library model chosen in 4.2 Phase 0 (Model Selection) replaces the SysML values of its type.
     const selected = typeof getSelectedLibraryModel === 'function' ? getSelectedLibraryModel(nodeId) : null;
     if (!selected) return part;
     return {
@@ -3523,7 +3523,7 @@ function buildAssemblyTreeFromActiveSystems() {
             ${SCENARIO_MODULE_CLASSES.map(className => `<option value="${className}" ${className === moduleClass ? 'selected' : ''}>${className}</option>`).join('')}
           </select>
         </label>
-        <div class="sys-library">${typeof renderLibraryModelPicker === 'function' ? renderLibraryModelPicker(sys.id) : ''}</div>
+        <div class="sys-library">${typeof renderLibraryModelSummary === 'function' ? renderLibraryModelSummary(sys.id) : ''}</div>
       `;
       wrap.appendChild(card);
     });
@@ -3540,6 +3540,7 @@ function buildAssemblyTreeFromActiveSystems() {
     }
     updatePowerModeStatus();
     updateTopMetrics();
+    if (typeof renderLibraryModelSelectionPanel === 'function') renderLibraryModelSelectionPanel();
   }
 
 function buildActiveGraphDataFromSystems(baseData = window._lastGraphData || {}) {
@@ -4200,6 +4201,11 @@ iframe{
 
     <!-- Phase tabs -->
     <div style="display:flex;gap:0;margin-bottom:14px;border-bottom:1px solid var(--border);">
+      <button id="up42Phase0" onclick="setPlacementPhase('models')"
+        style="padding:8px 18px;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;
+        color:var(--text3);border-bottom:2px solid transparent;">
+        Phase 0 — Model Selection
+      </button>
       <button id="up42PhaseA" onclick="setPlacementPhase('place')"
         style="padding:8px 18px;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;
         color:var(--accent);border-bottom:2px solid var(--accent);">
@@ -4222,7 +4228,21 @@ iframe{
       </button>
     </div>
 
-    <div style="display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;align-items:stretch;min-height:560px;">
+    <!-- Phase 0: one library model per active module type (moved here from section 2) -->
+    <div id="up42ModelPanel" class="model-select" style="display:none;">
+      <div class="model-select__head">
+        <div>
+          <div class="model-select__title">Choose a library model for each active module</div>
+          <div class="model-select__hint">The DES takes each module's values from its model only. Modules are activated in
+            2. Network Activation; counts, placement and routes are set in the next phases, and the checks below use them.
+            Browse every stored model with <b>Library</b> in the top bar.</div>
+        </div>
+        <div class="model-select__count" id="up42ModelCount"></div>
+      </div>
+      <div class="model-select__grid" id="up42ModelGrid"></div>
+    </div>
+
+    <div id="up42Workspace" style="display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;align-items:stretch;min-height:560px;">
 
       <!-- LEFT: Module list -->
       <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-self:stretch;">
@@ -5643,7 +5663,7 @@ function initUp42() {
 }
 
 function resizeUp42Canvas() {
-  if (!up42Canvas) return;
+  if (!up42Canvas || up42Phase === 'models') return;
   const nextW = Math.max(1, Math.round(up42Canvas.offsetWidth));
   const nextH = Math.max(1, Math.round(up42Canvas.offsetHeight));
   if (up42Canvas.width === nextW && up42Canvas.height === nextH && up42W === nextW && up42H === nextH) return;
@@ -5657,7 +5677,7 @@ function resizeUp42Canvas() {
 }
 
 function ensureUp42CanvasSize() {
-  if (!up42Canvas) return false;
+  if (!up42Canvas || up42Phase === 'models') return false;
   const nextW = Math.max(1, Math.round(up42Canvas.offsetWidth));
   const nextH = Math.max(1, Math.round(up42Canvas.offsetHeight));
   if (nextW === up42W && nextH === up42H && up42Canvas.width === nextW && up42Canvas.height === nextH) return false;
@@ -8684,6 +8704,7 @@ function renderScenarioValidation() {
 function setPlacementPhase(phase) {
   up42Phase = phase;
   const phaseButtonIds = {
+    models: 'up42Phase0',
     place: 'up42PhaseA',
     routes: 'up42PhaseB',
     logic: 'up42PhaseC',
@@ -8696,6 +8717,15 @@ function setPlacementPhase(phase) {
     btn.style.color = active ? 'var(--accent)' : 'var(--text3)';
     btn.style.borderBottom = active ? '2px solid var(--accent)' : '2px solid transparent';
   });
+  // Phase 0 (model selection) replaces the map workspace with the model cards.
+  const modelPanel = document.getElementById('up42ModelPanel');
+  const workspace = document.getElementById('up42Workspace');
+  if (modelPanel) modelPanel.style.display = phase === 'models' ? 'block' : 'none';
+  if (workspace) workspace.style.display = phase === 'models' ? 'none' : 'grid';
+  if (phase === 'models') {
+    if (typeof renderLibraryModelSelectionPanel === 'function') renderLibraryModelSelectionPanel();
+    return;
+  }
   const routeCard = document.getElementById('up42RouteCard');
   if (routeCard) routeCard.style.display = (phase==='routes' || phase==='logic' || phase==='validate')?'block':'none';
   updateUp42PhaseSidebar();
@@ -15447,7 +15477,7 @@ let up42MoonImg = null;
       const selected = getSelectedLibraryModel(moduleType);
       if (!selected) {
         return [getLibraryModelsForType(moduleType).length
-          ? `${moduleType}: choose a library model.`
+          ? `${moduleType}: choose a library model (4. Urban Planning, Step 4.2, Phase 0).`
           : `${moduleType}: no library model of this type yet. Submit one to the library.`];
       }
       const values = selected.entry?.values || {};
@@ -15486,6 +15516,52 @@ let up42MoonImg = null;
 
   function shortProviderName(provider) {
     return String(provider || '').replace(/\s*\(.*\)\s*$/, '');
+  }
+
+  // Section 2 cards show the chosen model read-only; the choice is made in 4.2, Phase 0.
+  function renderLibraryModelSummary(moduleType) {
+    const go = `<button type="button" class="sys-library__go" onclick="event.stopPropagation();openModelSelectionPhase()">choose in 4.2</button>`;
+    if (libraryIndexStatus === 'idle' || libraryIndexStatus === 'loading') return 'Model: library loading…';
+    const selected = getSelectedLibraryModel(moduleType);
+    if (selected) {
+      return `<span data-library-model-summary="${escapeHtml(moduleType)}">Model: <b style="color:var(--text2);">${escapeHtml(selected.model.model_name)}</b> · ${escapeHtml(shortProviderName(selected.model.provider))} · ${escapeHtml(selected.entry.version)} · ${go}</span>`;
+    }
+    const count = getLibraryModelsForType(moduleType).length;
+    return count
+      ? `<span data-library-model-summary="${escapeHtml(moduleType)}" style="color:#ffd166;">Model: none chosen (${count} in the library) · ${go}</span>`
+      : `<span data-library-model-summary="${escapeHtml(moduleType)}" style="color:#ff7a8a;">Model: no ${escapeHtml(moduleType)} model in the library yet</span>`;
+  }
+
+  // 4.2 Phase 0: one card per active module type, with the library model picker and its checks.
+  function renderLibraryModelSelectionPanel() {
+    const grid = document.getElementById('up42ModelGrid');
+    if (!grid) return;
+    const active = (typeof systems !== 'undefined' ? systems : []).filter(sys => sys.active);
+    const countEl = document.getElementById('up42ModelCount');
+    const chosen = active.filter(sys => getSelectedLibraryModel(sys.id)).length;
+    if (countEl) countEl.innerHTML = active.length ? `<b>${chosen}</b> / ${active.length} modules with a model` : '';
+    if (!active.length) {
+      grid.innerHTML = '<div class="model-select__empty">Run Graph and activate modules in 2. Network Activation first.</div>';
+      return;
+    }
+    grid.innerHTML = active.map(sys => {
+      const moduleClass = typeof getModuleClass === 'function' ? getModuleClass(sys.id) : '';
+      const color = typeof moduleClassStyle === 'function' ? moduleClassStyle(moduleClass).color : 'var(--accent)';
+      const icon = typeof moduleClassIconSvg === 'function' ? moduleClassIconSvg(moduleClass) : '';
+      const done = !!getSelectedLibraryModel(sys.id);
+      return `<div class="model-card${done ? ' is-chosen' : ''}" data-model-card="${escapeHtml(sys.id)}" style="--cls:${color};">
+          <div class="model-card__head"><span class="model-card__icon">${icon}</span>
+            <div><div class="model-card__name">${escapeHtml(sys.name)}</div><div class="model-card__meta">${escapeHtml(moduleClass)}</div></div>
+            <span class="model-card__state">${done ? 'Model chosen' : 'Choose a model'}</span></div>
+          ${renderLibraryModelPicker(sys.id)}
+        </div>`;
+    }).join('');
+  }
+
+  function openModelSelectionPhase() {
+    if (typeof showUpTab === 'function') showUpTab(2);
+    if (typeof setPlacementPhase === 'function') setPlacementPhase('models');
+    document.getElementById('urban-planning')?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
   function renderLibraryModelPicker(moduleType) {
@@ -18800,6 +18876,33 @@ window.addEventListener('load', () => {
   .lib-detail__grid dd { margin: 0; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; }
   .lib-status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; border: 1px solid currentColor; }
   .lib-flag { color: #ffd166; }
+
+  /* 4.2 Phase 0: model selection cards */
+  .model-select__head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+  .model-select__title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .model-select__hint { font-size: 10.5px; line-height: 1.55; color: var(--text3); max-width: 90ch; }
+  .model-select__count { margin-left: auto; white-space: nowrap; font-size: 11px; color: var(--text3); }
+  .model-select__count b { color: var(--text); }
+  .model-select__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+  .model-select__empty { padding: 30px; text-align: center; font-size: 11px; color: var(--text3); border: 1px dashed var(--border2); border-radius: 12px; }
+  .model-card {
+    min-width: 0; padding: 12px 14px; border-radius: 12px; overflow-wrap: anywhere;
+    background: var(--panel, rgba(9, 20, 36, 0.86)); border: 1px solid color-mix(in srgb, var(--cls) 35%, transparent);
+    border-left: 3px solid var(--cls);
+  }
+  .model-card__head { display: flex; align-items: center; gap: 10px; }
+  .model-card__icon { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--cls); background: color-mix(in srgb, var(--cls) 14%, transparent); }
+  .model-card__icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .model-card > :not(.model-card__head) { font-size: 9.5px; line-height: 1.45; color: var(--text3); }
+  .model-card__head { margin-bottom: 2px; }
+  .model-card__name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .model-card__meta { font-size: 10px; color: var(--text3); }
+  .model-card__state { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.45); }
+  .model-card.is-chosen .model-card__state { color: #7ee0b1; border-color: rgba(126, 224, 177, 0.45); }
+  .sys-library__go {
+    padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--accent, #00d4ff);
+    text-decoration: underline; text-underline-offset: 2px;
+  }
 </style>
 <div class="lib-browser" id="libraryBrowser" hidden role="dialog" aria-modal="true" aria-labelledby="libraryBrowserTitle">
   <div class="lib-browser__backdrop" data-lib-close></div>

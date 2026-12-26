@@ -131,6 +131,15 @@ Submitting a system to the library should take, in one go, its SysML attribute v
 - **Bug found by that run, fixed in 341dc6b:** with a Y- or X-up CAD the centre of mass stayed in the source frame (z 0.25 m for a 2.45 m rover) because the converters measure before baking the up-axis rotation into the USD. `_build_sysml_attributes` now turns it first; the per-scenario CAD step had the same bug. Test `test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass`.
 - **Not checked:** the page section in a browser (upload, dispatch from the page, reading `result.json`); the corrected centre of mass on GitHub Actions (checked locally with a Y-up STL).
 
+## Model choice moved to 4.2, Phase 0 (Dec 26)
+
+User decision (Dec 26): the library model of each module type is chosen in **4. Urban Planning → Step 4.2 Mission Scenario Builder**, in a new first tab **Phase 0 — Model Selection**, not in 2. Network Activation. Reasons: step 3 of the target pipeline comes after the scenario is built, the rate checks depend on counts and routes set in 4.2, and per-instance choice will need the instances that only exist there.
+
+- **Phase 0:** one card per active module (`renderLibraryModelSelectionPanel`) with the same picker, model values, compatibility and static requirements as before (`renderLibraryModelPicker`), and a count of modules with a model. The phase hides the map workspace (`#up42Workspace`); the map is not resized while hidden.
+- **Section 2 cards:** a read-only line `Model: <name> · <provider> · <version> · choose in 4.2` (`renderLibraryModelSummary`), whose link opens Phase 0.
+- **Unchanged:** the choice is stored in `up42Scenario.libraryModelSelections` and saved with the scenario. Run DES is still refused without a complete model, the controls fed by model values are still locked, and the chosen models are still sent to the workflow. The Run DES message now says where to choose.
+- **Checked:** `tests/test_library_page.py`. The real page was rendered in headless Edge with the ISRU_Mission graph: 8 cards, "8 / 8 modules with a model", section 2 lines correct. **Not checked:** the live page.
+
 ## Library browser (Dec 25)
 
 A **Library** button in the top bar (after "6 Simulator") opens a read-only side panel. It shows the library as a tree that follows the "Model library" slide: Modules → module type → model (name, provider, version) → Performances / CAD / Part / Ports / Flows / Requirements → attribute.

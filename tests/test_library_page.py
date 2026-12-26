@@ -54,10 +54,31 @@ class PageTests(unittest.TestCase):
         self.assertIn("getSelectedLibraryModel(nodeId)", overlay)
         self.assertIn("libraryModel: selected.ref", overlay)
 
-    def test_network_activation_cards_offer_the_models(self):
-        self.assertIn("renderLibraryModelPicker(sys.id)", PAGE)
+    def test_models_are_chosen_in_the_scenario_builder(self):
+        # 4.2 Mission Scenario Builder, Phase 0: one card per active module with the picker.
+        self.assertIn('id="up42Phase0" onclick="setPlacementPhase(\'models\')"', PAGE)
+        self.assertIn('id="up42ModelPanel"', PAGE)
+        panel = re.search(r"function renderLibraryModelSelectionPanel\(\) \{(.*?)\n  \}", PAGE, re.S).group(1)
+        self.assertIn("renderLibraryModelPicker(sys.id)", panel)
+        self.assertIn("filter(sys => sys.active)", panel)
+        phases = re.search(r"function setPlacementPhase\(phase\) \{(.*?)\n\}", PAGE, re.S).group(1)
+        self.assertIn("models: 'up42Phase0'", phases)
+        self.assertIn("renderLibraryModelSelectionPanel()", phases)
         self.assertIn("setLibraryModelSelection('${jsString(moduleType)}',this.value)", PAGE)
         self.assertIn("up42Scenario.libraryModelSelections", PAGE)
+
+    def test_network_activation_cards_only_show_the_model(self):
+        cards = re.search(r"function renderSystems\(\) \{(.*?)\n  \}", PAGE, re.S).group(1)
+        self.assertIn("renderLibraryModelSummary(sys.id)", cards)
+        self.assertNotIn("renderLibraryModelPicker", cards)
+        summary = re.search(r"function renderLibraryModelSummary\(moduleType\) \{(.*?)\n  \}", PAGE, re.S).group(1)
+        self.assertNotIn("<select", summary)
+        self.assertIn("openModelSelectionPhase()", summary)
+
+    def test_map_is_not_resized_while_phase_zero_hides_it(self):
+        for name in ("resizeUp42Canvas", "ensureUp42CanvasSize"):
+            body = re.search(rf"function {name}\(\) \{{(.*?)\n\}}", PAGE, re.S).group(1)
+            self.assertIn("up42Phase === 'models'", body)
 
     def test_run_des_sends_the_choice(self):
         self.assertIn("const libraryModelsForRun = getLibraryModelsForRun(activeNodes);", PAGE)
