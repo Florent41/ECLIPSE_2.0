@@ -75,10 +75,12 @@ class PageTests(unittest.TestCase):
         self.assertNotIn("<select", summary)
         self.assertIn("openModelSelectionPhase()", summary)
 
-    def test_map_is_not_resized_while_phase_zero_hides_it(self):
-        for name in ("resizeUp42Canvas", "ensureUp42CanvasSize"):
-            body = re.search(rf"function {name}\(\) \{{(.*?)\n\}}", PAGE, re.S).group(1)
-            self.assertIn("up42Phase === 'models'", body)
+    def test_phase_zero_opens_first_and_keeps_the_map_laid_out(self):
+        self.assertIn("let up42Phase         = 'models';", PAGE)
+        self.assertIn('<div id="up42Workspace" class="is-parked"', PAGE)
+        self.assertIn("workspace.classList.toggle('is-parked', phase === 'models')", PAGE)
+        # Hidden with visibility, not display: the map canvas keeps its size.
+        self.assertIn("#up42Workspace.is-parked { visibility: hidden;", PAGE)
 
     def test_run_des_sends_the_choice(self):
         self.assertIn("const libraryModelsForRun = getLibraryModelsForRun(activeNodes);", PAGE)

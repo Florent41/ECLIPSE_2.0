@@ -4197,18 +4197,18 @@ iframe{
   </div>
 
   <!-- ── 4.2 ──────────────────────────────────────────────────────── -->
-  <div id="upPanel2" style="display:none;">
+  <div id="upPanel2" style="display:none;position:relative;">
 
     <!-- Phase tabs -->
     <div style="display:flex;gap:0;margin-bottom:14px;border-bottom:1px solid var(--border);">
       <button id="up42Phase0" onclick="setPlacementPhase('models')"
         style="padding:8px 18px;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;
-        color:var(--text3);border-bottom:2px solid transparent;">
+        color:var(--accent);border-bottom:2px solid var(--accent);">
         Phase 0 — Model Selection
       </button>
       <button id="up42PhaseA" onclick="setPlacementPhase('place')"
         style="padding:8px 18px;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;
-        color:var(--accent);border-bottom:2px solid var(--accent);">
+        color:var(--text3);border-bottom:2px solid transparent;">
         Phase 1 — Asset Instancing & Placement
       </button>
       <button id="up42PhaseB" onclick="setPlacementPhase('routes')"
@@ -4229,7 +4229,7 @@ iframe{
     </div>
 
     <!-- Phase 0: one library model per active module type (moved here from section 2) -->
-    <div id="up42ModelPanel" class="model-select" style="display:none;">
+    <div id="up42ModelPanel" class="model-select">
       <div class="model-select__head">
         <div>
           <div class="model-select__title">Choose a library model for each active module</div>
@@ -4242,7 +4242,7 @@ iframe{
       <div class="model-select__grid" id="up42ModelGrid"></div>
     </div>
 
-    <div id="up42Workspace" style="display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;align-items:stretch;min-height:560px;">
+    <div id="up42Workspace" class="is-parked" style="display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;align-items:stretch;min-height:560px;">
 
       <!-- LEFT: Module list -->
       <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-self:stretch;">
@@ -4997,7 +4997,7 @@ let up42Canvas, up42Ctx, up42W, up42H;
 const KM_PER_PX       = 0.005; // 5m/px — ~3.5km canvas width
 const UP42_MAX_ROUTE_SLOPE = 15;
 let up42ActiveModule  = null;
-let up42Phase         = 'place';
+let up42Phase         = 'models'; // Phase 0 (Model Selection) opens first
 let up42Placements    = {};
 let up42Orientations  = {};
 let up42Routes        = [];
@@ -5663,7 +5663,7 @@ function initUp42() {
 }
 
 function resizeUp42Canvas() {
-  if (!up42Canvas || up42Phase === 'models') return;
+  if (!up42Canvas) return;
   const nextW = Math.max(1, Math.round(up42Canvas.offsetWidth));
   const nextH = Math.max(1, Math.round(up42Canvas.offsetHeight));
   if (up42Canvas.width === nextW && up42Canvas.height === nextH && up42W === nextW && up42H === nextH) return;
@@ -5677,7 +5677,7 @@ function resizeUp42Canvas() {
 }
 
 function ensureUp42CanvasSize() {
-  if (!up42Canvas || up42Phase === 'models') return false;
+  if (!up42Canvas) return false;
   const nextW = Math.max(1, Math.round(up42Canvas.offsetWidth));
   const nextH = Math.max(1, Math.round(up42Canvas.offsetHeight));
   if (nextW === up42W && nextH === up42H && up42Canvas.width === nextW && up42Canvas.height === nextH) return false;
@@ -5767,7 +5767,7 @@ function resetUp42PlacementsForSiteChange() {
   clearUp42DesDistances();
   clearUp42RouteStats();
   resetUp42View();
-  setPlacementPhase('place');
+  setPlacementPhase('models');
   generateSyntheticTerrain();
   renderUp42ModuleList();
   updateUp42InfoCard();
@@ -8720,8 +8720,9 @@ function setPlacementPhase(phase) {
   // Phase 0 (model selection) replaces the map workspace with the model cards.
   const modelPanel = document.getElementById('up42ModelPanel');
   const workspace = document.getElementById('up42Workspace');
+  // The map stays laid out (hidden, same size) so placement and scenario loading keep working.
   if (modelPanel) modelPanel.style.display = phase === 'models' ? 'block' : 'none';
-  if (workspace) workspace.style.display = phase === 'models' ? 'none' : 'grid';
+  if (workspace) workspace.classList.toggle('is-parked', phase === 'models');
   if (phase === 'models') {
     if (typeof renderLibraryModelSelectionPanel === 'function') renderLibraryModelSelectionPanel();
     return;
@@ -18877,7 +18878,9 @@ window.addEventListener('load', () => {
   .lib-status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; border: 1px solid currentColor; }
   .lib-flag { color: #ffd166; }
 
-  /* 4.2 Phase 0: model selection cards */
+  /* 4.2 Phase 0: model selection cards; the map workspace is parked behind, hidden but laid out */
+  #up42Workspace.is-parked { visibility: hidden; pointer-events: none; position: absolute; left: 0; right: 0; top: 0; }
+  .model-select { min-height: 560px; }
   .model-select__head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
   .model-select__title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
   .model-select__hint { font-size: 10.5px; line-height: 1.55; color: var(--text3); max-width: 90ch; }
