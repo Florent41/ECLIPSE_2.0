@@ -252,6 +252,27 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → LaunchLandingZone")], "uncertain")
         self.assertEqual(statuses[("ports", "LOX ports: SolarPowerSystem → HabitationModule")], "mismatch")
 
+    def test_same_unconnected_checks(self):
+        """Ports plan step 6: in ports no link feeds are flagged with their possible suppliers, in both engines."""
+        data = mission()
+        logic = copy.deepcopy(data["scenario_logic"])
+        logic["sysml_interfaces"] = [i for i in logic["sysml_interfaces"] if i["id"] != "sysml_interface_5"]
+        logic["resource_routes"] = [r for r in logic["resource_routes"]
+                                    if not (r.get("to") == "ISRUPlant_2" and r.get("flow") == "Regolith")]
+        parts = {p["name"]: p for p in data["parts"]}
+        out = self.run_engine(logic, parts, MODELS, [], list(MODELS))
+        python = check_network(network_from_scenario_logic(logic, MODELS, parts=parts))
+        key = lambda c: (c["kind"], c["title"], tuple(c["links"]))
+        expected = sorted((c.to_dict() for c in python.checks), key=key)
+        actual = sorted(out["report"]["checks"], key=key)
+        self.assertEqual([(c["title"], c["status"], c["reason"], c["notes"]) for c in actual],
+                         [(c["title"], c["status"], c["reason"], c["notes"]) for c in expected])
+        unconnected = {c["title"]: c["reason"] for c in expected if c["status"] == "unconnected"}
+        self.assertIn("Regolith need: ISRUPlant_2 is not connected", unconnected)
+        self.assertIn("carried by RegolithRover", unconnected["Regolith need: ISRUPlant_2 is not connected"])
+        power = [r for t, r in unconnected.items() if t.startswith("Power need: ISRUExcavation")]
+        self.assertTrue(power and all("possible suppliers: SolarPowerSystem" in r for r in power))
+
     def test_same_checks_and_requirement_results(self):
         data = mission()
         logic = copy.deepcopy(data["scenario_logic"])

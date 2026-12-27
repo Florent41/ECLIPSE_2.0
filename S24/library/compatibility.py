@@ -22,6 +22,8 @@ Each check gets a status, worst first:
                    wrong way, or the two ends' ranges of a shared property
                    (voltage, flows.json) do not overlap
     insufficient   even the best supply is below the lowest need
+    unconnected    a module has an in port of a flow and no link brings that flow
+                   to it; the check lists the modules that could supply it
     uncertain      supply and need ranges overlap
     unrated        not enough values to compute a rate
     surplus        supply is more than twice the need (oversized)
@@ -59,7 +61,7 @@ from S24.library.units import convertible, factor
 
 RULES_FILE = "flow_rates.json"
 FLOWS_FILE = "flows.json"
-STATUSES = ("missing_port", "mismatch", "insufficient", "uncertain", "unrated", "surplus", "compatible")
+STATUSES = ("missing_port", "mismatch", "insufficient", "unconnected", "uncertain", "unrated", "surplus", "compatible")
 FAILING = {"missing_port", "mismatch", "insufficient"}  # the command line fails on these (exit code 2)
 # Target pipeline, design point 2: block only when the link cannot physically exist; a rate
 # gap is flagged, since the DES measures it. The web page and Run DES block on these.
@@ -548,6 +550,43 @@ def _property_checks(network: Network, link: Link, flows: dict) -> List[Check]:
     return checks
 
 
+def _unconnected_checks(network: Network) -> List[Check]:
+    """In ports no link feeds (ports plan, step 6): flagged, with the modules that could supply the flow.
+
+    Only in-only ports count (in/out rover ports are carriers). A flow is fed when a link of that
+    flow ends at the module (direct link or rover route). Possible suppliers: the other modules
+    with an out port of the flow, aimed at this module's type or at no type. Nothing is added to
+    the network: the user draws the link.
+    """
+    fed = {(link.destination, link.flow.lower()) for link in network.links}
+    checks = []
+    for node_id, node in sorted(network.nodes.items()):
+        needs: Dict[str, List[str]] = {}
+        for port in node.ports or []:
+            if port.directions == frozenset({"in"}):
+                needs.setdefault(port.flow, []).append(port.name)
+        for flow, names in sorted(needs.items()):
+            if (node_id, flow.lower()) in fed:
+                continue
+            same = lambda other, direction: [q for q in other.ports or []
+                                             if q.flow.lower() == flow.lower() and q.directions == direction]
+            suppliers = sorted(other_id for other_id, other in network.nodes.items() if other_id != node_id
+                               and any(not q.to_type or q.to_type == node.module_type
+                                       for q in same(other, frozenset({"out"}))))
+            carriers = sorted({other.module_type for other in network.nodes.values()
+                               if same(other, frozenset({"in", "out"}))})
+            reason = (f"{node_id} ({node.module_type}) has a {flow} in port ({', '.join(sorted(names))}) "
+                      f"and no link brings {flow} to it; "
+                      + (f"possible suppliers: {', '.join(suppliers)}" if suppliers
+                         else f"no placed module supplies {flow}"))
+            if carriers:
+                reason += f" (carried by {', '.join(carriers)})"
+            checks.append(Check("link", flow, [], [node_id], "unconnected",
+                                f"{flow} need: {node_id} is not connected", reason,
+                                notes=[f"possible supplier: {s}" for s in suppliers]))
+    return checks
+
+
 def _rate_check(kind_title, flow, links, nodes, supply: Optional[Rate], need: Optional[Rate],
                 missing: List[str], notes: List[str], surplus_ratio: float) -> Check:
     if supply is None or need is None:
@@ -606,6 +645,7 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
     checks = [_port_check(network, link) for link in network.links]
     for link in network.links:
         checks.extend(_property_checks(network, link, flows))
+    checks.extend(_unconnected_checks(network))
     nodes = network.nodes
 
     # Shared (direct) links: sum of supplies against sum of needs.
@@ -883,7 +923,7 @@ def network_from_blueprint(blueprint, *, root: Optional[Path] = None) -> Network
 # --------------------------------------------------------------------------- CLI
 
 
-_MARK = {"missing_port": "✗", "mismatch": "✗", "insufficient": "✗", "uncertain": "?", "unrated": "·",
+_MARK = {"missing_port": "✗", "mismatch": "✗", "insufficient": "✗", "unconnected": "○", "uncertain": "?", "unrated": "·",
          "surplus": "+", "compatible": "✓"}
 
 

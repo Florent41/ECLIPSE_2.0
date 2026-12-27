@@ -178,7 +178,9 @@ models, the SysML interfaces (power) and the operational routes (rover, distance
 Status of each check, worst first: `missing_port`, `mismatch` (a port named by the link carries
 another flow or goes the wrong way, a module has ports of the flow but none in the needed direction,
 or the two ends' ranges of a shared property such as voltage do not overlap), `insufficient`,
-`uncertain` (ranges overlap, or some modules have no rate), `unrated` (values missing), `surplus`
+`unconnected` (a module has an in port of a flow and no link brings that flow to it; the reason
+lists the placed modules that could supply it, and the rover type that carries it if any; nothing is
+added to the network), `uncertain` (ranges overlap, or some modules have no rate), `unrated` (values missing), `surplus`
 (supply ≥ 2× need), `compatible`. `missing_port` and `mismatch` block Run DES (`BLOCKING`); the
 command line also fails on `insufficient`.
 

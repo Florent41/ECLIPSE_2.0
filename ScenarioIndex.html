@@ -14856,7 +14856,8 @@ let up42MoonImg = null;
   // the command line and Run DES report. Rate rules and ports per type come from the library
   // index ("compatibility"). tests/test_library_page_checks.py runs this block in Edge and
   // compares it with the Python. Nothing here reads or changes the page state.
-  const COMPAT_STATUSES = ['missing_port', 'mismatch', 'insufficient', 'uncertain', 'unrated', 'surplus', 'compatible'];
+  const COMPAT_STATUSES = ['missing_port', 'mismatch', 'insufficient', 'unconnected', 'uncertain', 'unrated', 'surplus',
+    'compatible'];
   const COMPAT_PORT_RE = /_([A-Za-z0-9]+?)Port(InOut|In|Out)(?:To(\w+))?$/;
 
   function compatParseExpression(source) {
@@ -15141,6 +15142,40 @@ let up42MoonImg = null;
     });
   }
 
+  // In ports no link feeds (ports plan, step 6): flagged with the modules that could supply the flow.
+  // Mirrors _unconnected_checks in compatibility.py. Nothing is added to the network.
+  function compatUnconnectedChecks(network) {
+    const sameDirections = (port, wanted) => port.directions.length === wanted.length
+      && wanted.every(item => port.directions.includes(item));
+    const fed = new Set(network.links.map(link => `${link.destination}\u0000${String(link.flow).toLowerCase()}`));
+    const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+    const checks = [];
+    Object.keys(network.nodes).sort(byName).forEach(nodeId => {
+      const node = network.nodes[nodeId];
+      const needs = new Map();
+      (node.ports || []).forEach(port => {
+        if (sameDirections(port, ['in'])) needs.set(port.flow, [...(needs.get(port.flow) || []), port.name]);
+      });
+      [...needs.keys()].sort(byName).forEach(flow => {
+        if (fed.has(`${nodeId}\u0000${flow.toLowerCase()}`)) return;
+        const same = (other, wanted) => (other.ports || []).filter(q => q.flow.toLowerCase() === flow.toLowerCase()
+          && sameDirections(q, wanted));
+        const suppliers = Object.keys(network.nodes).filter(otherId => otherId !== nodeId
+          && same(network.nodes[otherId], ['out']).some(q => !q.to_type || q.to_type === node.type)).sort(byName);
+        const carriers = [...new Set(Object.values(network.nodes)
+          .filter(other => same(other, ['in', 'out']).length).map(other => other.type))].sort(byName);
+        let reason = `${nodeId} (${node.type}) has a ${flow} in port (${[...needs.get(flow)].sort(byName).join(', ')}) `
+          + `and no link brings ${flow} to it; `
+          + (suppliers.length ? `possible suppliers: ${suppliers.join(', ')}` : `no placed module supplies ${flow}`);
+        if (carriers.length) reason += ` (carried by ${carriers.join(', ')})`;
+        checks.push({kind: 'link', flow, links: [], nodes: [nodeId], status: 'unconnected',
+          title: `${flow} need: ${nodeId} is not connected`, reason, supply: null, need: null, unit: '',
+          notes: suppliers.map(id => `possible supplier: ${id}`)});
+      });
+    });
+    return checks;
+  }
+
   function compatMarginText(status, supply, need, unit) {
     if (status === 'insufficient') {
       const share = need.lo ? ` (${Math.round(supply.hi / need.lo * 100)}% of the need)` : '';
@@ -15291,6 +15326,7 @@ let up42MoonImg = null;
     const nodes = network.nodes;
     const checks = network.links.map(link => compatPortCheck(nodes, link));
     network.links.forEach(link => checks.push(...compatPropertyChecks(nodes, link, flows)));
+    checks.push(...compatUnconnectedChecks(network));
     const direct = network.links.filter(link => !link.carrier);
     [...new Set(direct.map(link => link.flow))].sort().forEach(flow => {
       compatSharedGroups(direct.filter(link => link.flow === flow)).forEach(group => {
@@ -15465,6 +15501,7 @@ let up42MoonImg = null;
   const COMPAT_STYLE = {
     missing_port: {color: '#ff7a8a', label: 'Blocks Run DES'},
     mismatch: {color: '#ff7a8a', label: 'Incompatible: blocks Run DES'},
+    unconnected: {color: '#ffd166', label: 'Not connected'},
     insufficient: {color: '#ff7a8a', label: 'Short of the need'},
     uncertain: {color: '#ffd166', label: 'Uncertain'},
     unrated: {color: 'var(--text3)', label: 'Not rated'},
