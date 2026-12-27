@@ -37,7 +37,7 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/HabitationModule_geom.usda";
             attribute material = "assets/mtl/steel.usda";
             port Habitation_PowerPortIn {
-                in item PowerIn;
+                in item PowerIn : Power;
             }
             satisfy requirement habitatPowerTest :> LSP1_8::LSP1_8_1;
             satisfy requirement habitatEnergyTest :> LSP1_8::LSP1_8_2;
@@ -100,17 +100,17 @@ package ECLIPSE_LSP1 {
             attribute electrolysisEnergyCoeff = 8.26;
             attribute liquefactionEnergyCoeff = 1.17;
             port ISRU_LOXPortOut {
-                out item LOXOut;
+                out item LOXOut : LOX;
             }
             port ISRU_PowerPortIn {
-                in item PowerIn;
+                in item PowerIn : Power;
             }
             satisfy requirement isruProductionRateTest :> 'ISRU Production Rate';
             satisfy requirement isruProcessingRateTest :> LSP1_1::LSP1_1_1;
             satisfy requirement loxProductionTest :> LSP1_1::LSP1_1_3;
             satisfy requirement energyConsumptionTest :> LSP1_1::LSP1_1_4;
             port ISRU_RegolithPortIn {
-                in item RegolithIn;
+                in item RegolithIn : Regolith;
             }
 
             // BEGIN AUTO CAD METADATA: ISRUPlant
@@ -157,7 +157,7 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/LaunchLandingZone_geom.usda";
             attribute material = "assets/mtl/steel.usda";
             port LaunchZone_PowerPortIn {
-                in item PowerIn;
+                in item PowerIn : Power;
             }
             satisfy requirement launchZonePowerTest :> LSP1_7::LSP1_7_1;
 
@@ -207,10 +207,10 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/Propellant_Depot_geom.usda";
             attribute materialRef = "Aluminum_2219_T87";
             port Propellant_LOXPortIn {
-                in item LOXIn;
+                in item LOXIn : LOX;
             }
             port Propellant_PowerPortIn {
-                in item PowerIn;
+                in item PowerIn : Power;
             }
 
             // BEGIN AUTO CAD METADATA: PropellantDepot
@@ -257,8 +257,8 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/Rover_geom.usda";
             attribute material = "assets/mtl/steel.usda";
             port LOXRover_LOXPortInOut {
-                out item LOXOut;
-                in item LOXIn;
+                out item LOXOut : LOX;
+                in item LOXIn : LOX;
             }
             satisfy requirement loxRoverCapacityTest :> LSP1_3::LSP1_3_1;
             satisfy requirement loxRoverBatteryTest :> LSP1_3::LSP1_3_2;
@@ -310,19 +310,19 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/SolarPowerSystem_geom.usda";
             attribute material = "assets/mtl/steel.usda";
             port Power_PowerPortOutToPropellantDepot {
-                out item PowerOut;
+                out item PowerOut : Power;
             }
             port Power_PowerPortOutToISRUPlant {
-                out item PowerOut;
+                out item PowerOut : Power;
             }
             port Power_PowerPortOutToHabitationModule {
-                out item PowerOut;
+                out item PowerOut : Power;
             }
             port Power_PowerPortOutToLaunchLandingZone {
-                out item PowerOut;
+                out item PowerOut : Power;
             }
             port Power_PowerPortOutToISRUExcavation {
-                out item PowerOut;
+                out item PowerOut : Power;
             }
             satisfy requirement solarPowerOutputTest :> LSP1_6::LSP1_6_1;
             satisfy requirement solarBatteryCapacityTest :> LSP1_6::LSP1_6_2;
@@ -374,8 +374,8 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/Rover_geom.usda";
             attribute material = "assets/mtl/steel.usda";
             port RegolithRover_RegolithPortInOut {
-                out item RegolithOut;
-                in item RegolithIn;
+                out item RegolithOut : Regolith;
+                in item RegolithIn : Regolith;
             }
             satisfy requirement regolithRoverCapacityTest :> LSP1_2::LSP1_2_1;
             satisfy requirement regolithRoverEnergyTest :> LSP1_2::LSP1_2_3;
@@ -430,10 +430,10 @@ package ECLIPSE_LSP1 {
             attribute geometry = "assets/geom/ISRUExcavation_geom.usda";
             attribute materialRef = "Aluminum_2219_T87";
             port Excavation_PowerPortIn {
-                in item PowerIn;
+                in item PowerIn : Power;
             }
             port Excavation_RegolithPortOut {
-                out item RegolithOut;
+                out item RegolithOut : Regolith;
             }
             satisfy requirement excavationEnergyCoeffTest :> LSP1_5::LSP1_5_2;
 
@@ -459,6 +459,18 @@ package ECLIPSE_LSP1 {
             // END AUTO CAD METADATA: ISRUExcavation
 
         }
+    }
+    // Flow types (ports plan, step 1): a port's type is its flow, e.g. in item PowerIn : Power;
+    // Rate units and shared properties (with their units) are in clean_database/library/flows.json.
+    item def Power {
+        attribute rate : Real;
+        attribute voltage : Real;
+    }
+    item def LOX {
+        attribute rate : Real;
+    }
+    item def Regolith {
+        attribute rate : Real;
     }
     interface def LOXMovement {
         end suppliedBy;

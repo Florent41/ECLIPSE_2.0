@@ -734,6 +734,28 @@
           "ratio": 1
         }
       ]
+    },
+    "flows": {
+      "Power": {
+        "description": "Electrical power.",
+        "rate_unit": "kW",
+        "properties": {
+          "voltage": {
+            "unit": "V",
+            "description": "Bus voltage. The supplier's range must cover the consumer's range."
+          }
+        }
+      },
+      "LOX": {
+        "description": "Liquid oxygen.",
+        "rate_unit": "kg/h",
+        "properties": {}
+      },
+      "Regolith": {
+        "description": "Excavated lunar regolith.",
+        "rate_unit": "kg/h",
+        "properties": {}
+      }
     }
   },
   "models": [

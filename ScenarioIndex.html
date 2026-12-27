@@ -14986,12 +14986,14 @@ let up42MoonImg = null;
     }
   }
 
-  function compatParsePort(name, directions) {
+  // The port's type (flow) wins over the flow in its name (ports plan, step 1).
+  function compatParsePort(name, directions, flow = '') {
     const match = COMPAT_PORT_RE.exec(String(name || ''));
-    if (!match) return null;
+    const given = [...new Set((directions || []).map(item => String(item).toLowerCase())
+      .filter(item => item === 'in' || item === 'out'))];
+    if (!match) return flow && given.length ? {name, flow, directions: given, to_type: ''} : null;
     const named = {InOut: ['in', 'out'], In: ['in'], Out: ['out']}[match[2]];
-    const given = (directions || []).map(item => String(item).toLowerCase()).filter(item => item === 'in' || item === 'out');
-    return {name, flow: match[1], directions: given.length ? [...new Set(given)] : named, to_type: match[3] || ''};
+    return {name, flow: flow || match[1], directions: given.length ? given : named, to_type: match[3] || ''};
   }
 
   function compatPortCheck(nodes, link) {
@@ -15281,7 +15283,7 @@ let up42MoonImg = null;
     instanceTypes.forEach((type, id) => {
       const part = parts?.[type] || {};
       const ports = (part.ports || []).length
-        ? part.ports.map(port => compatParsePort(port.name)).filter(Boolean)
+        ? part.ports.map(port => compatParsePort(port.name, port.direction, port.flow || '')).filter(Boolean)
         : (schemaPorts?.[type] || []).map(port => ({...port}));
       const model = models?.[type];
       nodes[id] = {id, type, values: {...(model?.values || {})}, ref: model?.ref || '', ports};

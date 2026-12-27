@@ -67,11 +67,16 @@ def build_part_json_representation(part: PartNode, *, namespace: str) -> Dict[st
 
     if getattr(part, "ports", None):
         for pname, pinfo in part.ports.items():
-            ports.append({
+            entry = {
                 "name": pname,
                 "direction": pinfo.get("direction", []),
                 "items": pinfo.get("items", []),
-            })
+            }
+            # Typed items (in item PowerIn : Power;) give the port its flow (ports plan, step 1).
+            types = sorted({t for t in pinfo.get("item_types", []) if t})
+            if len(types) == 1:
+                entry["flow"] = types[0]
+            ports.append(entry)
 
     return {
         "type": "Part",

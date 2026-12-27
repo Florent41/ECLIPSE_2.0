@@ -6,7 +6,9 @@ values) and links that carry a flow from one module to another, directly
 
 ports   the source has an out port for the flow, the destination an in port,
         the rover an in/out port (port names from the library schemas, or the
-        part's own ports in a mission JSON).
+        part's own ports in a mission JSON). A port's flow is its type (typed
+        item in the SysML, ``flow`` in the mission JSON), otherwise it is read
+        from the port name (``ISRU_LOXPortOut``). Flow types: flows.json.
 rates   what can arrive is compared with what is needed, from the rules in
         clean_database/library/flow_rates.json:
           - shared links (one solar array feeding several modules): the sum
@@ -53,6 +55,7 @@ from S24.library.schema import load_module_schema
 from S24.library.units import convertible, factor
 
 RULES_FILE = "flow_rates.json"
+FLOWS_FILE = "flows.json"
 STATUSES = ("missing_port", "insufficient", "uncertain", "unrated", "surplus", "compatible")
 FAILING = {"missing_port", "insufficient"}  # the command line fails on these (exit code 2)
 # Target pipeline, design point 2: block only when the link cannot physically exist; a rate
@@ -206,13 +209,28 @@ class Port:
     to_type: str = ""
 
 
-def parse_port(name: str, directions: Optional[Iterable[str]] = None) -> Optional[Port]:
+def parse_port(name: str, directions: Optional[Iterable[str]] = None, flow: str = "") -> Optional[Port]:
+    """A port from its name, its item directions and its type (flow).
+
+    The type wins over the flow in the name; without a type, the name must follow
+    ``<Module>_<Flow>Port<In|Out|InOut>[To<Type>]``.
+    """
     match = _PORT_RE.search(name)
-    if not match:
-        return None
-    named = {"InOut": {"in", "out"}, "In": {"in"}, "Out": {"out"}}[match.group("dir")]
     given = {str(d).lower() for d in (directions or ())} & {"in", "out"}
-    return Port(name, match.group("flow"), frozenset(given or named), match.group("to") or "")
+    if not match:
+        if not (flow and given):
+            return None
+        return Port(name, flow, frozenset(given))
+    named = {"InOut": {"in", "out"}, "In": {"in"}, "Out": {"out"}}[match.group("dir")]
+    return Port(name, flow or match.group("flow"), frozenset(given or named), match.group("to") or "")
+
+
+def load_flows(root: Optional[Path] = None) -> dict:
+    """Flow types (flows.json): name -> {rate_unit, properties, description}."""
+    path = library_root(root) / FLOWS_FILE
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("flows", {})
 
 
 def schema_ports(module_type: str, root: Optional[Path] = None) -> Optional[List[Port]]:
@@ -582,7 +600,7 @@ def network_from_mission(path, *, assignments: Optional[Dict[str, str]] = None,
         part = parts.get(module_type) or parts.get(node_id) or {}
         ports = None
         if part.get("ports"):
-            parsed = [parse_port(p.get("name", ""), p.get("direction")) for p in part["ports"]]
+            parsed = [parse_port(p.get("name", ""), p.get("direction"), p.get("flow") or "") for p in part["ports"]]
             ports = [p for p in parsed if p]
         else:
             ports = schema_ports(module_type, root)
@@ -644,7 +662,7 @@ def network_from_scenario_logic(logic: dict, models: Dict[str, str], *, parts: O
     def make_node(node_id, module_type):
         part = parts.get(module_type) or {}
         if part.get("ports"):
-            parsed = [parse_port(p.get("name", ""), p.get("direction")) for p in part["ports"]]
+            parsed = [parse_port(p.get("name", ""), p.get("direction"), p.get("flow") or "") for p in part["ports"]]
             ports = [p for p in parsed if p]
         else:
             ports = schema_ports(module_type, root)
@@ -688,7 +706,7 @@ def page_compatibility_data(root: Optional[Path] = None) -> dict:
     from S24.library.units import units_table
 
     return {"surplus_ratio": SURPLUS_RATIO, "blocking": sorted(BLOCKING), "rules": load_rules(root), "ports": ports,
-            "units": units_table(root).get("atoms", {})}
+            "units": units_table(root).get("atoms", {}), "flows": load_flows(root)}
 
 
 def _base_type(instance_id) -> str:

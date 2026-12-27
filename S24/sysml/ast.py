@@ -18,4 +18,6 @@ class Model:
     package_name: Optional[str] = None
     parts: Dict[str, PartNode] = field(default_factory=dict)
 
-    interfaces: List[Dict[str, str]] = field(default_factory=list)   
+    interfaces: List[Dict[str, str]] = field(default_factory=list)
+    # Flow types (item def Power { attribute rate : Real; ... }): name -> attribute names.
+    item_defs: Dict[str, List[str]] = field(default_factory=dict)   

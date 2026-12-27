@@ -139,6 +139,16 @@ A scenario assigns a model to a module instance or a rover:
 `python -X utf8 tools/compare_rover_models.py RegolithRover "maxCapacity >= 3000"` runs the same
 haul line once per matching rover model and prints trips, delivered mass and energy side by side.
 
+## Flow types (`flows.json`)
+
+A port's type is its flow. `flows.json` lists the flow types (Power, LOX, Regolith), each with the
+unit its rates are compared in (`rate_unit`: kW, kg/h) and the properties both ends of a link must
+share (`properties`, for now `voltage` in V on Power; checked from step 4 of `docs/PORTS_PLAN.md`).
+In the SysML template, each flow is an `item def` and each port item is typed by it
+(`in item PowerIn : Power;`); the JSON of a typed port carries `flow`. A port without a type keeps
+the flow read from its name (`ISRU_LOXPortOut`). Every rule of `flow_rates.json` is in its flow's
+unit (checked by `tests/test_library_flows.py`).
+
 ## Do connected modules fit together? (`S24/library/compatibility.py`)
 
 ```
