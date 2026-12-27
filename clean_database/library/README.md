@@ -175,9 +175,20 @@ models, the SysML interfaces (power) and the operational routes (rover, distance
   against the destination's need. Rates in different units are converted before they are
   compared or summed (`units.json`); units of different dimensions leave the check `unrated`.
 
-Status of each check, worst first: `missing_port`, `insufficient`, `uncertain` (ranges overlap, or
-some modules have no rate), `unrated` (values missing), `surplus` (supply ≥ 2× need),
-`compatible`. A mission fails on `missing_port` or `insufficient`. `--candidates` checks every
+Status of each check, worst first: `missing_port`, `mismatch` (a port named by the link carries
+another flow or goes the wrong way, a module has ports of the flow but none in the needed direction,
+or the two ends' ranges of a shared property such as voltage do not overlap), `insufficient`,
+`uncertain` (ranges overlap, or some modules have no rate), `unrated` (values missing), `surplus`
+(supply ≥ 2× need), `compatible`. `missing_port` and `mismatch` block Run DES (`BLOCKING`); the
+command line also fails on `insufficient`.
+
+**Ranges** (ports plan, step 4): `relation(A, B)` places range A against range B: `below`, `above`,
+`overlaps_low`, `overlaps_high`, `contains` (A covers B; equal ranges too) or `inside`. Rates (A =
+supply, B = need): below → `insufficient`; supply min ≥ need max → `compatible` or `surplus`;
+otherwise `uncertain`, with the position in the reason. Shared properties (A = what the
+supplier's port gives, B = what the consumer's port accepts, both declared as port values):
+`contains` → `compatible`, `below` / `above` → `mismatch`, otherwise `uncertain`. A property is
+checked only when both ends declare it, on direct links (not rover routes). `--candidates` checks every
 library model of a module's type in place and ranks them by how well they cover the tightest rate.
 
 Limits: rates are per link and do not propagate (a plant short of regolith still counts its full LOX

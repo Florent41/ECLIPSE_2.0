@@ -169,6 +169,7 @@
   "compatibility": {
     "surplus_ratio": 2.0,
     "blocking": [
+      "mismatch",
       "missing_port"
     ],
     "rules": {

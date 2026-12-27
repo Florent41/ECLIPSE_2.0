@@ -114,7 +114,9 @@ class ScenarioLogicNetworkTests(unittest.TestCase):
             self.assertEqual(errors, [])
             out = check_before_run(path, MISSION_SYSML, models)
         self.assertEqual(len(out["errors"]), 1)
-        self.assertIn("missing_port", out["errors"][0])
+        # The interface names Power ports for a LOX link: a mismatch (ports plan, step 4), which blocks too.
+        self.assertIn("mismatch", out["errors"][0])
+        self.assertIn("Habitation_PowerPortIn carries Power, the link carries LOX", out["errors"][0])
         self.assertTrue(any("Requirement not met: LSP1_2_1" in w for w in out["warnings"]))
 
     def test_check_before_run_on_isru_mission(self):
@@ -132,7 +134,7 @@ class PageAndWorkflowTextTests(unittest.TestCase):
     def test_page_shows_badges_and_feeds_the_validation(self):
         self.assertIn("${renderLibraryChecks(moduleType)}", self.page)
         self.assertIn("const checks = getLibraryCheckMessages();", self.page)
-        self.assertIn("const COMPAT_BLOCKING = new Set(['missing_port']);", self.page)
+        self.assertIn("const COMPAT_BLOCKING = new Set(['missing_port', 'mismatch']);", self.page)
         self.assertIn("loadScenarioRequirements(slug);", self.page)
         self.assertIn("requirements.json", self.page)
 
@@ -205,26 +207,38 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         return json.loads(html_lib.unescape(match.group(1)))
 
     def test_same_checks_with_port_values(self):
-        """Ports plan step 2: rates declared on the ISRU plant's ports win over the rules, in both engines."""
+        """Ports plan steps 2 and 4: declared rates win over the rules; voltages and port flows are
+        compared; both engines give the same checks."""
         from S24.library.compatibility import Interval
-        declared = {"ISRU_RegolithPortIn.rate": (1200, 1500), "ISRU_PowerPortIn.rate": (40, 60),
-                    "ISRU_LOXPortOut.rate": (90, 90)}
+        declared = {
+            "ISRUPlant": {"ISRU_RegolithPortIn.rate": (1200, 1500), "ISRU_PowerPortIn.rate": (40, 60),
+                          "ISRU_LOXPortOut.rate": (90, 90), "ISRU_PowerPortIn.voltage": (110, 130)},
+            "SolarPowerSystem": {"Power_PowerPortOutToISRUPlant.voltage": (100, 140),
+                                 "Power_PowerPortOutToHabitationModule.voltage": (100, 140),
+                                 "Power_PowerPortOutToLaunchLandingZone.voltage": (100, 140)},
+            "HabitationModule": {"Habitation_PowerPortIn.voltage": (200, 240)},       # no overlap: mismatch
+            "LaunchLandingZone": {"LaunchZone_PowerPortIn.voltage": (120, 160)},      # part overlap: uncertain
+        }
         index = json.loads(INDEX.read_text(encoding="utf-8"))
-        model_id, version = MODELS["ISRUPlant"].split("@")
-        entry = next(v for m in index["models"] if m["model_id"] == model_id for v in m["versions"]
-                     if v["version"] == version)
-        for name, (lo, hi) in declared.items():
-            entry["values"][name] = ({"value": lo, "value_min": None, "value_max": None} if lo == hi else
-                                     {"value": None, "value_min": lo, "value_max": hi}) | {"unit": "", "category": "ports_flows"}
+        for module_type, values in declared.items():
+            model_id, version = MODELS[module_type].split("@")
+            entry = next(v for m in index["models"] if m["model_id"] == model_id for v in m["versions"]
+                         if v["version"] == version)
+            for name, (lo, hi) in values.items():
+                entry["values"][name] = ({"value": lo, "value_min": None, "value_max": None} if lo == hi else
+                                         {"value": None, "value_min": lo, "value_max": hi}) | {"unit": "", "category": "ports_flows"}
         data = mission()
         logic = copy.deepcopy(data["scenario_logic"])
+        logic["sysml_interfaces"].append({   # a LOX link between Power ports: mismatch
+            "id": "bad", "flow": "LOX", "from_port": "Power_PowerPortOutToHabitationModule",
+            "to_port": "Habitation_PowerPortIn", "from_instances": ["SolarPowerSystem"],
+            "to_instances": ["HabitationModule"]})
         parts = {p["name"]: p for p in data["parts"]}
         out = self.run_engine(logic, parts, MODELS, [], list(MODELS), index=index)
 
         network = network_from_scenario_logic(logic, MODELS, parts=parts)
         for node in network.nodes.values():
-            if node.module_type == "ISRUPlant":
-                node.values.update({name: Interval(lo, hi) for name, (lo, hi) in declared.items()})
+            node.values.update({name: Interval(lo, hi) for name, (lo, hi) in declared.get(node.module_type, {}).items()})
         python = check_network(network)
         key = lambda c: (c["kind"], c["title"], tuple(c["links"]))
         expected = sorted((c.to_dict() for c in python.checks), key=key)
@@ -232,6 +246,11 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         self.assertEqual([(c["title"], c["status"], c["reason"]) for c in actual],
                          [(c["title"], c["status"], c["reason"]) for c in expected])
         self.assertTrue(any("declared on ISRU_RegolithPortIn" in note for c in expected for note in c["notes"]))
+        statuses = {(c["kind"], c["title"]): c["status"] for c in expected}
+        self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → ISRUPlant_1")], "compatible")
+        self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → HabitationModule")], "mismatch")
+        self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → LaunchLandingZone")], "uncertain")
+        self.assertEqual(statuses[("ports", "LOX ports: SolarPowerSystem → HabitationModule")], "mismatch")
 
     def test_same_checks_and_requirement_results(self):
         data = mission()

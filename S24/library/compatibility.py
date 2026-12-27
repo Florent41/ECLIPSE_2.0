@@ -18,6 +18,9 @@ rates   what can arrive is compared with what is needed, from the rules in
 
 Each check gets a status, worst first:
     missing_port   a port is missing for the flow
+    mismatch       the link cannot exist: a port carries another flow or goes the
+                   wrong way, or the two ends' ranges of a shared property
+                   (voltage, flows.json) do not overlap
     insufficient   even the best supply is below the lowest need
     uncertain      supply and need ranges overlap
     unrated        not enough values to compute a rate
@@ -56,11 +59,11 @@ from S24.library.units import convertible, factor
 
 RULES_FILE = "flow_rates.json"
 FLOWS_FILE = "flows.json"
-STATUSES = ("missing_port", "insufficient", "uncertain", "unrated", "surplus", "compatible")
-FAILING = {"missing_port", "insufficient"}  # the command line fails on these (exit code 2)
+STATUSES = ("missing_port", "mismatch", "insufficient", "uncertain", "unrated", "surplus", "compatible")
+FAILING = {"missing_port", "mismatch", "insufficient"}  # the command line fails on these (exit code 2)
 # Target pipeline, design point 2: block only when the link cannot physically exist; a rate
 # gap is flagged, since the DES measures it. The web page and Run DES block on these.
-BLOCKING = {"missing_port"}
+BLOCKING = {"missing_port", "mismatch"}
 SURPLUS_RATIO = 2.0  # supply at least this many times the need counts as surplus
 _PORT_RE = re.compile(r"_(?P<flow>[A-Za-z0-9]+?)Port(?P<dir>InOut|In|Out)(?:To(?P<to>\w+))?$")
 
@@ -292,6 +295,8 @@ class Link:
     destination: str
     carrier: str = ""
     distance_km: Optional[float] = None
+    source_port: str = ""       # port names at the two ends, when the link names them (SysML interface)
+    destination_port: str = ""
 
 
 @dataclass
@@ -403,20 +408,50 @@ def compare(supply: Interval, need: Interval, surplus_ratio: float = SURPLUS_RAT
     return "compatible"
 
 
+# Position of a range A against a range B (ports plan, step 4).
+RELATION_TEXT = {
+    "below": "entirely below",
+    "above": "entirely above",
+    "overlaps_low": "overlapping its low end",
+    "overlaps_high": "overlapping its high end",
+    "contains": "wider, covering it",
+    "inside": "narrower, inside it",
+}
+
+
+def relation(a: Interval, b: Interval) -> str:
+    """Where range ``a`` sits against range ``b``: below, above, overlaps_low,
+    overlaps_high, contains (a covers b, equal ranges included) or inside (a within b)."""
+    if a.hi < b.lo:
+        return "below"
+    if a.lo > b.hi:
+        return "above"
+    if a.lo <= b.lo and a.hi >= b.hi:
+        return "contains"
+    if a.lo >= b.lo and a.hi <= b.hi:
+        return "inside"
+    return "overlaps_low" if a.lo < b.lo else "overlaps_high"
+
+
 def _margin_text(status: str, supply: Interval, need: Interval, unit: str) -> str:
     if status == "insufficient":
         gap = need.lo - supply.hi
         share = f" ({supply.hi / need.lo:.0%} of the need)" if need.lo else ""
         return f"short by {_num(gap)} {unit}{share}"
     if status == "uncertain":
-        return "enough for part of the need range only"
+        return (f"enough for part of the need range only (supply range "
+                f"{RELATION_TEXT[relation(supply, need)]} the need range)")
     margin = supply.lo - need.hi
     share = f", {supply.lo / need.hi:.1f}× the need" if need.hi else ""
     return f"margin {_num(margin)} {unit}{share}"
 
 
+def _direction_word(directions) -> str:
+    return "in and out" if {"in", "out"} <= set(directions) else f"{next(iter(directions))} only"
+
+
 def _port_check(network: Network, link: Link) -> Check:
-    problems, notes = [], []
+    problems, mismatches, notes = [], [], []
     roles = [(link.source, "out", "source"), (link.destination, "in", "destination")]
     if link.carrier:
         roles.append((link.carrier, "inout", "rover"))
@@ -428,11 +463,25 @@ def _port_check(network: Network, link: Link) -> Check:
         if node.ports is None:
             notes.append(f"no port list for {node.module_type}")
             continue
-        ports = [p for p in node.ports if p.flow.lower() == link.flow.lower()]
         needed = {"in", "out"} if direction == "inout" else {direction}
+        word = "in and out" if direction == "inout" else direction
+        named_name = {"source": link.source_port, "destination": link.destination_port}.get(role, "")
+        named = next((p for p in node.ports if p.name == named_name), None) if named_name else None
+        if named is not None:  # the link names this end's port: it must carry the flow, the right way
+            if named.flow.lower() != link.flow.lower():
+                mismatches.append(f"{node_id}.{named.name} carries {named.flow}, the link carries {link.flow}")
+                continue
+            if not needed <= named.directions:
+                mismatches.append(f"{node_id}.{named.name} is {_direction_word(named.directions)}, "
+                                  f"the link needs {word}")
+                continue
+        ports = [p for p in node.ports if p.flow.lower() == link.flow.lower()]
         if not any(needed <= p.directions for p in ports):
+            if ports:
+                names = ", ".join(f"{p.name} ({_direction_word(p.directions)})" for p in ports)
+                mismatches.append(f"{node_id} ({node.module_type}) has {link.flow} ports but none {word}: {names}")
+                continue
             have = ", ".join(p.name for p in node.ports) or "none"
-            word = "in and out" if direction == "inout" else direction
             problems.append(f"{node_id} ({node.module_type}) has no {word} port for {link.flow} (ports: {have})")
             continue
         if direction == "out" and not link.carrier:
@@ -444,10 +493,59 @@ def _port_check(network: Network, link: Link) -> Check:
     involved = [n for n in (link.source, link.carrier, link.destination) if n]
     title = f"{link.flow} ports: {' → '.join(involved)}"
     if problems:
-        return Check("ports", link.flow, [link.link_id], involved, "missing_port", title, "; ".join(problems), notes=notes)
+        return Check("ports", link.flow, [link.link_id], involved, "missing_port", title,
+                     "; ".join(problems + mismatches), notes=notes)
+    if mismatches:
+        return Check("ports", link.flow, [link.link_id], involved, "mismatch", title, "; ".join(mismatches), notes=notes)
     if notes and len(notes) == len(roles):
         return Check("ports", link.flow, [link.link_id], involved, "unrated", title, "no port list for these types", notes=notes)
     return Check("ports", link.flow, [link.link_id], involved, "compatible", title, "ports match", notes=notes)
+
+
+def _port_property(node: "Node", link: Link, direction: str, prop: str, other_type: str):
+    """(port name, range) of ``prop`` on the node's port for this link, or None when not declared."""
+    if not node.ports:
+        return None
+    named_name = link.source_port if direction == "out" else link.destination_port
+    named = [p for p in node.ports if p.name == named_name]
+    if named:
+        candidates = named
+    else:
+        candidates = [p for p in node.ports if p.flow.lower() == link.flow.lower() and direction in p.directions]
+        targeted = [p for p in candidates if p.to_type == other_type]
+        candidates = targeted or [p for p in candidates if not p.to_type] or candidates
+    for port in sorted(candidates, key=lambda p: p.name):
+        value = node.values.get(f"{port.name}.{prop}")
+        if value is not None:
+            return port.name, value
+    return None
+
+
+def _property_checks(network: Network, link: Link, flows: dict) -> List[Check]:
+    """Shared properties of the link's flow (voltage...): the supplier's range must cover the consumer's."""
+    flow_type = next((spec for name, spec in flows.items() if name.lower() == link.flow.lower()), None)
+    source, sink = network.nodes.get(link.source), network.nodes.get(link.destination)
+    if link.carrier or not flow_type or source is None or sink is None:
+        return []
+    checks = []
+    for prop, spec in sorted((flow_type.get("properties") or {}).items()):
+        supplied = _port_property(source, link, "out", prop, sink.module_type)
+        needed = _port_property(sink, link, "in", prop, source.module_type)
+        if supplied is None or needed is None:
+            continue
+        (s_port, supply), (n_port, need), unit = supplied, needed, spec.get("unit", "")
+        position = relation(supply, need)
+        if position == "contains":
+            status, verdict = "compatible", "the supply range covers the need range"
+        elif position in ("below", "above"):
+            status, verdict = "mismatch", f"the ranges do not overlap (supply {RELATION_TEXT[position]} the need)"
+        else:
+            status, verdict = "uncertain", f"the ranges overlap only in part (supply {RELATION_TEXT[position]} the need)"
+        reason = (f"{link.source}.{s_port} gives {supply.fmt(unit)}, {link.destination}.{n_port} accepts "
+                  f"{need.fmt(unit)}: {verdict}")
+        checks.append(Check("property", link.flow, [link.link_id], [link.source, link.destination], status,
+                            f"{link.flow} {prop}: {link.source} → {link.destination}", reason, supply, need, unit))
+    return checks
 
 
 def _rate_check(kind_title, flow, links, nodes, supply: Optional[Rate], need: Optional[Rate],
@@ -506,6 +604,8 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
     rules = load_rules(root) if rules is None else rules
     flows = load_flows(root)
     checks = [_port_check(network, link) for link in network.links]
+    for link in network.links:
+        checks.extend(_property_checks(network, link, flows))
     nodes = network.nodes
 
     # Shared (direct) links: sum of supplies against sum of needs.
@@ -660,7 +760,8 @@ def network_from_mission(path, *, assignments: Optional[Dict[str, str]] = None,
         source, sink = (ends[0], ends[1]) if is_out(ends[0]) or not is_out(ends[1]) else (ends[1], ends[0])
         for src in _instances_of(source.get("part"), instance_types):
             for dst in _instances_of(sink.get("part"), instance_types):
-                links.append(Link(str(connection.get("name") or f"link_{index}"), str(connection.get("flow")), src, dst))
+                links.append(Link(str(connection.get("name") or f"link_{index}"), str(connection.get("flow")), src, dst,
+                                  source_port=str(source.get("port") or ""), destination_port=str(sink.get("port") or "")))
     network = Network(path.stem, nodes, links)
     for node_id, ref in (assignments or {}).items():
         network = assign_model(network, node_id, ref, root)
@@ -713,7 +814,8 @@ def network_from_scenario_logic(logic: dict, models: Dict[str, str], *, parts: O
         link_id = str(interface.get("id") or f"interface_{index}")
         for src in ends[0][1]:
             for dst in ends[1][1]:
-                links.append(Link(link_id, flow, str(src), str(dst)))
+                links.append(Link(link_id, flow, str(src), str(dst), source_port=str(ends[0][0] or ""),
+                                  destination_port=str(ends[1][0] or "")))
     for index, route in enumerate(routes, start=1):
         distance = route.get("distance_km")
         links.append(Link(str(route.get("id") or f"route_{index}"), str(route.get("flow") or ""),
@@ -781,7 +883,7 @@ def network_from_blueprint(blueprint, *, root: Optional[Path] = None) -> Network
 # --------------------------------------------------------------------------- CLI
 
 
-_MARK = {"missing_port": "✗", "insufficient": "✗", "uncertain": "?", "unrated": "·",
+_MARK = {"missing_port": "✗", "mismatch": "✗", "insufficient": "✗", "uncertain": "?", "unrated": "·",
          "surplus": "+", "compatible": "✓"}
 
 

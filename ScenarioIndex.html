@@ -14856,7 +14856,7 @@ let up42MoonImg = null;
   // the command line and Run DES report. Rate rules and ports per type come from the library
   // index ("compatibility"). tests/test_library_page_checks.py runs this block in Edge and
   // compares it with the Python. Nothing here reads or changes the page state.
-  const COMPAT_STATUSES = ['missing_port', 'insufficient', 'uncertain', 'unrated', 'surplus', 'compatible'];
+  const COMPAT_STATUSES = ['missing_port', 'mismatch', 'insufficient', 'uncertain', 'unrated', 'surplus', 'compatible'];
   const COMPAT_PORT_RE = /_([A-Za-z0-9]+?)Port(InOut|In|Out)(?:To(\w+))?$/;
 
   function compatParseExpression(source) {
@@ -15013,8 +15013,13 @@ let up42MoonImg = null;
     return {name, flow: flow || match[1], directions: given.length ? given : named, to_type: match[3] || ''};
   }
 
+  function compatDirectionWord(directions) {
+    return directions.includes('in') && directions.includes('out') ? 'in and out' : `${directions[0]} only`;
+  }
+
   function compatPortCheck(nodes, link) {
     const problems = [];
+    const mismatches = [];
     const notes = [];
     const roles = [[link.source, 'out', 'source'], [link.destination, 'in', 'destination']];
     if (link.carrier) roles.push([link.carrier, 'inout', 'rover']);
@@ -15022,11 +15027,28 @@ let up42MoonImg = null;
       const node = nodes[nodeId];
       if (!node) { problems.push(`${role} ${nodeId} is not in the mission`); return; }
       if (!node.ports) { notes.push(`no port list for ${node.type}`); return; }
-      const ports = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase());
       const needed = direction === 'inout' ? ['in', 'out'] : [direction];
+      const word = direction === 'inout' ? 'in and out' : direction;
+      const namedName = {source: link.source_port, destination: link.destination_port}[role] || '';
+      const named = namedName ? node.ports.find(port => port.name === namedName) : null;
+      if (named) {  // the link names this end's port: it must carry the flow, the right way
+        if (named.flow.toLowerCase() !== String(link.flow).toLowerCase()) {
+          mismatches.push(`${nodeId}.${named.name} carries ${named.flow}, the link carries ${link.flow}`);
+          return;
+        }
+        if (!needed.every(item => named.directions.includes(item))) {
+          mismatches.push(`${nodeId}.${named.name} is ${compatDirectionWord(named.directions)}, the link needs ${word}`);
+          return;
+        }
+      }
+      const ports = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase());
       if (!ports.some(port => needed.every(item => port.directions.includes(item)))) {
+        if (ports.length) {
+          const names = ports.map(port => `${port.name} (${compatDirectionWord(port.directions)})`).join(', ');
+          mismatches.push(`${nodeId} (${node.type}) has ${link.flow} ports but none ${word}: ${names}`);
+          return;
+        }
         const have = node.ports.map(port => port.name).join(', ') || 'none';
-        const word = direction === 'inout' ? 'in and out' : direction;
         problems.push(`${nodeId} (${node.type}) has no ${word} port for ${link.flow} (ports: ${have})`);
         return;
       }
@@ -15044,7 +15066,8 @@ let up42MoonImg = null;
     const title = `${link.flow} ports: ${involved.join(' → ')}`;
     const check = (status, reason) => ({kind: 'ports', flow: link.flow, links: [link.id], nodes: involved, status, title,
       reason, supply: null, need: null, unit: '', notes});
-    if (problems.length) return check('missing_port', problems.join('; '));
+    if (problems.length) return check('missing_port', [...problems, ...mismatches].join('; '));
+    if (mismatches.length) return check('mismatch', mismatches.join('; '));
     if (notes.length && notes.length === roles.length) return check('unrated', 'no port list for these types');
     return check('compatible', 'ports match');
   }
@@ -15056,12 +15079,76 @@ let up42MoonImg = null;
     return 'compatible';
   }
 
+  // Position of a range A against a range B (ports plan, step 4). Mirrors relation() in compatibility.py.
+  const COMPAT_RELATION_TEXT = {
+    below: 'entirely below', above: 'entirely above', overlaps_low: 'overlapping its low end',
+    overlaps_high: 'overlapping its high end', contains: 'wider, covering it', inside: 'narrower, inside it',
+  };
+
+  function compatRelation(a, b) {
+    if (a.hi < b.lo) return 'below';
+    if (a.lo > b.hi) return 'above';
+    if (a.lo <= b.lo && a.hi >= b.hi) return 'contains';
+    if (a.lo >= b.lo && a.hi <= b.hi) return 'inside';
+    return a.lo < b.lo ? 'overlaps_low' : 'overlaps_high';
+  }
+
+  function compatPortProperty(node, link, direction, prop, otherType) {
+    if (!node.ports?.length) return null;
+    const namedName = direction === 'out' ? link.source_port : link.destination_port;
+    const named = node.ports.filter(port => namedName && port.name === namedName);
+    let candidates = named;
+    if (!named.length) {
+      candidates = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase()
+        && port.directions.includes(direction));
+      const targeted = candidates.filter(port => port.to_type === otherType);
+      const untargeted = candidates.filter(port => !port.to_type);
+      candidates = targeted.length ? targeted : (untargeted.length ? untargeted : candidates);
+    }
+    for (const port of [...candidates].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const value = node.values?.[`${port.name}.${prop}`];
+      if (value) return {port: port.name, value};
+    }
+    return null;
+  }
+
+  // Shared properties of the link's flow (voltage...): the supplier's range must cover the consumer's.
+  function compatPropertyChecks(nodes, link, flows = {}) {
+    const flowType = Object.entries(flows).find(([name]) => name.toLowerCase() === String(link.flow).toLowerCase())?.[1];
+    const source = nodes[link.source];
+    const sink = nodes[link.destination];
+    if (link.carrier || !flowType || !source || !sink) return [];
+    return Object.keys(flowType.properties || {}).sort().flatMap(prop => {
+      const supplied = compatPortProperty(source, link, 'out', prop, sink.type);
+      const needed = compatPortProperty(sink, link, 'in', prop, source.type);
+      if (!supplied || !needed) return [];
+      const unit = flowType.properties[prop].unit || '';
+      const position = compatRelation(supplied.value, needed.value);
+      let status;
+      let verdict;
+      if (position === 'contains') {
+        [status, verdict] = ['compatible', 'the supply range covers the need range'];
+      } else if (position === 'below' || position === 'above') {
+        [status, verdict] = ['mismatch', `the ranges do not overlap (supply ${COMPAT_RELATION_TEXT[position]} the need)`];
+      } else {
+        [status, verdict] = ['uncertain', `the ranges overlap only in part (supply ${COMPAT_RELATION_TEXT[position]} the need)`];
+      }
+      const reason = `${link.source}.${supplied.port} gives ${compatFmt(supplied.value, unit)}, ${link.destination}.`
+        + `${needed.port} accepts ${compatFmt(needed.value, unit)}: ${verdict}`;
+      return [{kind: 'property', flow: link.flow, links: [link.id], nodes: [link.source, link.destination], status,
+        title: `${link.flow} ${prop}: ${link.source} → ${link.destination}`, reason, supply: supplied.value,
+        need: needed.value, unit, notes: []}];
+    });
+  }
+
   function compatMarginText(status, supply, need, unit) {
     if (status === 'insufficient') {
       const share = need.lo ? ` (${Math.round(supply.hi / need.lo * 100)}% of the need)` : '';
       return `short by ${compatNum(need.lo - supply.hi)} ${unit}${share}`;
     }
-    if (status === 'uncertain') return 'enough for part of the need range only';
+    if (status === 'uncertain') {
+      return `enough for part of the need range only (supply range ${COMPAT_RELATION_TEXT[compatRelation(supply, need)]} the need range)`;
+    }
     const share = need.hi ? `, ${(supply.lo / need.hi).toFixed(1)}× the need` : '';
     return `margin ${compatNum(supply.lo - need.hi)} ${unit}${share}`;
   }
@@ -15203,6 +15290,7 @@ let up42MoonImg = null;
   function compatCheckNetwork(network, rules, surplusRatio = 2, units = {}, flows = {}) {
     const nodes = network.nodes;
     const checks = network.links.map(link => compatPortCheck(nodes, link));
+    network.links.forEach(link => checks.push(...compatPropertyChecks(nodes, link, flows)));
     const direct = network.links.filter(link => !link.carrier);
     [...new Set(direct.map(link => link.flow))].sort().forEach(flow => {
       compatSharedGroups(direct.filter(link => link.flow === flow)).forEach(group => {
@@ -15315,12 +15403,14 @@ let up42MoonImg = null;
       if (isOut(ends[1][0]) && !isOut(ends[0][0])) ends = [ends[1], ends[0]];
       const id = String(item.id || `interface_${index + 1}`);
       ends[0][1].forEach(src => ends[1][1].forEach(dst => {
-        links.push({id, flow: String(item.flow || ''), source: String(src), destination: String(dst), carrier: '', distance_km: null});
+        links.push({id, flow: String(item.flow || ''), source: String(src), destination: String(dst), carrier: '', distance_km: null,
+          source_port: String(ends[0][0] || ''), destination_port: String(ends[1][0] || '')});
       }));
     });
     routes.forEach((route, index) => {
       links.push({id: String(route.id || `route_${index + 1}`), flow: String(route.flow || ''), source: String(route.from),
-        destination: String(route.to), carrier: String(route.rover_id || ''), distance_km: Number(route.distance_km) || null});
+        destination: String(route.to), carrier: String(route.rover_id || ''), distance_km: Number(route.distance_km) || null,
+        source_port: '', destination_port: ''});
     });
     return {nodes, links};
   }
@@ -15371,9 +15461,10 @@ let up42MoonImg = null;
   // DES runs them. Requirements come from clean_database/json/<scenario>/requirements.json,
   // written by Run Graph (S24/sysml/requirements.py). Run DES checks the same again
   // (check_before_run in S24/library/scenario_overrides.py).
-  const COMPAT_BLOCKING = new Set(['missing_port']);
+  const COMPAT_BLOCKING = new Set(['missing_port', 'mismatch']);
   const COMPAT_STYLE = {
     missing_port: {color: '#ff7a8a', label: 'Blocks Run DES'},
+    mismatch: {color: '#ff7a8a', label: 'Incompatible: blocks Run DES'},
     insufficient: {color: '#ff7a8a', label: 'Short of the need'},
     uncertain: {color: '#ffd166', label: 'Uncertain'},
     unrated: {color: 'var(--text3)', label: 'Not rated'},
