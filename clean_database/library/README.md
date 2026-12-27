@@ -149,6 +149,13 @@ In the SysML template, each flow is an `item def` and each port item is typed by
 the flow read from its name (`ISRU_LOXPortOut`). Every rule of `flow_rates.json` is in its flow's
 unit (checked by `tests/test_library_flows.py`).
 
+**Port values** (optional): a model may store `<Port>.rate` and `<Port>.<property>` (e.g.
+`ISRU_PowerPortIn.rate` = 40–60 kW, `ISRU_PowerPortIn.voltage` = 110–130 V), status `port`, in
+`ports_flows.json`, always in the flow's unit (the gatekeeper converts). A rate declared on a
+module's ports replaces its rule in the compatibility check: supplies = the out ports of the flow,
+needs = its in ports, summed when there are several, and only when every such port has a declared
+rate. In/out rover ports keep the carry rule. Submission syntax: `examples/submissions/README.md`.
+
 ## Do connected modules fit together? (`S24/library/compatibility.py`)
 
 ```

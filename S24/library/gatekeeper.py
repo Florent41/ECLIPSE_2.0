@@ -11,7 +11,12 @@ submission passes when:
 - every other attribute is known to the schema and may come from a provider:
   counters, formulas, scenario placement and physical constants are refused;
 - CAD-derived values are accepted as "declared" only when no CAD file is
-  supplied (otherwise the CAD pipeline computes them).
+  supplied (otherwise the CAD pipeline computes them);
+- port values (ports plan, step 2) are optional: ``<Port>.rate`` or
+  ``<Port>.<property>`` for a port of the module type, where the property is one
+  of the port's flow (flows.json, e.g. ``voltage`` for Power). Unit: the flow's
+  rate unit or the property's unit, or one that converts to it. Value: a number
+  or a range (``110..130``, ``110 to 130``, or a list ``[110, 130]`` in JSON/YAML).
 
 Usage from the repository root:
 
@@ -21,6 +26,7 @@ Usage from the repository root:
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -31,6 +37,8 @@ from S24.library.readers import RawSubmission, SubmissionReadError, read_submiss
 from S24.library.records import NO_UNIT, LibraryFormatError, Provenance, Value
 from S24.library.schema import ModuleSchema, load_module_schema
 from S24.library.units import convert, convertible, parse_unit
+
+_RANGE_RE = re.compile(r"^\s*(-?[\d.]+(?:[eE][-+]?\d+)?)\s*(?:\.\.|to)\s*(-?[\d.]+(?:[eE][-+]?\d+)?)\s*$")
 
 # Statuses whose values never come from a provider.
 NOT_FROM_PROVIDER = {
@@ -129,6 +137,13 @@ def check_submission(
         seen.add(raw.name)
 
         spec = schema.attribute(raw.name)
+        if spec is None and "." in raw.name:
+            port_spec = schema.attribute(raw.name.rsplit(".", 1)[0])
+            if port_spec is not None and port_spec.status == "port":
+                value = _port_value(raw, port_spec, submission.source_file, recorded_at, report, root)
+                if value is not None:
+                    report.accepted.append(value)
+                continue
         if spec is None:
             error("unknown_attribute",
                   f"{raw.name} is not a {schema.module_type} attribute in the library")
@@ -193,6 +208,77 @@ def check_submission(
     if not report.passed:
         report.accepted = []
     return report
+
+
+def _port_value(raw, port_spec, source_file: str, recorded_at: str, report: GatekeeperReport,
+                root: Optional[Path]) -> Optional[Value]:
+    """A port value (``ISRU_PowerPortIn.rate``, ``..voltage``) in its flow's unit, or None after an error."""
+    from S24.library.compatibility import load_flows, parse_port
+
+    def error(code, message):
+        report.issues.append(Issue("error", code, message, raw.name, raw.location))
+
+    prop = raw.name.rsplit(".", 1)[1]
+    port = parse_port(port_spec.name)
+    flow = load_flows(root).get(port.flow) if port else None
+    if flow is None:
+        error("unknown_flow", f"{port_spec.name} carries no known flow type (flows.json)")
+        return None
+    properties = flow.get("properties", {})
+    if prop == "rate":
+        unit, description = flow["rate_unit"], f"{port.flow} rate at {port_spec.name}"
+    elif prop in properties:
+        unit, description = properties[prop]["unit"], properties[prop].get("description", "")
+    else:
+        allowed = ", ".join(["rate", *properties])
+        error("unknown_attribute", f"{prop!r} is not a property of a {port.flow} port (use {allowed})")
+        return None
+    if not convertible(raw.unit, unit):
+        error("unit_mismatch", f"{raw.name} must be in {unit}, got {raw.unit or 'no unit'}")
+        return None
+    bounds = _value_range(raw.value)
+    if bounds is None:
+        error("wrong_value_type", f"{raw.name} must be a number or a range (110..130), got {raw.value!r}")
+        return None
+    lo, hi = bounds
+    if lo > hi:
+        error("wrong_value_type", f"{raw.name}: the range minimum {lo:g} is above its maximum {hi:g}")
+        return None
+    note = None
+    if not _same_unit(raw.unit, unit):
+        lo, hi = convert(lo, raw.unit, unit), convert(hi, raw.unit, unit)
+        note = f"converted from {raw.value} {raw.unit.strip()}"
+        report.issues.append(Issue("info", "unit_converted", f"{raw.value} {raw.unit.strip()} stored in {unit}",
+                                   raw.name, raw.location))
+    value = Value(
+        name=raw.name, unit=unit, description=raw.description or description, status="port",
+        value=lo if lo == hi else None, value_min=None if lo == hi else lo, value_max=None if lo == hi else hi,
+        provenance=Provenance(kind="declared", source_file=source_file, source_field=raw.name,
+                              source_value=raw.value if not isinstance(raw.value, list) else str(raw.value),
+                              source_unit=raw.unit or None, recorded_at=recorded_at, note=note),
+    )
+    value.validate()
+    return value
+
+
+def _value_range(value):
+    """(min, max) of a number, a "110..130" / "110 to 130" text or a two-number list; None otherwise."""
+    def number(x):
+        return isinstance(x, (int, float)) and not isinstance(x, bool)
+    if number(value):
+        return value, value
+    if isinstance(value, (list, tuple)) and len(value) == 2 and all(number(x) for x in value):
+        return value[0], value[1]
+    if isinstance(value, str):
+        match = _RANGE_RE.match(value)
+        if match:
+            try:
+                lo, hi = (float(g) for g in match.groups())
+            except ValueError:
+                return None
+            as_int = lambda x: int(x) if x.is_integer() else x
+            return as_int(lo), as_int(hi)
+    return None
 
 
 def check_file(path, *, cad_file_supplied: bool = False, **metadata) -> GatekeeperReport:

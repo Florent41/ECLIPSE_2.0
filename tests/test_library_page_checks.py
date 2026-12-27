@@ -161,11 +161,11 @@ def find_edge():
 class PageEngineMatchesPythonTests(unittest.TestCase):
     """The page's compatibility engine gives the same checks as the Python on ISRU_Mission."""
 
-    def run_engine(self, logic, parts, models_js, requirements, types):
+    def run_engine(self, logic, parts, models_js, requirements, types, index=None):
         page = PAGE.read_text(encoding="utf-8")
         start = page.index("  // ── Compatibility engine (pure functions) ──")
         end = page.index("  // ── end compatibility engine ──")
-        index = json.loads(INDEX.read_text(encoding="utf-8"))
+        index = index or json.loads(INDEX.read_text(encoding="utf-8"))
         payload = {"logic": logic, "parts": parts, "models": models_js, "index": index,
                    "requirements": requirements, "types": types, "unitCases": UNIT_CASES}
         script = page[start:end] + """
@@ -179,7 +179,7 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
   });
   const network = compatBuildNetwork(input.logic, models, input.parts, input.index.compatibility.ports);
   const report = compatCheckNetwork(network, input.index.compatibility.rules, input.index.compatibility.surplus_ratio,
-    input.index.compatibility.units);
+    input.index.compatibility.units, input.index.compatibility.flows);
   const unitCases = input.unitCases.map(([from, to]) => compatUnitFactor(from, to, input.index.compatibility.units));
   const raw = {};
   Object.entries(models).forEach(([type, m]) => { raw[type] = {ref: m.ref, values: m.raw}; });
@@ -203,6 +203,35 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         self.assertTrue(match and match.group(1), result.stdout[-1500:] + result.stderr[-1500:])
         import html as html_lib
         return json.loads(html_lib.unescape(match.group(1)))
+
+    def test_same_checks_with_port_values(self):
+        """Ports plan step 2: rates declared on the ISRU plant's ports win over the rules, in both engines."""
+        from S24.library.compatibility import Interval
+        declared = {"ISRU_RegolithPortIn.rate": (1200, 1500), "ISRU_PowerPortIn.rate": (40, 60),
+                    "ISRU_LOXPortOut.rate": (90, 90)}
+        index = json.loads(INDEX.read_text(encoding="utf-8"))
+        model_id, version = MODELS["ISRUPlant"].split("@")
+        entry = next(v for m in index["models"] if m["model_id"] == model_id for v in m["versions"]
+                     if v["version"] == version)
+        for name, (lo, hi) in declared.items():
+            entry["values"][name] = ({"value": lo, "value_min": None, "value_max": None} if lo == hi else
+                                     {"value": None, "value_min": lo, "value_max": hi}) | {"unit": "", "category": "ports_flows"}
+        data = mission()
+        logic = copy.deepcopy(data["scenario_logic"])
+        parts = {p["name"]: p for p in data["parts"]}
+        out = self.run_engine(logic, parts, MODELS, [], list(MODELS), index=index)
+
+        network = network_from_scenario_logic(logic, MODELS, parts=parts)
+        for node in network.nodes.values():
+            if node.module_type == "ISRUPlant":
+                node.values.update({name: Interval(lo, hi) for name, (lo, hi) in declared.items()})
+        python = check_network(network)
+        key = lambda c: (c["kind"], c["title"], tuple(c["links"]))
+        expected = sorted((c.to_dict() for c in python.checks), key=key)
+        actual = sorted(out["report"]["checks"], key=key)
+        self.assertEqual([(c["title"], c["status"], c["reason"]) for c in actual],
+                         [(c["title"], c["status"], c["reason"]) for c in expected])
+        self.assertTrue(any("declared on ISRU_RegolithPortIn" in note for c in expected for note in c["notes"]))
 
     def test_same_checks_and_requirement_results(self):
         data = mission()

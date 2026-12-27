@@ -14959,7 +14959,24 @@ let up42MoonImg = null;
     return name ? (byFlow[name][role] || null) : null;
   }
 
-  function compatComputeRate(rules, node, flow, role, extra = {}) {
+  // Rate declared on the node's ports (<Port>.rate, ports plan step 2): out ports for supplies,
+  // in ports for needs (in/out rover ports keep the carry rule), summed; only when every such
+  // port has one. Mirrors declared_rate in compatibility.py.
+  function compatDeclaredRate(node, flow, role, flows = {}) {
+    if (!['supplies', 'needs'].includes(role) || !node.ports) return null;
+    const direction = role === 'supplies' ? 'out' : 'in';
+    const ports = node.ports.filter(port => String(port.flow).toLowerCase() === String(flow).toLowerCase()
+      && port.directions.includes(direction) && !(port.directions.includes('in') && port.directions.includes('out')));
+    const rates = ports.map(port => node.values?.[`${port.name}.rate`]);
+    const flowType = Object.entries(flows).find(([name]) => name.toLowerCase() === String(flow).toLowerCase())?.[1];
+    if (!ports.length || rates.some(rate => !rate) || !flowType) return null;
+    const interval = rates.reduce((total, rate) => ({lo: total.lo + rate.lo, hi: total.hi + rate.hi}), {lo: 0, hi: 0});
+    return {interval, unit: flowType.rate_unit, note: `declared on ${ports.map(port => port.name).join(', ')}`};
+  }
+
+  function compatComputeRate(rules, node, flow, role, extra = {}, flows = {}) {
+    const declared = compatDeclaredRate(node, flow, role, flows);
+    if (declared) return {rate: declared, why: ''};
     const rule = compatRule(rules, node.type, flow, role);
     if (!rule) return {rate: null, why: `no ${role} rule for ${node.type} ${flow}`};
     const values = {};
@@ -15183,7 +15200,7 @@ let up42MoonImg = null;
     return [...groups.values()];
   }
 
-  function compatCheckNetwork(network, rules, surplusRatio = 2, units = {}) {
+  function compatCheckNetwork(network, rules, surplusRatio = 2, units = {}, flows = {}) {
     const nodes = network.nodes;
     const checks = network.links.map(link => compatPortCheck(nodes, link));
     const direct = network.links.filter(link => !link.carrier);
@@ -15196,11 +15213,11 @@ let up42MoonImg = null;
         const counted = [];
         let missing = [];
         sources.forEach(id => {
-          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'supplies');
+          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'supplies', {}, flows);
           if (rate) supplies.push(rate); else missing.push(why);
         });
         sinks.forEach(id => {
-          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'needs');
+          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'needs', {}, flows);
           if (rate) { needs.push(rate); counted.push(id); } else missing.push(why);
         });
         missing = [...new Set(missing)];
@@ -15225,8 +15242,8 @@ let up42MoonImg = null;
       const extra = link.distance_km ? {distance_km: link.distance_km} : {};
       let {rate: carried, why: whyCarry} = compatComputeRate(rules, rover, link.flow, 'carries', extra);
       if (!carried && !link.distance_km) whyCarry = `route ${link.id} has no distance`;
-      const produced = source ? compatComputeRate(rules, source, link.flow, 'supplies') : {rate: null, why: ''};
-      const needed = sink ? compatComputeRate(rules, sink, link.flow, 'needs') : {rate: null, why: ''};
+      const produced = source ? compatComputeRate(rules, source, link.flow, 'supplies', {}, flows) : {rate: null, why: ''};
+      const needed = sink ? compatComputeRate(rules, sink, link.flow, 'needs', {}, flows) : {rate: null, why: ''};
       const note = link.distance_km ? [`${link.distance_km} km one way`] : [];
       if (produced.rate) {
         checks.push(compatRateCheck(`${link.flow} transport: ${link.carrier} keeps up with ${link.source}`, link.flow,
@@ -15253,7 +15270,7 @@ let up42MoonImg = null;
   function compatModelValues(entry) {
     const values = {};
     Object.entries(entry?.values || {}).forEach(([name, item]) => {
-      if (name.includes('.')) return;
+      if (name.includes('.') && item?.category !== 'ports_flows') return;  // port values: <Port>.rate
       if (item?.value_min != null && item?.value_max != null) {
         values[name] = {lo: Number(item.value_min), hi: Number(item.value_max)};
       } else if (typeof item?.value === 'number' && Number.isFinite(item.value)) {
@@ -15421,7 +15438,7 @@ let up42MoonImg = null;
         })),
       };
       const network = compatBuildNetwork(logic, models, sysmlModuleCatalog?.parts || {}, data.ports || {});
-      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2, data.units || {}), network};
+      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2, data.units || {}, data.flows || {}), network};
     } catch (error) {
       console.warn('[COMPAT] Compatibility check failed.', error);
       return null;

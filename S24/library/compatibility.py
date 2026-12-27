@@ -173,9 +173,37 @@ def _rule(rules: dict, module_type: str, flow: str, role: str) -> Optional[dict]
     return None
 
 
+def declared_rate(node: "Node", flow: str, role: str, flows: dict) -> Optional[Rate]:
+    """Rate declared on the node's ports (``<Port>.rate``, ports plan step 2), or None.
+
+    Supplies: the out ports of the flow; needs: its in ports (in/out rover ports are left
+    to the carry rule). Several ports are summed. Used only when every such port has a
+    declared rate; otherwise the rule of flow_rates.json applies.
+    """
+    if role not in ("supplies", "needs") or not node.ports:
+        return None
+    direction = "out" if role == "supplies" else "in"
+    ports = [p for p in node.ports if p.flow.lower() == flow.lower()
+             and direction in p.directions and not {"in", "out"} <= p.directions]
+    rates = [node.values.get(f"{p.name}.rate") for p in ports]
+    flow_type = next((spec for name, spec in flows.items() if name.lower() == flow.lower()), None)
+    if not ports or any(rate is None for rate in rates) or not flow_type:
+        return None
+    total = rates[0]
+    for rate in rates[1:]:
+        total = total + rate
+    return Rate(total, flow_type["rate_unit"], f"declared on {', '.join(p.name for p in ports)}")
+
+
 def compute_rate(rules: dict, node: "Node", flow: str, role: str,
-                 extra: Optional[Dict[str, float]] = None) -> Tuple[Optional[Rate], str]:
-    """Rate of ``flow`` for ``node`` in ``role``; (None, reason) when it cannot be computed."""
+                 extra: Optional[Dict[str, float]] = None, flows: Optional[dict] = None) -> Tuple[Optional[Rate], str]:
+    """Rate of ``flow`` for ``node`` in ``role``; (None, reason) when it cannot be computed.
+
+    A rate declared on the node's ports wins over the rule (``declared_rate``).
+    """
+    declared = declared_rate(node, flow, role, flows or {})
+    if declared is not None:
+        return declared, ""
     rule = _rule(rules, node.module_type, flow, role)
     if rule is None:
         return None, f"no {role} rule for {node.module_type} {flow}"
@@ -288,7 +316,7 @@ def model_values(ref: str, root: Optional[Path] = None) -> Tuple[str, str, Dict[
     model = load_model(ref, root)
     values = {}
     for value in model.all_values():
-        if "." in value.name:
+        if "." in value.name and value.status != "port":  # port values: <Port>.rate, <Port>.voltage
             continue
         if value.is_range:
             values[value.name] = Interval(float(value.value_min), float(value.value_max))
@@ -476,6 +504,7 @@ def _shared_groups(links: List[Link]) -> List[List[Link]]:
 def check_network(network: Network, *, rules: Optional[dict] = None, root: Optional[Path] = None,
                   surplus_ratio: float = SURPLUS_RATIO) -> CompatibilityReport:
     rules = load_rules(root) if rules is None else rules
+    flows = load_flows(root)
     checks = [_port_check(network, link) for link in network.links]
     nodes = network.nodes
 
@@ -487,10 +516,10 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
             sinks = sorted({link.destination for link in group if link.destination in nodes})
             supplies, needs, counted, missing = [], [], [], []
             for node_id in sources:
-                rate, why = compute_rate(rules, nodes[node_id], flow, "supplies")
+                rate, why = compute_rate(rules, nodes[node_id], flow, "supplies", flows=flows)
                 supplies.append(rate) if rate else missing.append(why)
             for node_id in sinks:
-                rate, why = compute_rate(rules, nodes[node_id], flow, "needs")
+                rate, why = compute_rate(rules, nodes[node_id], flow, "needs", flows=flows)
                 if rate:
                     needs.append(rate)
                     counted.append(node_id)
@@ -518,8 +547,8 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
         carried, why_carry = compute_rate(rules, rover, link.flow, "carries", extra)
         if carried is None and not link.distance_km:
             why_carry = f"route {link.link_id} has no distance"
-        produced, why_prod = compute_rate(rules, source, link.flow, "supplies") if source else (None, "")
-        needed, why_need = compute_rate(rules, sink, link.flow, "needs") if sink else (None, "")
+        produced, why_prod = compute_rate(rules, source, link.flow, "supplies", flows=flows) if source else (None, "")
+        needed, why_need = compute_rate(rules, sink, link.flow, "needs", flows=flows) if sink else (None, "")
         note = [f"{link.distance_km:g} km one way"] if link.distance_km else []
         if produced is not None:
             checks.append(_rate_check(

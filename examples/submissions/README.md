@@ -25,6 +25,22 @@ the source data, for example the unit of `chillingPowerPerKgLox`.
 Each attribute carries the four library fields: name, unit, value, description.
 CSV files put the provider, module type and model name in `#` comment lines above the header.
 
+### Port values (optional, since Dec 27, 2026)
+
+A submission may give values on the ports of its module type, one row each, named
+`<Port>.rate` or `<Port>.<property>` (the properties of the port's flow, in
+`clean_database/library/flows.json`: `voltage` for Power). Unit: the flow's (kW for Power, kg/h for
+LOX and Regolith, V for a voltage) or one that converts to it. Value: a number or a range.
+
+```
+ISRU_PowerPortIn.rate,kW,40..60,Power drawn by the plant.
+ISRU_PowerPortIn.voltage,V,110 to 130,Bus voltage accepted.
+ISRU_RegolithPortIn.rate,t/h,1.2..1.6,Regolith intake (stored as 1200–1600 kg/h).
+```
+
+In JSON or YAML a range can also be a list: `"value": [110, 130]`. A declared rate replaces the
+rate the compatibility check computes from the model's attributes (`flow_rates.json`).
+
 ## Expected outcomes
 
 - **Iteration 1 (fixed vocabulary):** the `_exact` files pass the gatekeeper and are stored as is.
