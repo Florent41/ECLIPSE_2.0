@@ -74,10 +74,19 @@ class CheckResultsTests(unittest.TestCase):
         self.assertEqual(engine_of(results), "generic")
         self.assertEqual({c.status for c in self.verdicts(results).values()}, {"no_output"})
 
-    def test_a_unit_that_differs_is_not_compared(self):
+    def test_a_unit_that_does_not_convert_is_not_compared(self):
+        mapping = json.loads(json.dumps(self.mapping))
+        mapping["engines"]["isru"]["HabitationModule.totalEnergyConsumed"]["unit"] = "kg"
+        self.assertEqual(self.verdicts(isru_results(), mapping)["LSP1_8_2"].status, "unit_mismatch")
+
+    def test_a_unit_that_converts_is_compared_in_the_requirement_unit(self):
         mapping = json.loads(json.dumps(self.mapping))
         mapping["engines"]["isru"]["HabitationModule.totalEnergyConsumed"]["unit"] = "MJ"
-        self.assertEqual(self.verdicts(isru_results(), mapping)["LSP1_8_2"].status, "unit_mismatch")
+        habitat = self.verdicts(isru_results(), mapping)["LSP1_8_2"]
+        plain = self.verdicts(isru_results())["LSP1_8_2"]
+        self.assertEqual(habitat.status, "not_met")
+        self.assertAlmostEqual(habitat.value, plain.value / 3.6, places=6)  # the output read as MJ, shown in kWh
+        self.assertIn("converted from", habitat.note)
 
 
 class RunDesRecordsTheVerdictsTests(unittest.TestCase):

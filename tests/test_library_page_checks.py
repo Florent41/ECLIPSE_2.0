@@ -31,6 +31,11 @@ MODELS = {
 }
 
 
+UNIT_CASES = [["t", "kg"], ["kg/day", "kg/h"], ["W", "kW"], ["kWh/km/kg", "kWh/(kg·km)"], ["m^3", "liters"],
+              ["cm²", "m²"], ["1/°", "1/rad"], ["%", "fraction"], ["J/kWh", "%"], ["kg", "m"],
+              ["kWh/kg O₂", "kWh/kg"], ["kWh/kg O₂", "kWh/kg O₂"], ["—", "—"], ["(0 to 1)", "%"]]
+
+
 def mission():
     return json.loads(MISSION_JSON.read_text(encoding="utf-8"))
 
@@ -162,7 +167,7 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         end = page.index("  // ── end compatibility engine ──")
         index = json.loads(INDEX.read_text(encoding="utf-8"))
         payload = {"logic": logic, "parts": parts, "models": models_js, "index": index,
-                   "requirements": requirements, "types": types}
+                   "requirements": requirements, "types": types, "unitCases": UNIT_CASES}
         script = page[start:end] + """
   const input = JSON.parse(document.getElementById('in').textContent);
   const models = {};
@@ -173,11 +178,13 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
     models[type] = {ref, values: compatModelValues(entry), raw: entry.values};
   });
   const network = compatBuildNetwork(input.logic, models, input.parts, input.index.compatibility.ports);
-  const report = compatCheckNetwork(network, input.index.compatibility.rules, input.index.compatibility.surplus_ratio);
+  const report = compatCheckNetwork(network, input.index.compatibility.rules, input.index.compatibility.surplus_ratio,
+    input.index.compatibility.units);
+  const unitCases = input.unitCases.map(([from, to]) => compatUnitFactor(from, to, input.index.compatibility.units));
   const raw = {};
   Object.entries(models).forEach(([type, m]) => { raw[type] = {ref: m.ref, values: m.raw}; });
   const requirements = compatCheckStaticRequirements(input.requirements, raw, input.types);
-  document.getElementById('out').textContent = JSON.stringify({report, requirements});
+  document.getElementById('out').textContent = JSON.stringify({report, requirements, unitCases});
 """
         html = ("<html><body><script type='application/json' id='in'>"
                 + json.dumps(payload).replace("</", "<\\/") + "</script><pre id='out'></pre><script>"
@@ -227,6 +234,13 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         py_req = [(c.requirement, c.status, c.value) for c in check_static(read_requirements(MISSION_SYSML), values)]
         js_req = [(c["requirement"], c["status"], c["value"]) for c in out["requirements"]]
         self.assertEqual(js_req, py_req)
+
+        from S24.library.units import convertible, factor
+        for (source, target), js in zip(UNIT_CASES, out["unitCases"]):
+            if convertible(source, target):
+                self.assertAlmostEqual(js, factor(source, target), places=9, msg=f"{source} -> {target}")
+            else:
+                self.assertIsNone(js, f"{source} -> {target}")
 
 
 if __name__ == "__main__":

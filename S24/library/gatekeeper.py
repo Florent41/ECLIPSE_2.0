@@ -1,11 +1,13 @@
 """Gatekeeper: is the minimum metadata set present? (iteration 1)
 
-Iteration 1 assumes the provider uses the library's exact attribute names and
-units. A submission passes when:
+Iteration 1 assumes the provider uses the library's exact attribute names. A
+submission passes when:
 
 - its module type has a library schema;
 - every required ("to provide") attribute is present, with a value, in the
-  library unit;
+  library unit or in a unit that converts to it (t for kg, W for kW, % for a
+  fraction...; see S24/library/units.py). A converted value is stored in the
+  library unit; its provenance keeps the value and unit as submitted;
 - every other attribute is known to the schema and may come from a provider:
   counters, formulas, scenario placement and physical constants are refused;
 - CAD-derived values are accepted as "declared" only when no CAD file is
@@ -28,6 +30,7 @@ from typing import List, Optional
 from S24.library.readers import RawSubmission, SubmissionReadError, read_submission
 from S24.library.records import NO_UNIT, LibraryFormatError, Provenance, Value
 from S24.library.schema import ModuleSchema, load_module_schema
+from S24.library.units import convert, convertible, parse_unit
 
 # Statuses whose values never come from a provider.
 NOT_FROM_PROVIDER = {
@@ -41,7 +44,7 @@ _NO_UNIT_SPELLINGS = {"", NO_UNIT, "-", "–", "none", "n/a"}
 
 @dataclass
 class Issue:
-    severity: str  # "error" blocks the submission; "warning" does not
+    severity: str  # "error" blocks the submission; "warning" and "info" do not
     code: str
     message: str
     attribute: Optional[str] = None
@@ -136,9 +139,12 @@ def check_submission(
         if spec.status == "auto_cad" and cad_file_supplied:
             error("derived_from_cad", f"{raw.name} is computed from the CAD file; do not supply it")
             continue
-        if not _same_unit(raw.unit, spec.unit):
+        same_unit = _same_unit(raw.unit, spec.unit)
+        if not same_unit and not convertible(raw.unit, spec.unit):
+            why = ("cannot be converted" if parse_unit(raw.unit) and parse_unit(spec.unit)
+                   else "no conversion known")
             error("unit_mismatch",
-                  f"{raw.name} must be in {spec.unit or 'the library unit'}, got {raw.unit or 'no unit'}")
+                  f"{raw.name} must be in {spec.unit or 'the library unit'}, got {raw.unit or 'no unit'} ({why})")
             continue
         if raw.value is None or raw.value == "":
             error("missing_value", f"{raw.name} has no value")
@@ -151,10 +157,18 @@ def check_submission(
         if spec.issue:
             report.issues.append(Issue("warning", "open_question", spec.issue, raw.name, raw.location))
 
+        stored, note = raw.value, None
+        if not same_unit:
+            stored = convert(raw.value, raw.unit, spec.unit)
+            note = f"converted from {raw.value:g} {raw.unit.strip()}"
+            report.issues.append(Issue("info", "unit_converted",
+                                       f"{raw.value:g} {raw.unit.strip()} stored as {stored:g} {spec.unit}",
+                                       raw.name, raw.location))
+
         value = Value(
             name=spec.name,
             unit=spec.unit or NO_UNIT,
-            value=raw.value,
+            value=stored,
             description=raw.description or spec.description,
             status=spec.status,
             provenance=Provenance(
@@ -164,6 +178,7 @@ def check_submission(
                 source_value=raw.value,
                 source_unit=raw.unit or None,
                 recorded_at=recorded_at,
+                note=note,
             ),
         )
         value.validate()
@@ -193,7 +208,7 @@ def format_report(report: GatekeeperReport) -> str:
         lines.append(f"  {len(report.accepted)} values accepted")
     for issue in report.issues:
         where = f" ({issue.location})" if issue.location else ""
-        subject = f"{issue.attribute}: " if issue.severity == "warning" and issue.attribute else ""
+        subject = f"{issue.attribute}: " if issue.severity in ("warning", "info") and issue.attribute else ""
         lines.append(f"  {issue.severity.upper():7} {issue.code}{where}: {subject}{issue.message}")
     return "\n".join(lines)
 

@@ -15047,11 +15047,100 @@ let up42MoonImg = null;
     return `margin ${compatNum(supply.lo - need.hi)} ${unit}${share}`;
   }
 
-  function compatRateCheck(title, flow, links, nodes, supply, need, missing, notes, surplusRatio) {
+  // Units: mirrors S24/library/units.py. The table of atoms comes from the library index
+  // (compatibility.units, from clean_database/library/units.json). A unit that cannot be read
+  // only matches itself.
+  const COMPAT_UNIT_SUPERSCRIPTS = {'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7',
+    '⁸': '8', '⁹': '9', '⁻': '-'};
+
+  function compatUnitDims(map) {
+    const out = {};
+    Object.entries(map || {}).forEach(([base, exp]) => { if (Number(exp)) out[base] = Number(exp); });
+    return out;
+  }
+
+  function compatUnitDimsKey(dims) {
+    return Object.keys(dims).sort().map(base => `${base}^${dims[base]}`).join(' ');
+  }
+
+  function compatParseUnit(source, units = {}) {
+    const atom = name => Object.prototype.hasOwnProperty.call(units, name)
+      ? {factor: Number(units[name][0]), dims: compatUnitDims(units[name][1])} : null;
+    const text = String(source ?? '').trim();
+    if (!text) return null;
+    const whole = atom(text);
+    if (whole) return whole;
+    const raw = [...text.matchAll(/\s*([/·*()]|\^-?\d+|[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+|[^/·*()^⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].map(m => m[1]);
+    if (raw.join('').replace(/ /g, '') !== text.replace(/ /g, '')) return null;
+    const tokens = raw.map(token => token.trim()).filter(Boolean);
+    let pos = 0;
+    const combine = (a, b, sign) => {
+      const dims = {...a.dims};
+      Object.entries(b.dims).forEach(([base, exp]) => { dims[base] = (dims[base] || 0) + sign * exp; });
+      return {factor: a.factor * b.factor ** sign, dims: compatUnitDims(dims)};
+    };
+    const power = (unit, exp) => ({factor: unit.factor ** exp,
+      dims: compatUnitDims(Object.fromEntries(Object.entries(unit.dims).map(([base, e]) => [base, e * exp])))});
+    function term() {
+      if (pos >= tokens.length) return null;
+      const token = tokens[pos++];
+      let unit;
+      if (token === '(') {
+        unit = expression();
+        if (!unit || tokens[pos] !== ')') return null;
+        pos++;
+      } else {
+        unit = atom(token);
+        if (!unit) return null;
+      }
+      if (pos < tokens.length && /^(\^-?\d+|[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.test(tokens[pos])) {
+        const exp = Number(tokens[pos++].replace(/^\^/, '').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => COMPAT_UNIT_SUPERSCRIPTS[c]));
+        if (!Number.isInteger(exp)) return null;
+        unit = power(unit, exp);
+      }
+      return unit;
+    }
+    function expression() {
+      let unit = term();
+      while (unit && pos < tokens.length && ['/', '·', '*'].includes(tokens[pos])) {
+        const sign = tokens[pos] === '/' ? -1 : 1;
+        pos++;
+        const right = term();
+        if (!right) return null;
+        unit = combine(unit, right, sign);
+      }
+      return unit;
+    }
+    const unit = expression();
+    return unit && pos === tokens.length ? unit : null;
+  }
+
+  // Multiply a value in `from` by this to get it in `to`; null when the units do not convert.
+  function compatUnitFactor(from, to, units = {}) {
+    if (String(from ?? '').trim() === String(to ?? '').trim()) return 1;
+    const a = compatParseUnit(from, units);
+    const b = compatParseUnit(to, units);
+    if (!a || !b || compatUnitDimsKey(a.dims) !== compatUnitDimsKey(b.dims)) return null;
+    return a.factor / b.factor;
+  }
+
+  function compatInUnit(rate, unit, units = {}) {
+    if (!rate) return null;
+    const k = compatUnitFactor(rate.unit, unit, units);
+    if (k === null) return null;
+    if (rate.unit === unit) return rate;
+    return {interval: {lo: rate.interval.lo * k, hi: rate.interval.hi * k}, unit, note: rate.note};
+  }
+
+  function compatRateCheck(title, flow, links, nodes, supply, need, missing, notes, surplusRatio, units = {}) {
     const base = {kind: 'rate', flow, links, nodes, title, supply: null, need: null, unit: ''};
     if (!supply || !need) return {...base, status: 'unrated', reason: missing.join('; ') || 'no rate', notes};
-    if (supply.unit !== need.unit) {
+    if (!compatInUnit(need, supply.unit, units)) {
       return {...base, status: 'unrated', reason: `units differ: ${supply.unit} against ${need.unit}`, notes};
+    }
+    if (need.unit !== supply.unit) {
+      notes = [...notes, `need converted from ${compatFmt(need.interval, need.unit)}`];
+      need = compatInUnit(need, supply.unit, units);
     }
     const status = compatCompare(supply.interval, need.interval, surplusRatio);
     const reason = `supply ${compatFmt(supply.interval, supply.unit)} against need ${compatFmt(need.interval, need.unit)}: `
@@ -15060,12 +15149,15 @@ let up42MoonImg = null;
     return {...base, status, reason, supply: supply.interval, need: need.interval, unit: supply.unit, notes: allNotes};
   }
 
-  function compatSumRates(rates) {
-    if (!rates.length || new Set(rates.map(rate => rate.unit)).size !== 1) return null;
-    const interval = rates.reduce((total, rate) => ({lo: total.lo + rate.interval.lo, hi: total.hi + rate.interval.hi}),
+  function compatSumRates(rates, units = {}) {
+    if (!rates.length) return null;
+    const unit = rates[0].unit;
+    const converted = rates.map(rate => compatInUnit(rate, unit, units));
+    if (converted.some(rate => !rate)) return null;
+    const interval = converted.reduce((total, rate) => ({lo: total.lo + rate.interval.lo, hi: total.hi + rate.interval.hi}),
       {lo: 0, hi: 0});
     const note = [...new Set(rates.map(rate => rate.note).filter(Boolean))].sort().join('; ');
-    return {interval, unit: rates[0].unit, note};
+    return {interval, unit, note};
   }
 
   // Direct links of one flow grouped by connected sources and destinations.
@@ -15089,7 +15181,7 @@ let up42MoonImg = null;
     return [...groups.values()];
   }
 
-  function compatCheckNetwork(network, rules, surplusRatio = 2) {
+  function compatCheckNetwork(network, rules, surplusRatio = 2, units = {}) {
     const nodes = network.nodes;
     const checks = network.links.map(link => compatPortCheck(nodes, link));
     const direct = network.links.filter(link => !link.carrier);
@@ -15112,8 +15204,8 @@ let up42MoonImg = null;
         missing = [...new Set(missing)];
         const title = `${flow} supply: ${sources.join(', ')} → ${sinks.length} module(s)`;
         const check = compatRateCheck(title, flow, group.map(link => link.id), [...sources, ...sinks],
-          supplies.length === sources.length ? compatSumRates(supplies) : null, compatSumRates(needs), missing,
-          [`needs counted: ${counted.join(', ') || 'none'}`], surplusRatio);
+          supplies.length === sources.length ? compatSumRates(supplies, units) : null, compatSumRates(needs, units),
+          missing, [`needs counted: ${counted.join(', ') || 'none'}`], surplusRatio, units);
         const unratedSinks = sinks.length - counted.length;
         if (unratedSinks && (check.status === 'compatible' || check.status === 'surplus')) {
           check.status = 'uncertain';
@@ -15136,17 +15228,18 @@ let up42MoonImg = null;
       const note = link.distance_km ? [`${link.distance_km} km one way`] : [];
       if (produced.rate) {
         checks.push(compatRateCheck(`${link.flow} transport: ${link.carrier} keeps up with ${link.source}`, link.flow,
-          [link.id], involved, carried, produced.rate, carried ? [] : [whyCarry], note, surplusRatio));
+          [link.id], involved, carried, produced.rate, carried ? [] : [whyCarry], note, surplusRatio, units));
       }
       if (needed.rate || !produced.rate) {
         let arriving = carried;
-        if (carried && produced.rate && produced.rate.unit === carried.unit) {
-          arriving = {interval: {lo: Math.min(carried.interval.lo, produced.rate.interval.lo),
-            hi: Math.min(carried.interval.hi, produced.rate.interval.hi)}, unit: carried.unit, note: carried.note};
+        const producedHere = carried ? compatInUnit(produced.rate, carried.unit, units) : null;
+        if (producedHere) {
+          arriving = {interval: {lo: Math.min(carried.interval.lo, producedHere.interval.lo),
+            hi: Math.min(carried.interval.hi, producedHere.interval.hi)}, unit: carried.unit, note: carried.note};
         }
         const missing = [carried ? '' : whyCarry, needed.rate ? '' : needed.why].filter(Boolean);
         checks.push(compatRateCheck(`${link.flow} delivery: ${link.carrier} feeds ${link.destination}`, link.flow,
-          [link.id], involved, arriving, needed.rate, missing, note, surplusRatio));
+          [link.id], involved, arriving, needed.rate, missing, note, surplusRatio, units));
       }
     });
     const status = checks.reduce((worst, check) =>
@@ -15326,7 +15419,7 @@ let up42MoonImg = null;
         })),
       };
       const network = compatBuildNetwork(logic, models, sysmlModuleCatalog?.parts || {}, data.ports || {});
-      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2), network};
+      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2, data.units || {}), network};
     } catch (error) {
       console.warn('[COMPAT] Compatibility check failed.', error);
       return null;

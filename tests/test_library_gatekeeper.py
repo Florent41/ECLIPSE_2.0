@@ -109,8 +109,23 @@ class GatekeeperRuleTests(unittest.TestCase):
         self.assertEqual(len(report.accepted), 5)
 
     def test_wrong_unit(self):
-        report = self._csv(required=ROVER_REQUIRED.replace("maxCapacity,kg,3500", "maxCapacity,t,3.5"))
+        report = self._csv(required=ROVER_REQUIRED.replace("maxCapacity,kg,3500", "maxCapacity,m,3.5"))
         self.assertEqual(report.codes(), ["unit_mismatch"])
+        self.assertIn("cannot be converted", report.errors[0].message)
+
+    def test_unknown_unit(self):
+        report = self._csv(required=ROVER_REQUIRED.replace("maxCapacity,kg,3500", "maxCapacity,sacks,3.5"))
+        self.assertEqual(report.codes(), ["unit_mismatch"])
+        self.assertIn("no conversion known", report.errors[0].message)
+
+    def test_convertible_unit_is_stored_in_the_library_unit(self):
+        report = self._csv(required=ROVER_REQUIRED.replace("maxCapacity,kg,3500", "maxCapacity,t,3.5"))
+        self.assertTrue(report.passed, format_report(report))
+        value = next(v for v in report.accepted if v.name == "maxCapacity")
+        self.assertEqual((value.value, value.unit), (3500, "kg"))
+        self.assertEqual((value.provenance.source_value, value.provenance.source_unit), (3.5, "t"))
+        self.assertEqual(value.provenance.note, "converted from 3.5 t")
+        self.assertEqual([i.code for i in report.issues if i.severity == "info"], ["unit_converted"])
 
     def test_counter_and_placement_are_refused(self):
         report = self._csv("totalEnergyConsumed,kWh,0,Counter.\nRegolithRover_dims.X,m,10,Placement.\n")

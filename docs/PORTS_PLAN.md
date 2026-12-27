@@ -35,6 +35,10 @@ Le type d'un port, c'est son flux. On déclare une seule fois trois types de flu
 | 6 | **Liens inférés** : un port d'entrée sans lien donne le statut `unconnected`, avec les fournisseurs possibles (modules placés qui ont un port de sortie du même flux). C'est une suggestion : aucun lien n'est ajouté automatiquement. | `check_network`, badges de la page | `missing_port` |
 | 7 | **Tests et vérification** : des valeurs de port dans les modèles fictifs du DoE, dont un exprès incompatible (tension). Tests unitaires, essai dans la page, mise à jour de `TARGET_PIPELINE_STATUS.md` et de l'artefact gap. | `tools/make_doe_submissions.py`, `tests/` | 15 modèles DoE (`examples/submissions/doe/`) |
 
+## Avancement
+
+- **Étape 3 (conversion d'unités) : faite le 27 décembre.** Table `clean_database/library/units.json` (atomes avec facteur et dimension ; produits, quotients et puissances lus : `kWh/(kg·km)`, `m²`, `1/°`), parseur `S24/library/units.py` et sa copie JS dans `ScenarioIndex.html` (la page reçoit la table par l'index, `compatibility.units`). Le gatekeeper convertit au lieu de refuser (`unit_converted`, valeur et unité d'origine gardées dans la provenance) et ne refuse que les unités d'une autre dimension ou illisibles (`unit_mismatch`). Les débits sont convertis avant d'être comparés ou additionnés, en Python et en JS. Les exigences de résultat sont comparées dans l'unité de l'exigence. Une unité illisible (`kWh/kg O₂`, `distance (unspecified)`, `—`) ne correspond qu'à elle-même ; `%` et `fraction` ont la pseudo-dimension `ratio`, pour qu'un rapport sans dimension comme `J/kWh` ne devienne jamais un pourcentage ; les °C ne sont pas convertis. Tests : `tests/test_library_units.py`, gatekeeper, exigences de résultat, et parité Python/JS dans Edge (`tests/test_library_page_checks.py`).
+
 Ordre conseillé : 3 → 1 → 2 → 4 → 6 → 5 → 7. La conversion ne dépend de rien et sert partout ; la propagation est la partie la plus délicate.
 
 ## Comparaison de plages (étape 4)

@@ -22,6 +22,10 @@ Each check gets a status, worst first:
     surplus        supply is more than twice the need (oversized)
     compatible     supply covers the need
 
+Rates in different units are converted before they are compared or added
+(kW and W, kg/h and kg/day...; S24/library/units.py); units that do not convert
+leave the check unrated.
+
 Rates are per link and do not propagate: a plant short of regolith is still
 counted at full LOX output on its LOX route.
 
@@ -46,6 +50,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 from S24.library.layout import library_root
 from S24.library.records import LibraryFormatError
 from S24.library.schema import load_module_schema
+from S24.library.units import convertible, factor
 
 RULES_FILE = "flow_rates.json"
 STATUSES = ("missing_port", "insufficient", "uncertain", "unrated", "surplus", "compatible")
@@ -138,6 +143,16 @@ class Rate:
     interval: Interval
     unit: str
     note: str = ""
+
+
+def in_unit(rate: Optional[Rate], unit: str) -> Optional[Rate]:
+    """``rate`` expressed in ``unit``; None when it cannot be converted."""
+    if rate is None or not convertible(rate.unit, unit):
+        return None
+    if rate.unit == unit:
+        return rate
+    k = factor(rate.unit, unit)
+    return Rate(Interval(rate.interval.lo * k, rate.interval.hi * k), unit, rate.note)
 
 
 def load_rules(root: Optional[Path] = None) -> dict:
@@ -393,9 +408,12 @@ def _rate_check(kind_title, flow, links, nodes, supply: Optional[Rate], need: Op
                 missing: List[str], notes: List[str], surplus_ratio: float) -> Check:
     if supply is None or need is None:
         return Check("rate", flow, links, nodes, "unrated", kind_title, "; ".join(missing) or "no rate", notes=notes)
-    if supply.unit != need.unit:
+    if in_unit(need, supply.unit) is None:
         return Check("rate", flow, links, nodes, "unrated", kind_title,
                      f"units differ: {supply.unit} against {need.unit}", notes=notes)
+    if need.unit != supply.unit:
+        notes = notes + [f"need converted from {need.interval.fmt(need.unit)}"]
+        need = in_unit(need, supply.unit)
     status = compare(supply.interval, need.interval, surplus_ratio)
     reason = (f"supply {supply.interval.fmt(supply.unit)} against need {need.interval.fmt(need.unit)}: "
               f"{_margin_text(status, supply.interval, need.interval, supply.unit)}")
@@ -405,13 +423,17 @@ def _rate_check(kind_title, flow, links, nodes, supply: Optional[Rate], need: Op
 
 
 def _sum_rates(rates: List[Rate]) -> Optional[Rate]:
-    if not rates or len({rate.unit for rate in rates}) != 1:
+    if not rates:
         return None
-    total = rates[0].interval
-    for rate in rates[1:]:
+    unit = rates[0].unit
+    converted = [in_unit(rate, unit) for rate in rates]
+    if any(rate is None for rate in converted):
+        return None
+    total = converted[0].interval
+    for rate in converted[1:]:
         total = total + rate.interval
     notes = "; ".join(sorted({rate.note for rate in rates if rate.note}))
-    return Rate(total, rates[0].unit, notes)
+    return Rate(total, unit, notes)
 
 
 def _shared_groups(links: List[Link]) -> List[List[Link]]:
@@ -487,8 +509,9 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
                 involved, carried, produced, [why_carry] if carried is None else [], note, surplus_ratio))
         if needed is not None or produced is None:
             arriving = carried
-            if carried is not None and produced is not None and produced.unit == carried.unit:
-                arriving = Rate(_interval_min([carried.interval, produced.interval]), carried.unit, carried.note)
+            produced_here = in_unit(produced, carried.unit) if carried is not None else None
+            if produced_here is not None:
+                arriving = Rate(_interval_min([carried.interval, produced_here.interval]), carried.unit, carried.note)
             missing = [w for w in (why_carry if carried is None else "", why_need if needed is None else "") if w]
             checks.append(_rate_check(
                 f"{link.flow} delivery: {link.carrier} feeds {link.destination}", link.flow, [link.link_id],
@@ -662,7 +685,10 @@ def page_compatibility_data(root: Optional[Path] = None) -> dict:
             {"name": port.name, "flow": port.flow, "directions": sorted(port.directions), "to_type": port.to_type}
             for port in schema_ports(module_type, root) or []
         ]
-    return {"surplus_ratio": SURPLUS_RATIO, "blocking": sorted(BLOCKING), "rules": load_rules(root), "ports": ports}
+    from S24.library.units import units_table
+
+    return {"surplus_ratio": SURPLUS_RATIO, "blocking": sorted(BLOCKING), "rules": load_rules(root), "ports": ports,
+            "units": units_table(root).get("atoms", {})}
 
 
 def _base_type(instance_id) -> str:

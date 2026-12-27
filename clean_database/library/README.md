@@ -46,6 +46,15 @@ Every value carries the four workbook fields plus status and provenance
 A value is either a single `value` or a range (`value_min`, `value_max`).
 Use `—` as the unit of a value without one.
 
+**Units.** A value is stored in the unit of its schema. A provider may submit it in another unit
+that converts to it (`t` for `kg`, `Wh` for `kWh`, `min/km` for `h/km`, `%` for a fraction): the
+gatekeeper converts it, reports `unit_converted`, and the provenance keeps the value and unit as
+submitted (`source_value`, `source_unit`, `note: "converted from 3.5 t"`). The convertible units
+are in `units.json` (atoms with a factor and a dimension; products, quotients and powers are read,
+e.g. `kWh/(kg·km)`, `m²`); code: `S24/library/units.py`, a JS copy in the page. A unit that cannot
+be read (`kWh/kg O₂`, `distance (unspecified)`, `—`) only matches itself; a unit of another
+dimension is refused (`unit_mismatch`). Temperatures in °C are not converted.
+
 **Provenance:** `sourced` (taken from a cited document), `declared` (stated by the provider),
 `estimated` (engineering estimate), `computed` (derived by the pipeline from CAD or a formula),
 `inferred` (filled in by the tool from other values).
@@ -146,7 +155,8 @@ models, the SysML interfaces (power) and the operational routes (rover, distance
 - **Rates:** from the rules in `flow_rates.json` (rate of each flow from the model's attributes,
   e.g. a rover carries `maxCapacity / (2 × distance × hoursPerKm)` kg/h). Modules sharing a supply
   (one solar array) are summed; a rover route is checked against the source's production and
-  against the destination's need.
+  against the destination's need. Rates in different units are converted before they are
+  compared or summed (`units.json`); units of different dimensions leave the check `unrated`.
 
 Status of each check, worst first: `missing_port`, `insufficient`, `uncertain` (ranges overlap, or
 some modules have no rate), `unrated` (values missing), `surplus` (supply ≥ 2× need),

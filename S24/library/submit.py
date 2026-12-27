@@ -238,6 +238,8 @@ def submit_system(attribute_file, cad_file=None, *, up_axis: str = "Z", front_ax
     result.messages.append(
         f"{'Stored' if stored.new_version else 'Nothing changed, still'} {stored.ref} ({counts}).")
     result.messages.extend(f"warning: {issue.message}" for issue in report.warnings)
+    result.messages.extend(f"{issue.attribute}: {issue.message}" for issue in report.issues
+                           if issue.code == "unit_converted")
     return result
 
 
