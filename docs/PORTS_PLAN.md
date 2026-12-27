@@ -1,0 +1,78 @@
+# Ports, types de flux et interactions : feuille de route
+
+27 décembre 2026. Branche prévue : `florent-ports`, créée depuis `florent-next`. On fait nous-mêmes la partie « ports et interfaces » du travail d'Elizabeth (décision 6 de `TARGET_PIPELINE_STATUS.md`), sans attendre son format.
+
+## Où on en est
+
+**Ports.** Un port a un nom, un flux (Power, LOX, Regolith) et un sens (in, out, in/out). Le flux et le sens sont lus dans le nom du port, avec une expression régulière (`parse_port`, `S24/library/compatibility.py`). Dans le SysML, `in item PowerIn;` ne référence aucun `item def`. Les `interface def` (`LOXMovement`, `RegolithMovement`, `PowerMovement`) n'ont que deux bouts, `suppliedBy` et `consumedBy`, sans propriété. Aucun modèle de la bibliothèque n'a de valeurs de port.
+
+**Interactions déduites (débits).** Les débits sont calculés à partir des attributs du modèle choisi, avec les règles de `clean_database/library/flow_rates.json`. Ce sont des intervalles min–max. L'offre est comparée au besoin sur chaque lien ; quand une source alimente plusieurs modules, la somme des offres est comparée à la somme des besoins. Statuts : `missing_port` (seul cas bloquant), `insufficient`, `uncertain`, `unrated`, `surplus`, `compatible`. Les mêmes vérifications tournent dans la page (copie JS), dans `run_des.yml` (`check_before_run`) et serviront à écarter des combinaisons dans le DoE (`TRADESPACE_PLAN.md`).
+
+**Unités.** Le gatekeeper refuse une valeur soumise dans une autre unité que celle de la bibliothèque (`unit_mismatch`, `gatekeeper.py`). Dans les comparaisons de débits, les unités sont comparées comme du texte.
+
+**Ce qui manque.**
+1. Les ports n'ont pas de type déclaré : le type d'un port, c'est son flux, mais il n'est déduit que du nom.
+2. Il n'y a pas de valeurs de port (ni débit déclaré, ni propriétés comme la tension).
+3. Il n'y a pas de conversion d'unités.
+4. Plusieurs cas bloquants ne sont pas codés : flux ou sens qui ne correspondent pas, unité impossible à convertir, propriétés partagées dont les plages ne se recouvrent pas.
+5. Les débits ne se propagent pas : une usine qui manque de régolithe est comptée à pleine production sur sa route LOX.
+6. Un port d'entrée relié à rien n'est pas signalé.
+
+## Principe
+
+Le type d'un port, c'est son flux. On déclare une seule fois trois types de flux, chacun avec son unité de débit et ses éventuelles propriétés partagées, et chaque port en référence un. Sans valeur de port déclarée, le débit reste déduit des attributs par `flow_rates.json`.
+
+## Étapes
+
+| # | Étape | Fichiers | Ce qui existe déjà |
+|---|---|---|---|
+| 0 | Ce plan, avant de coder | `docs/PORTS_PLAN.md` | même démarche que `TRADESPACE_PLAN.md` |
+| 1 | **Types de flux** : Power, LOX, Regolith, chacun avec son unité de débit et ses propriétés partagées (pour commencer, la tension sur Power). Dans le template SysML : des `item def` et des ports typés (`in item PowerIn : Power;`). Le parser lit le type, sinon il revient au nom du port. | `clean_database/library/flows.json` (nouveau), `ECLIPSE_Project.sysml`, `parse_port` | le flux est déjà déduit du nom |
+| 2 | **Valeurs de port dans la bibliothèque** : un fichier `ports_flows.json` par modèle (débit min–max, propriétés min–max), facultatif. Dans les soumissions, des lignes `port.<Port>.<propriété>`, contrôlées par le gatekeeper. | `schema.py`, `gatekeeper.py`, `submit.py`, `store.py` | le panneau Library prévoit déjà la branche Ports/Flows |
+| 3 | **Conversion d'unités** : une table de facteurs écrite à la main (W/kW/MW, kg/h, kg/j, t/h…), sans bibliothèque externe. Le gatekeeper convertit au lieu de refuser et garde l'unité d'origine dans `source_unit` ; les comparaisons de débits convertissent aussi. | `S24/library/units.py` (nouveau), `gatekeeper.py`, `compatibility.py`, copie JS | le champ `source_unit` existe déjà |
+| 4 | **Comparaison de plages et blocages** (voir plus bas) | `compare`, `BLOCKING` (`compatibility.py`), moteur JS de `ScenarioIndex.html` | `insufficient`, `uncertain`, `surplus`, `compatible` |
+| 5 | **Propagation** : les flux sont traités dans l'ordre Power → Regolith → LOX. Une usine qui reçoit moins de régolithe que son `processingRate` fournit régolithe reçu × `conversionEfficiency` en LOX. Règle `limited_by` ajoutée dans `flow_rates.json`. | `check_network`, `flow_rates.json`, moteur JS | les débits sont calculés lien par lien |
+| 6 | **Liens inférés** : un port d'entrée sans lien donne le statut `unconnected`, avec les fournisseurs possibles (modules placés qui ont un port de sortie du même flux). C'est une suggestion : aucun lien n'est ajouté automatiquement. | `check_network`, badges de la page | `missing_port` |
+| 7 | **Tests et vérification** : des valeurs de port dans les modèles fictifs du DoE, dont un exprès incompatible (tension). Tests unitaires, essai dans la page, mise à jour de `TARGET_PIPELINE_STATUS.md` et de l'artefact gap. | `tools/make_doe_submissions.py`, `tests/` | 15 modèles DoE (`examples/submissions/doe/`) |
+
+Ordre conseillé : 3 → 1 → 2 → 4 → 6 → 5 → 7. La conversion ne dépend de rien et sert partout ; la propagation est la partie la plus délicate.
+
+## Comparaison de plages (étape 4)
+
+Une seule fonction `relation(A, B)` renvoie la position de la plage A par rapport à la plage B :
+
+| Position | Condition |
+|---|---|
+| en dessous | A.max < B.min |
+| au-dessus | A.min > B.max |
+| chevauche par le bas | A.min < B.min ≤ A.max < B.max |
+| chevauche par le haut | B.min < A.min ≤ B.max < A.max |
+| plus large | A contient B |
+| plus étroite | A est dans B |
+
+Le verdict dépend du type de vérification.
+
+**Débit** (A = offre, B = besoin). Seulement des signalements, rien ne bloque (décision du 23 décembre) :
+- en dessous → `insufficient` ;
+- chevauchement, plus large ou plus étroite → `uncertain` ;
+- au-dessus, ou offre min ≥ besoin max → `compatible`, ou `surplus` si l'offre dépasse 2 fois le besoin.
+
+**Propriété partagée** (tension, etc. ; A = offre, B = besoin) :
+- B dans A → `compatible` ;
+- chevauchement partiel → `uncertain` ;
+- aucun recouvrement → **bloquant**.
+
+**Autres cas bloquants** : port manquant, flux ou sens qui ne correspondent pas, unité impossible à convertir.
+
+Tout ce qui est bloquant arrête aussi Run DES et écarte la combinaison dans le DoE, puisque ces deux étapes passent par le même `BLOCKING`.
+
+## Hors périmètre
+
+- Le parser complet du template (`attribute def`, `part def`, attributs typés).
+- Les propriétés de flux autres que la tension.
+- La propagation d'un manque d'énergie (Power).
+
+## À signaler
+
+- `chillingPowerPerKgLox = 0.31 kW/kg` semble avoir une mauvaise unité : avec cette valeur, la LaunchLandingZone a besoin de jusqu'à environ 15,5 MW. Ce sera visible dès l'étape 3.
+- Le format proposé ici (`flows.json`, `item def` typés, `ports_flows.json`) est à envoyer à Elizabeth comme proposition.
