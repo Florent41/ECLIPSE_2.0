@@ -193,10 +193,16 @@ supplier's port gives, B = what the consumer's port accepts, both declared as po
 checked only when both ends declare it, on direct links (not rover routes). `--candidates` checks every
 library model of a module's type in place and ranks them by how well they cover the tightest rate.
 
-Limits: rates are per link and do not propagate (a plant short of regolith still counts its full LOX
-output); only types and flows with a rule are rated (no power rule yet for the ISRU plant, the
-excavation or the depot, whose demand depends on the simulation). When the template gives port
-ranges, they replace the rules.
+**Propagation** (ports plan, step 5): a supply rule may carry `limited_by` (in `flow_rates.json`):
+the supply is capped by what the module receives of another flow by rover route. The ISRU plant's
+LOX supply is capped at `received × conversionEfficiency`, where `received` is the sum of its
+regolith routes (each: the lower of what the rover carries and what its source supplies, itself
+capped the same way). The cap and the uncapped value appear in the check's notes. A module with no
+route of that flow is not capped (the `unconnected` check flags it).
+
+Limits: power shortages do not propagate (direct links are checked as a whole, supply against need);
+only types and flows with a rule or a declared port rate are rated (no power rule yet for the ISRU
+plant, the excavation or the depot, whose demand depends on the simulation).
 
 The generic DES engine runs the same check when a scenario assigns library models, and reports
 `missing_port`, `insufficient` and `uncertain` as validation warnings.

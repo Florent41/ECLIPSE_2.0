@@ -51,7 +51,7 @@ Pour un débit, l'offre est suffisante dès que son minimum atteint le maximum d
 
 **Comment ça marche (slide 2, si besoin) :**
 - La même comparaison est faite côté serveur et dans la page web ; un test vérifie qu'elles donnent les mêmes résultats.
-- Pour un débit incertain, le message dit maintenant la position (par exemple « supply range narrower, inside the need range »).
+- Pour un débit incertain, le message dit maintenant la position (par exemple « supply range inside the need range »).
 - La tension n'est comparée que si les deux bouts du lien la déclarent.
 - Sur la mission de référence (ISRU_Mission), aucun lien n'est bloqué : rien ne change pour elle.
 

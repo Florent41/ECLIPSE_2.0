@@ -15082,8 +15082,8 @@ let up42MoonImg = null;
 
   // Position of a range A against a range B (ports plan, step 4). Mirrors relation() in compatibility.py.
   const COMPAT_RELATION_TEXT = {
-    below: 'entirely below', above: 'entirely above', overlaps_low: 'overlapping its low end',
-    overlaps_high: 'overlapping its high end', contains: 'wider, covering it', inside: 'narrower, inside it',
+    below: 'entirely below', above: 'entirely above', overlaps_low: 'overlapping the low end of',
+    overlaps_high: 'overlapping the high end of', contains: 'wider than', inside: 'inside',
   };
 
   function compatRelation(a, b) {
@@ -15357,16 +15357,61 @@ let up42MoonImg = null;
         checks.push(check);
       });
     });
-    network.links.forEach(link => {
-      if (!link.carrier || !nodes[link.carrier]) return;
+    // Rover routes: supplies are capped by what their module receives (limited_by, ports plan
+    // step 5), so shortages propagate down the routes. Mirrors _supplied / _received in Python.
+    const routes = network.links.filter(link => link.carrier && nodes[link.carrier]);
+    const carriedOf = link => {
+      const extra = link.distance_km ? {distance_km: link.distance_km} : {};
+      const result = compatComputeRate(rules, nodes[link.carrier], link.flow, 'carries', extra, flows);
+      if (!result.rate && !link.distance_km) return {rate: null, why: `route ${link.id} has no distance`};
+      return result;
+    };
+    const arrivingOf = (carried, produced) => {
+      const producedHere = carried ? compatInUnit(produced, carried.unit, units) : null;
+      if (!producedHere) return carried;
+      return {interval: {lo: Math.min(carried.interval.lo, producedHere.interval.lo),
+        hi: Math.min(carried.interval.hi, producedHere.interval.hi)}, unit: carried.unit, note: carried.note};
+    };
+    let suppliedOf;
+    const receivedOf = (nodeId, flow, stack) => {
+      const incoming = routes.filter(link => link.destination === nodeId
+        && String(link.flow).toLowerCase() === String(flow).toLowerCase());
+      const rates = [];
+      for (const link of incoming) {
+        const carried = carriedOf(link).rate;
+        if (!carried) return null;
+        const produced = nodes[link.source] ? suppliedOf(link.source, link.flow, stack).rate : null;
+        rates.push(arrivingOf(carried, produced));
+      }
+      return rates.length ? compatSumRates(rates, units) : null;
+    };
+    suppliedOf = (nodeId, flow, stack = []) => {
+      const node = nodes[nodeId];
+      const result = compatComputeRate(rules, node, flow, 'supplies', {}, flows);
+      const rule = compatRule(rules, node.type, flow, 'supplies') || {};
+      const limit = rule.limited_by;
+      const key = `${nodeId}\u0000${String(flow).toLowerCase()}`;
+      if (!result.rate || !limit || stack.includes(key)) return result;
+      const got = receivedOf(nodeId, limit.flow, [...stack, key]);
+      if (!got) return result;
+      const values = {};
+      Object.entries(rule.defaults || {}).forEach(([name, value]) => { values[name] = {lo: value, hi: value}; });
+      Object.assign(values, node.values, {received: got.interval});
+      let cap;
+      try { cap = compatEvaluateInterval(limit.value, values); } catch (error) { return result; }
+      const rate = result.rate;
+      const capped = {lo: Math.min(rate.interval.lo, cap.lo), hi: Math.min(rate.interval.hi, cap.hi)};
+      if (capped.lo === rate.interval.lo && capped.hi === rate.interval.hi) return result;
+      const note = `limited by the ${limit.flow} received (${compatFmt(got.interval, got.unit)}): `
+        + `${compatFmt(capped, rate.unit)} instead of ${compatFmt(rate.interval, rate.unit)}`;
+      return {rate: {interval: capped, unit: rate.unit, note: [rate.note, note].filter(Boolean).join('; ')}, why: result.why};
+    };
+    routes.forEach(link => {
       const source = nodes[link.source];
-      const rover = nodes[link.carrier];
       const sink = nodes[link.destination];
       const involved = [link.source, link.carrier, link.destination].filter(id => nodes[id]);
-      const extra = link.distance_km ? {distance_km: link.distance_km} : {};
-      let {rate: carried, why: whyCarry} = compatComputeRate(rules, rover, link.flow, 'carries', extra);
-      if (!carried && !link.distance_km) whyCarry = `route ${link.id} has no distance`;
-      const produced = source ? compatComputeRate(rules, source, link.flow, 'supplies', {}, flows) : {rate: null, why: ''};
+      const {rate: carried, why: whyCarry} = carriedOf(link);
+      const produced = source ? suppliedOf(link.source, link.flow) : {rate: null, why: ''};
       const needed = sink ? compatComputeRate(rules, sink, link.flow, 'needs', {}, flows) : {rate: null, why: ''};
       const note = link.distance_km ? [`${link.distance_km} km one way`] : [];
       if (produced.rate) {
@@ -15374,12 +15419,7 @@ let up42MoonImg = null;
           [link.id], involved, carried, produced.rate, carried ? [] : [whyCarry], note, surplusRatio, units));
       }
       if (needed.rate || !produced.rate) {
-        let arriving = carried;
-        const producedHere = carried ? compatInUnit(produced.rate, carried.unit, units) : null;
-        if (producedHere) {
-          arriving = {interval: {lo: Math.min(carried.interval.lo, producedHere.interval.lo),
-            hi: Math.min(carried.interval.hi, producedHere.interval.hi)}, unit: carried.unit, note: carried.note};
-        }
+        const arriving = arrivingOf(carried, produced.rate);
         const missing = [carried ? '' : whyCarry, needed.rate ? '' : needed.why].filter(Boolean);
         checks.push(compatRateCheck(`${link.flow} delivery: ${link.carrier} feeds ${link.destination}`, link.flow,
           [link.id], involved, arriving, needed.rate, missing, note, surplusRatio, units));

@@ -33,8 +33,9 @@ Rates in different units are converted before they are compared or added
 (kW and W, kg/h and kg/day...; S24/library/units.py); units that do not convert
 leave the check unrated.
 
-Rates are per link and do not propagate: a plant short of regolith is still
-counted at full LOX output on its LOX route.
+Rates propagate along rover routes (ports plan, step 5): a supply rule with
+``limited_by`` is capped by what the module receives of another flow, e.g. a plant
+short of regolith makes less LOX, and its LOX route is checked against that.
 
     python -X utf8 -m S24.library.compatibility ISRU_Mission
     python -X utf8 -m S24.library.compatibility ISRU_Mission --assign RegolithRover_1=regolith-haulage-inc-rhi-mule-m-50
@@ -414,10 +415,10 @@ def compare(supply: Interval, need: Interval, surplus_ratio: float = SURPLUS_RAT
 RELATION_TEXT = {
     "below": "entirely below",
     "above": "entirely above",
-    "overlaps_low": "overlapping its low end",
-    "overlaps_high": "overlapping its high end",
-    "contains": "wider, covering it",
-    "inside": "narrower, inside it",
+    "overlaps_low": "overlapping the low end of",
+    "overlaps_high": "overlapping the high end of",
+    "contains": "wider than",
+    "inside": "inside",
 }
 
 
@@ -638,6 +639,66 @@ def _shared_groups(links: List[Link]) -> List[List[Link]]:
     return list(groups.values())
 
 
+def _carried(rules: dict, nodes: Dict[str, "Node"], link: Link, flows: dict) -> Tuple[Optional[Rate], str]:
+    extra = {"distance_km": link.distance_km} if link.distance_km else {}
+    carried, why = compute_rate(rules, nodes[link.carrier], link.flow, "carries", extra, flows=flows)
+    if carried is None and not link.distance_km:
+        why = f"route {link.link_id} has no distance"
+    return carried, why
+
+
+def _arriving(carried: Optional[Rate], produced: Optional[Rate]) -> Optional[Rate]:
+    """What a route delivers: the lower of what the rover carries and what its source supplies."""
+    produced_here = in_unit(produced, carried.unit) if carried is not None else None
+    if produced_here is None:
+        return carried
+    return Rate(_interval_min([carried.interval, produced_here.interval]), carried.unit, carried.note)
+
+
+def _received(rules: dict, nodes: Dict[str, "Node"], routes: List[Link], node_id: str, flow: str, flows: dict,
+              stack: Tuple = ()) -> Optional[Rate]:
+    """Sum of what arrives at ``node_id`` by rover route for ``flow``; None when not known (no route,
+    or a route without a carried rate)."""
+    incoming = [link for link in routes if link.destination == node_id and link.flow.lower() == flow.lower()]
+    rates = []
+    for link in incoming:
+        carried, _ = _carried(rules, nodes, link, flows)
+        if carried is None:
+            return None
+        produced, _ = (_supplied(rules, nodes, routes, link.source, link.flow, flows, stack)
+                       if link.source in nodes else (None, ""))
+        rates.append(_arriving(carried, produced))
+    return _sum_rates(rates) if rates else None
+
+
+def _supplied(rules: dict, nodes: Dict[str, "Node"], routes: List[Link], node_id: str, flow: str, flows: dict,
+              stack: Tuple = ()) -> Tuple[Optional[Rate], str]:
+    """Supply of ``flow`` by ``node_id``, capped by its rule's ``limited_by`` (ports plan, step 5)."""
+    node = nodes[node_id]
+    rate, why = compute_rate(rules, node, flow, "supplies", flows=flows)
+    rule = _rule(rules, node.module_type, flow, "supplies") or {}
+    limit = rule.get("limited_by")
+    key = (node_id, flow.lower())
+    if rate is None or not limit or key in stack:
+        return rate, why
+    got = _received(rules, nodes, routes, node_id, limit["flow"], flows, stack + (key,))
+    if got is None:
+        return rate, why
+    values = {name: Interval.point(value) for name, value in (rule.get("defaults") or {}).items()}
+    values.update(node.values)
+    values["received"] = got.interval
+    try:
+        cap = evaluate_interval(limit["value"], values)
+    except (KeyError, ZeroDivisionError, LibraryFormatError):
+        return rate, why
+    capped = _interval_min([rate.interval, cap])
+    if capped == rate.interval:
+        return rate, why
+    note = (f"limited by the {limit['flow']} received ({got.interval.fmt(got.unit)}): "
+            f"{capped.fmt(rate.unit)} instead of {rate.interval.fmt(rate.unit)}")
+    return Rate(capped, rate.unit, "; ".join(n for n in (rate.note, note) if n)), why
+
+
 def check_network(network: Network, *, rules: Optional[dict] = None, root: Optional[Path] = None,
                   surplus_ratio: float = SURPLUS_RATIO) -> CompatibilityReport:
     rules = load_rules(root) if rules is None else rules
@@ -677,17 +738,14 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
                 check.reason += f"; {unrated_sinks} of {len(sinks)} module(s) have no rate, so the need is a lower bound"
             checks.append(check)
 
-    # Rover routes: throughput against production, and arrivals against need.
-    for link in network.links:
-        if not link.carrier or link.carrier not in nodes:
-            continue
-        source, rover, sink = nodes.get(link.source), nodes[link.carrier], nodes.get(link.destination)
+    # Rover routes: throughput against production, and arrivals against need. Supplies are
+    # capped by what their module receives (limited_by), so shortages propagate down the routes.
+    routes = [link for link in network.links if link.carrier and link.carrier in nodes]
+    for link in routes:
+        source, sink = nodes.get(link.source), nodes.get(link.destination)
         involved = [n for n in (link.source, link.carrier, link.destination) if n in nodes]
-        extra = {"distance_km": link.distance_km} if link.distance_km else {}
-        carried, why_carry = compute_rate(rules, rover, link.flow, "carries", extra)
-        if carried is None and not link.distance_km:
-            why_carry = f"route {link.link_id} has no distance"
-        produced, why_prod = compute_rate(rules, source, link.flow, "supplies", flows=flows) if source else (None, "")
+        carried, why_carry = _carried(rules, nodes, link, flows)
+        produced, why_prod = _supplied(rules, nodes, routes, link.source, link.flow, flows) if source else (None, "")
         needed, why_need = compute_rate(rules, sink, link.flow, "needs", flows=flows) if sink else (None, "")
         note = [f"{link.distance_km:g} km one way"] if link.distance_km else []
         if produced is not None:
@@ -695,10 +753,7 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
                 f"{link.flow} transport: {link.carrier} keeps up with {link.source}", link.flow, [link.link_id],
                 involved, carried, produced, [why_carry] if carried is None else [], note, surplus_ratio))
         if needed is not None or produced is None:
-            arriving = carried
-            produced_here = in_unit(produced, carried.unit) if carried is not None else None
-            if produced_here is not None:
-                arriving = Rate(_interval_min([carried.interval, produced_here.interval]), carried.unit, carried.note)
+            arriving = _arriving(carried, produced)
             missing = [w for w in (why_carry if carried is None else "", why_need if needed is None else "") if w]
             checks.append(_rate_check(
                 f"{link.flow} delivery: {link.carrier} feeds {link.destination}", link.flow, [link.link_id],

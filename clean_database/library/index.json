@@ -213,7 +213,12 @@
           "supplies": {
             "value": "processingRate * conversionEfficiency",
             "unit": "kg/h",
-            "note": "at full processing rate"
+            "note": "at full processing rate",
+            "limited_by": {
+              "flow": "Regolith",
+              "value": "received * conversionEfficiency",
+              "note": "a plant short of regolith makes less LOX"
+            }
           }
         }
       },

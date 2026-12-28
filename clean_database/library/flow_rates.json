@@ -1,5 +1,5 @@
 {
-  "description": "Rate of each flow at a module's ports, computed from its library attributes. Read by S24/library/compatibility.py (plan step e). Roles: supplies (out port), needs (in port), carries (rover between two modules; distance_km is the one-way route distance). Give 'value', or 'min' and 'max' when the rate varies during the mission. Attributes missing from a model take 'defaults'. When the template gives port ranges, they replace these rules.",
+  "description": "Rate of each flow at a module's ports, computed from its library attributes. Read by S24/library/compatibility.py (plan step e). Roles: supplies (out port), needs (in port), carries (rover between two modules; distance_km is the one-way route distance). Give 'value', or 'min' and 'max' when the rate varies during the mission. Attributes missing from a model take 'defaults'. Rates declared on a model's ports (<Port>.rate) replace these rules. 'limited_by' (ports plan, step 5) caps a supply by what the module receives of another flow by rover route: 'received' is the sum of what arrives on its routes of that flow (each route: the lower of what the rover carries and what its source supplies, itself capped the same way). A module with no route of that flow is not capped (the unconnected check flags it).",
   "rules": {
     "SolarPowerSystem": {
       "Power": {
@@ -33,7 +33,12 @@
         "supplies": {
           "value": "processingRate * conversionEfficiency",
           "unit": "kg/h",
-          "note": "at full processing rate"
+          "note": "at full processing rate",
+          "limited_by": {
+            "flow": "Regolith",
+            "value": "received * conversionEfficiency",
+            "note": "a plant short of regolith makes less LOX"
+          }
         }
       }
     },
