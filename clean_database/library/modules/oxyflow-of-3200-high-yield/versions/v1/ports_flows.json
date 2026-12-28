@@ -1,0 +1,40 @@
+{
+  "model_id": "oxyflow-of-3200-high-yield",
+  "module_type": "ISRUPlant",
+  "version": "v1",
+  "category": "ports_flows",
+  "values": [
+    {
+      "name": "ISRU_PowerPortIn.voltage",
+      "unit": "V",
+      "value_min": 117,
+      "value_max": 123,
+      "description": "Input voltage accepted (narrow).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "oxyflow_of_3200_high_yield.csv",
+        "source_field": "ISRU_PowerPortIn.voltage",
+        "source_value": "117..123",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    },
+    {
+      "name": "ISRU_PowerPortIn.rate",
+      "unit": "kW",
+      "value_min": 90,
+      "value_max": 120,
+      "description": "Electrical power drawn.",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "oxyflow_of_3200_high_yield.csv",
+        "source_field": "ISRU_PowerPortIn.rate",
+        "source_value": "90..120",
+        "source_unit": "kW",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    }
+  ]
+}

@@ -46,6 +46,15 @@ Every value carries the four workbook fields plus status and provenance
 A value is either a single `value` or a range (`value_min`, `value_max`).
 Use `—` as the unit of a value without one.
 
+**Units.** A value is stored in the unit of its schema. A provider may submit it in another unit
+that converts to it (`t` for `kg`, `Wh` for `kWh`, `min/km` for `h/km`, `%` for a fraction): the
+gatekeeper converts it, reports `unit_converted`, and the provenance keeps the value and unit as
+submitted (`source_value`, `source_unit`, `note: "converted from 3.5 t"`). The convertible units
+are in `units.json` (atoms with a factor and a dimension; products, quotients and powers are read,
+e.g. `kWh/(kg·km)`, `m²`); code: `S24/library/units.py`, a JS copy in the page. A unit that cannot
+be read (`kWh/kg O₂`, `distance (unspecified)`, `—`) only matches itself; a unit of another
+dimension is refused (`unit_mismatch`). Temperatures in °C are not converted.
+
 **Provenance:** `sourced` (taken from a cited document), `declared` (stated by the provider),
 `estimated` (engineering estimate), `computed` (derived by the pipeline from CAD or a formula),
 `inferred` (filled in by the tool from other values).
@@ -130,6 +139,23 @@ A scenario assigns a model to a module instance or a rover:
 `python -X utf8 tools/compare_rover_models.py RegolithRover "maxCapacity >= 3000"` runs the same
 haul line once per matching rover model and prints trips, delivered mass and energy side by side.
 
+## Flow types (`flows.json`)
+
+A port's type is its flow. `flows.json` lists the flow types (Power, LOX, Regolith), each with the
+unit its rates are compared in (`rate_unit`: kW, kg/h) and the properties both ends of a link must
+share (`properties`, for now `voltage` in V on Power; checked from step 4 of `docs/PORTS_PLAN.md`).
+In the SysML template, each flow is an `item def` and each port item is typed by it
+(`in item PowerIn : Power;`); the JSON of a typed port carries `flow`. A port without a type keeps
+the flow read from its name (`ISRU_LOXPortOut`). Every rule of `flow_rates.json` is in its flow's
+unit (checked by `tests/test_library_flows.py`).
+
+**Port values** (optional): a model may store `<Port>.rate` and `<Port>.<property>` (e.g.
+`ISRU_PowerPortIn.rate` = 40–60 kW, `ISRU_PowerPortIn.voltage` = 110–130 V), status `port`, in
+`ports_flows.json`, always in the flow's unit (the gatekeeper converts). A rate declared on a
+module's ports replaces its rule in the compatibility check: supplies = the out ports of the flow,
+needs = its in ports, summed when there are several, and only when every such port has a declared
+rate. In/out rover ports keep the carry rule. Submission syntax: `examples/submissions/README.md`.
+
 ## Do connected modules fit together? (`S24/library/compatibility.py`)
 
 ```
@@ -146,17 +172,38 @@ models, the SysML interfaces (power) and the operational routes (rover, distance
 - **Rates:** from the rules in `flow_rates.json` (rate of each flow from the model's attributes,
   e.g. a rover carries `maxCapacity / (2 × distance × hoursPerKm)` kg/h). Modules sharing a supply
   (one solar array) are summed; a rover route is checked against the source's production and
-  against the destination's need.
+  against the destination's need. Rates in different units are converted before they are
+  compared or summed (`units.json`); units of different dimensions leave the check `unrated`.
 
-Status of each check, worst first: `missing_port`, `insufficient`, `uncertain` (ranges overlap, or
-some modules have no rate), `unrated` (values missing), `surplus` (supply ≥ 2× need),
-`compatible`. A mission fails on `missing_port` or `insufficient`. `--candidates` checks every
+Status of each check, worst first: `missing_port`, `mismatch` (a port named by the link carries
+another flow or goes the wrong way, a module has ports of the flow but none in the needed direction,
+or the two ends' ranges of a shared property such as voltage do not overlap), `insufficient`,
+`unconnected` (a module has an in port of a flow and no link brings that flow to it; the reason
+lists the placed modules that could supply it, and the rover type that carries it if any; nothing is
+added to the network), `uncertain` (ranges overlap, or some modules have no rate), `unrated` (values missing), `surplus`
+(supply ≥ 2× need), `compatible`. `missing_port` and `mismatch` block Run DES (`BLOCKING`); the
+command line also fails on `insufficient`.
+
+**Ranges** (ports plan, step 4): `relation(A, B)` places range A against range B: `below`, `above`,
+`overlaps_low`, `overlaps_high`, `contains` (A covers B; equal ranges too) or `inside`. Rates (A =
+supply, B = need): below → `insufficient`; supply min ≥ need max → `compatible` or `surplus`;
+otherwise `uncertain`, with the position in the reason. Shared properties (A = the range the
+supplier's port gives, B = the range the consumer's port accepts, both declared as port values;
+interface convention, decided on Dec 28, 2026): A within B (`inside`, or equal) → `compatible`,
+`below` / `above` → `mismatch`, otherwise `uncertain` (the supply may leave the accepted range). A property is
+checked only when both ends declare it, on direct links (not rover routes). `--candidates` checks every
 library model of a module's type in place and ranks them by how well they cover the tightest rate.
 
-Limits: rates are per link and do not propagate (a plant short of regolith still counts its full LOX
-output); only types and flows with a rule are rated (no power rule yet for the ISRU plant, the
-excavation or the depot, whose demand depends on the simulation). When the template gives port
-ranges, they replace the rules.
+**Propagation** (ports plan, step 5): a supply rule may carry `limited_by` (in `flow_rates.json`):
+the supply is capped by what the module receives of another flow by rover route. The ISRU plant's
+LOX supply is capped at `received × conversionEfficiency`, where `received` is the sum of its
+regolith routes (each: the lower of what the rover carries and what its source supplies, itself
+capped the same way). The cap and the uncapped value appear in the check's notes. A module with no
+route of that flow is not capped (the `unconnected` check flags it).
+
+Limits: power shortages do not propagate (direct links are checked as a whole, supply against need);
+only types and flows with a rule or a declared port rate are rated (no power rule yet for the ISRU
+plant, the excavation or the depot, whose demand depends on the simulation).
 
 The generic DES engine runs the same check when a scenario assigns library models, and reports
 `missing_port`, `insufficient` and `uncertain` as validation warnings.

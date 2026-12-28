@@ -1,0 +1,22 @@
+{
+  "description": "Flow types (ports plan, step 1). A port's type is its flow: in the SysML template a port item is typed by an item def of the same name (in item PowerIn : Power;). Each flow gives the unit its rates are compared in, and the properties both ends of a link must share (a range on each side, which must overlap; used from step 4). Read by S24/library/compatibility.py and, through the library index (compatibility.flows), by the page. A port of a flow not listed here keeps working, with no unit or property known.",
+  "flows": {
+    "Power": {
+      "description": "Electrical power.",
+      "rate_unit": "kW",
+      "properties": {
+        "voltage": {"unit": "V", "description": "Bus voltage. On a supplier's port: the range the bus voltage can take; on a consumer's port: the range it accepts. The supplier's range must stay within the consumer's."}
+      }
+    },
+    "LOX": {
+      "description": "Liquid oxygen.",
+      "rate_unit": "kg/h",
+      "properties": {}
+    },
+    "Regolith": {
+      "description": "Excavated lunar regolith.",
+      "rate_unit": "kg/h",
+      "properties": {}
+    }
+  }
+}

@@ -16,7 +16,7 @@
         "source_field": "LOXRover_dims.length",
         "source_value": 5,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:57Z"
+        "recorded_at": "2026-12-28T01:26:15Z"
       }
     },
     {
@@ -31,7 +31,7 @@
         "source_field": "LOXRover_dims.width",
         "source_value": 3,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:57Z"
+        "recorded_at": "2026-12-28T01:26:15Z"
       }
     },
     {
@@ -46,7 +46,7 @@
         "source_field": "LOXRover_dims.height",
         "source_value": 3,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:57Z"
+        "recorded_at": "2026-12-28T01:26:15Z"
       }
     },
     {
@@ -61,7 +61,7 @@
         "source_field": "LOXRover_dims.metersPerUnit",
         "source_value": 1,
         "source_unit": "m/unit",
-        "recorded_at": "2026-12-25T22:45:57Z"
+        "recorded_at": "2026-12-28T01:26:15Z"
       }
     },
     {
@@ -76,7 +76,7 @@
         "source_field": "LOXRover_dims.upAxis",
         "source_value": "Z",
         "source_unit": "—",
-        "recorded_at": "2026-12-25T22:45:57Z"
+        "recorded_at": "2026-12-28T01:26:15Z"
       }
     }
   ]

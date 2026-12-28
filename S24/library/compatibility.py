@@ -6,7 +6,9 @@ values) and links that carry a flow from one module to another, directly
 
 ports   the source has an out port for the flow, the destination an in port,
         the rover an in/out port (port names from the library schemas, or the
-        part's own ports in a mission JSON).
+        part's own ports in a mission JSON). A port's flow is its type (typed
+        item in the SysML, ``flow`` in the mission JSON), otherwise it is read
+        from the port name (``ISRU_LOXPortOut``). Flow types: flows.json.
 rates   what can arrive is compared with what is needed, from the rules in
         clean_database/library/flow_rates.json:
           - shared links (one solar array feeding several modules): the sum
@@ -16,14 +18,25 @@ rates   what can arrive is compared with what is needed, from the rules in
 
 Each check gets a status, worst first:
     missing_port   a port is missing for the flow
+    mismatch       the link cannot exist: a port carries another flow or goes the
+                   wrong way, or the range a supplier's port gives for a shared
+                   property (voltage, flows.json) does not overlap the range the
+                   consumer's port accepts
     insufficient   even the best supply is below the lowest need
+    unconnected    a module has an in port of a flow and no link brings that flow
+                   to it; the check lists the modules that could supply it
     uncertain      supply and need ranges overlap
     unrated        not enough values to compute a rate
     surplus        supply is more than twice the need (oversized)
     compatible     supply covers the need
 
-Rates are per link and do not propagate: a plant short of regolith is still
-counted at full LOX output on its LOX route.
+Rates in different units are converted before they are compared or added
+(kW and W, kg/h and kg/day...; S24/library/units.py); units that do not convert
+leave the check unrated.
+
+Rates propagate along rover routes (ports plan, step 5): a supply rule with
+``limited_by`` is capped by what the module receives of another flow, e.g. a plant
+short of regolith makes less LOX, and its LOX route is checked against that.
 
     python -X utf8 -m S24.library.compatibility ISRU_Mission
     python -X utf8 -m S24.library.compatibility ISRU_Mission --assign RegolithRover_1=regolith-haulage-inc-rhi-mule-m-50
@@ -46,13 +59,15 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 from S24.library.layout import library_root
 from S24.library.records import LibraryFormatError
 from S24.library.schema import load_module_schema
+from S24.library.units import convertible, factor
 
 RULES_FILE = "flow_rates.json"
-STATUSES = ("missing_port", "insufficient", "uncertain", "unrated", "surplus", "compatible")
-FAILING = {"missing_port", "insufficient"}  # the command line fails on these (exit code 2)
+FLOWS_FILE = "flows.json"
+STATUSES = ("missing_port", "mismatch", "insufficient", "unconnected", "uncertain", "unrated", "surplus", "compatible")
+FAILING = {"missing_port", "mismatch", "insufficient"}  # the command line fails on these (exit code 2)
 # Target pipeline, design point 2: block only when the link cannot physically exist; a rate
 # gap is flagged, since the DES measures it. The web page and Run DES block on these.
-BLOCKING = {"missing_port"}
+BLOCKING = {"missing_port", "mismatch"}
 SURPLUS_RATIO = 2.0  # supply at least this many times the need counts as surplus
 _PORT_RE = re.compile(r"_(?P<flow>[A-Za-z0-9]+?)Port(?P<dir>InOut|In|Out)(?:To(?P<to>\w+))?$")
 
@@ -140,6 +155,16 @@ class Rate:
     note: str = ""
 
 
+def in_unit(rate: Optional[Rate], unit: str) -> Optional[Rate]:
+    """``rate`` expressed in ``unit``; None when it cannot be converted."""
+    if rate is None or not convertible(rate.unit, unit):
+        return None
+    if rate.unit == unit:
+        return rate
+    k = factor(rate.unit, unit)
+    return Rate(Interval(rate.interval.lo * k, rate.interval.hi * k), unit, rate.note)
+
+
 def load_rules(root: Optional[Path] = None) -> dict:
     path = library_root(root) / RULES_FILE
     if not path.is_file():
@@ -155,9 +180,37 @@ def _rule(rules: dict, module_type: str, flow: str, role: str) -> Optional[dict]
     return None
 
 
+def declared_rate(node: "Node", flow: str, role: str, flows: dict) -> Optional[Rate]:
+    """Rate declared on the node's ports (``<Port>.rate``, ports plan step 2), or None.
+
+    Supplies: the out ports of the flow; needs: its in ports (in/out rover ports are left
+    to the carry rule). Several ports are summed. Used only when every such port has a
+    declared rate; otherwise the rule of flow_rates.json applies.
+    """
+    if role not in ("supplies", "needs") or not node.ports:
+        return None
+    direction = "out" if role == "supplies" else "in"
+    ports = [p for p in node.ports if p.flow.lower() == flow.lower()
+             and direction in p.directions and not {"in", "out"} <= p.directions]
+    rates = [node.values.get(f"{p.name}.rate") for p in ports]
+    flow_type = next((spec for name, spec in flows.items() if name.lower() == flow.lower()), None)
+    if not ports or any(rate is None for rate in rates) or not flow_type:
+        return None
+    total = rates[0]
+    for rate in rates[1:]:
+        total = total + rate
+    return Rate(total, flow_type["rate_unit"], f"declared on {', '.join(p.name for p in ports)}")
+
+
 def compute_rate(rules: dict, node: "Node", flow: str, role: str,
-                 extra: Optional[Dict[str, float]] = None) -> Tuple[Optional[Rate], str]:
-    """Rate of ``flow`` for ``node`` in ``role``; (None, reason) when it cannot be computed."""
+                 extra: Optional[Dict[str, float]] = None, flows: Optional[dict] = None) -> Tuple[Optional[Rate], str]:
+    """Rate of ``flow`` for ``node`` in ``role``; (None, reason) when it cannot be computed.
+
+    A rate declared on the node's ports wins over the rule (``declared_rate``).
+    """
+    declared = declared_rate(node, flow, role, flows or {})
+    if declared is not None:
+        return declared, ""
     rule = _rule(rules, node.module_type, flow, role)
     if rule is None:
         return None, f"no {role} rule for {node.module_type} {flow}"
@@ -191,13 +244,28 @@ class Port:
     to_type: str = ""
 
 
-def parse_port(name: str, directions: Optional[Iterable[str]] = None) -> Optional[Port]:
+def parse_port(name: str, directions: Optional[Iterable[str]] = None, flow: str = "") -> Optional[Port]:
+    """A port from its name, its item directions and its type (flow).
+
+    The type wins over the flow in the name; without a type, the name must follow
+    ``<Module>_<Flow>Port<In|Out|InOut>[To<Type>]``.
+    """
     match = _PORT_RE.search(name)
-    if not match:
-        return None
-    named = {"InOut": {"in", "out"}, "In": {"in"}, "Out": {"out"}}[match.group("dir")]
     given = {str(d).lower() for d in (directions or ())} & {"in", "out"}
-    return Port(name, match.group("flow"), frozenset(given or named), match.group("to") or "")
+    if not match:
+        if not (flow and given):
+            return None
+        return Port(name, flow, frozenset(given))
+    named = {"InOut": {"in", "out"}, "In": {"in"}, "Out": {"out"}}[match.group("dir")]
+    return Port(name, flow or match.group("flow"), frozenset(given or named), match.group("to") or "")
+
+
+def load_flows(root: Optional[Path] = None) -> dict:
+    """Flow types (flows.json): name -> {rate_unit, properties, description}."""
+    path = library_root(root) / FLOWS_FILE
+    if not path.is_file():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("flows", {})
 
 
 def schema_ports(module_type: str, root: Optional[Path] = None) -> Optional[List[Port]]:
@@ -231,6 +299,8 @@ class Link:
     destination: str
     carrier: str = ""
     distance_km: Optional[float] = None
+    source_port: str = ""       # port names at the two ends, when the link names them (SysML interface)
+    destination_port: str = ""
 
 
 @dataclass
@@ -255,7 +325,7 @@ def model_values(ref: str, root: Optional[Path] = None) -> Tuple[str, str, Dict[
     model = load_model(ref, root)
     values = {}
     for value in model.all_values():
-        if "." in value.name:
+        if "." in value.name and value.status != "port":  # port values: <Port>.rate, <Port>.voltage
             continue
         if value.is_range:
             values[value.name] = Interval(float(value.value_min), float(value.value_max))
@@ -342,20 +412,50 @@ def compare(supply: Interval, need: Interval, surplus_ratio: float = SURPLUS_RAT
     return "compatible"
 
 
+# Position of a range A against a range B (ports plan, step 4).
+RELATION_TEXT = {
+    "below": "entirely below",
+    "above": "entirely above",
+    "overlaps_low": "overlapping the low end of",
+    "overlaps_high": "overlapping the high end of",
+    "contains": "wider than",
+    "inside": "inside",
+}
+
+
+def relation(a: Interval, b: Interval) -> str:
+    """Where range ``a`` sits against range ``b``: below, above, overlaps_low,
+    overlaps_high, contains (a covers b, equal ranges included) or inside (a within b)."""
+    if a.hi < b.lo:
+        return "below"
+    if a.lo > b.hi:
+        return "above"
+    if a.lo <= b.lo and a.hi >= b.hi:
+        return "contains"
+    if a.lo >= b.lo and a.hi <= b.hi:
+        return "inside"
+    return "overlaps_low" if a.lo < b.lo else "overlaps_high"
+
+
 def _margin_text(status: str, supply: Interval, need: Interval, unit: str) -> str:
     if status == "insufficient":
         gap = need.lo - supply.hi
         share = f" ({supply.hi / need.lo:.0%} of the need)" if need.lo else ""
         return f"short by {_num(gap)} {unit}{share}"
     if status == "uncertain":
-        return "enough for part of the need range only"
+        return (f"enough for part of the need range only (supply range "
+                f"{RELATION_TEXT[relation(supply, need)]} the need range)")
     margin = supply.lo - need.hi
     share = f", {supply.lo / need.hi:.1f}× the need" if need.hi else ""
     return f"margin {_num(margin)} {unit}{share}"
 
 
+def _direction_word(directions) -> str:
+    return "in and out" if {"in", "out"} <= set(directions) else f"{next(iter(directions))} only"
+
+
 def _port_check(network: Network, link: Link) -> Check:
-    problems, notes = [], []
+    problems, mismatches, notes = [], [], []
     roles = [(link.source, "out", "source"), (link.destination, "in", "destination")]
     if link.carrier:
         roles.append((link.carrier, "inout", "rover"))
@@ -367,11 +467,25 @@ def _port_check(network: Network, link: Link) -> Check:
         if node.ports is None:
             notes.append(f"no port list for {node.module_type}")
             continue
-        ports = [p for p in node.ports if p.flow.lower() == link.flow.lower()]
         needed = {"in", "out"} if direction == "inout" else {direction}
+        word = "in and out" if direction == "inout" else direction
+        named_name = {"source": link.source_port, "destination": link.destination_port}.get(role, "")
+        named = next((p for p in node.ports if p.name == named_name), None) if named_name else None
+        if named is not None:  # the link names this end's port: it must carry the flow, the right way
+            if named.flow.lower() != link.flow.lower():
+                mismatches.append(f"{node_id}.{named.name} carries {named.flow}, the link carries {link.flow}")
+                continue
+            if not needed <= named.directions:
+                mismatches.append(f"{node_id}.{named.name} is {_direction_word(named.directions)}, "
+                                  f"the link needs {word}")
+                continue
+        ports = [p for p in node.ports if p.flow.lower() == link.flow.lower()]
         if not any(needed <= p.directions for p in ports):
+            if ports:
+                names = ", ".join(f"{p.name} ({_direction_word(p.directions)})" for p in ports)
+                mismatches.append(f"{node_id} ({node.module_type}) has {link.flow} ports but none {word}: {names}")
+                continue
             have = ", ".join(p.name for p in node.ports) or "none"
-            word = "in and out" if direction == "inout" else direction
             problems.append(f"{node_id} ({node.module_type}) has no {word} port for {link.flow} (ports: {have})")
             continue
         if direction == "out" and not link.carrier:
@@ -383,19 +497,110 @@ def _port_check(network: Network, link: Link) -> Check:
     involved = [n for n in (link.source, link.carrier, link.destination) if n]
     title = f"{link.flow} ports: {' → '.join(involved)}"
     if problems:
-        return Check("ports", link.flow, [link.link_id], involved, "missing_port", title, "; ".join(problems), notes=notes)
+        return Check("ports", link.flow, [link.link_id], involved, "missing_port", title,
+                     "; ".join(problems + mismatches), notes=notes)
+    if mismatches:
+        return Check("ports", link.flow, [link.link_id], involved, "mismatch", title, "; ".join(mismatches), notes=notes)
     if notes and len(notes) == len(roles):
         return Check("ports", link.flow, [link.link_id], involved, "unrated", title, "no port list for these types", notes=notes)
     return Check("ports", link.flow, [link.link_id], involved, "compatible", title, "ports match", notes=notes)
+
+
+def _port_property(node: "Node", link: Link, direction: str, prop: str, other_type: str):
+    """(port name, range) of ``prop`` on the node's port for this link, or None when not declared."""
+    if not node.ports:
+        return None
+    named_name = link.source_port if direction == "out" else link.destination_port
+    named = [p for p in node.ports if p.name == named_name]
+    if named:
+        candidates = named
+    else:
+        candidates = [p for p in node.ports if p.flow.lower() == link.flow.lower() and direction in p.directions]
+        targeted = [p for p in candidates if p.to_type == other_type]
+        candidates = targeted or [p for p in candidates if not p.to_type] or candidates
+    for port in sorted(candidates, key=lambda p: p.name):
+        value = node.values.get(f"{port.name}.{prop}")
+        if value is not None:
+            return port.name, value
+    return None
+
+
+def _property_checks(network: Network, link: Link, flows: dict) -> List[Check]:
+    """Shared properties of the link's flow (voltage...): the range the supplier's port gives must stay
+    within the range the consumer's port accepts (decision of Dec 28, 2026: interface convention)."""
+    flow_type = next((spec for name, spec in flows.items() if name.lower() == link.flow.lower()), None)
+    source, sink = network.nodes.get(link.source), network.nodes.get(link.destination)
+    if link.carrier or not flow_type or source is None or sink is None:
+        return []
+    checks = []
+    for prop, spec in sorted((flow_type.get("properties") or {}).items()):
+        supplied = _port_property(source, link, "out", prop, sink.module_type)
+        needed = _port_property(sink, link, "in", prop, source.module_type)
+        if supplied is None or needed is None:
+            continue
+        (s_port, supply), (n_port, need), unit = supplied, needed, spec.get("unit", "")
+        position = relation(supply, need)
+        if need.lo <= supply.lo and supply.hi <= need.hi:  # inside, or equal
+            status, verdict = "compatible", "the supply stays within the accepted range"
+        elif position in ("below", "above"):
+            status, verdict = "mismatch", f"the ranges do not overlap (supply {RELATION_TEXT[position]} the accepted range)"
+        else:
+            status, verdict = "uncertain", (f"the supply may leave the accepted range (supply range "
+                                            f"{RELATION_TEXT[position]} the accepted range)")
+        reason = (f"{link.source}.{s_port} gives {supply.fmt(unit)}, {link.destination}.{n_port} accepts "
+                  f"{need.fmt(unit)}: {verdict}")
+        checks.append(Check("property", link.flow, [link.link_id], [link.source, link.destination], status,
+                            f"{link.flow} {prop}: {link.source} → {link.destination}", reason, supply, need, unit))
+    return checks
+
+
+def _unconnected_checks(network: Network) -> List[Check]:
+    """In ports no link feeds (ports plan, step 6): flagged, with the modules that could supply the flow.
+
+    Only in-only ports count (in/out rover ports are carriers). A flow is fed when a link of that
+    flow ends at the module (direct link or rover route). Possible suppliers: the other modules
+    with an out port of the flow, aimed at this module's type or at no type. Nothing is added to
+    the network: the user draws the link.
+    """
+    fed = {(link.destination, link.flow.lower()) for link in network.links}
+    checks = []
+    for node_id, node in sorted(network.nodes.items()):
+        needs: Dict[str, List[str]] = {}
+        for port in node.ports or []:
+            if port.directions == frozenset({"in"}):
+                needs.setdefault(port.flow, []).append(port.name)
+        for flow, names in sorted(needs.items()):
+            if (node_id, flow.lower()) in fed:
+                continue
+            same = lambda other, direction: [q for q in other.ports or []
+                                             if q.flow.lower() == flow.lower() and q.directions == direction]
+            suppliers = sorted(other_id for other_id, other in network.nodes.items() if other_id != node_id
+                               and any(not q.to_type or q.to_type == node.module_type
+                                       for q in same(other, frozenset({"out"}))))
+            carriers = sorted({other.module_type for other in network.nodes.values()
+                               if same(other, frozenset({"in", "out"}))})
+            reason = (f"{node_id} ({node.module_type}) has a {flow} in port ({', '.join(sorted(names))}) "
+                      f"and no link brings {flow} to it; "
+                      + (f"possible suppliers: {', '.join(suppliers)}" if suppliers
+                         else f"no placed module supplies {flow}"))
+            if carriers:
+                reason += f" (carried by {', '.join(carriers)})"
+            checks.append(Check("link", flow, [], [node_id], "unconnected",
+                                f"{flow} need: {node_id} is not connected", reason,
+                                notes=[f"possible supplier: {s}" for s in suppliers]))
+    return checks
 
 
 def _rate_check(kind_title, flow, links, nodes, supply: Optional[Rate], need: Optional[Rate],
                 missing: List[str], notes: List[str], surplus_ratio: float) -> Check:
     if supply is None or need is None:
         return Check("rate", flow, links, nodes, "unrated", kind_title, "; ".join(missing) or "no rate", notes=notes)
-    if supply.unit != need.unit:
+    if in_unit(need, supply.unit) is None:
         return Check("rate", flow, links, nodes, "unrated", kind_title,
                      f"units differ: {supply.unit} against {need.unit}", notes=notes)
+    if need.unit != supply.unit:
+        notes = notes + [f"need converted from {need.interval.fmt(need.unit)}"]
+        need = in_unit(need, supply.unit)
     status = compare(supply.interval, need.interval, surplus_ratio)
     reason = (f"supply {supply.interval.fmt(supply.unit)} against need {need.interval.fmt(need.unit)}: "
               f"{_margin_text(status, supply.interval, need.interval, supply.unit)}")
@@ -405,13 +610,17 @@ def _rate_check(kind_title, flow, links, nodes, supply: Optional[Rate], need: Op
 
 
 def _sum_rates(rates: List[Rate]) -> Optional[Rate]:
-    if not rates or len({rate.unit for rate in rates}) != 1:
+    if not rates:
         return None
-    total = rates[0].interval
-    for rate in rates[1:]:
+    unit = rates[0].unit
+    converted = [in_unit(rate, unit) for rate in rates]
+    if any(rate is None for rate in converted):
+        return None
+    total = converted[0].interval
+    for rate in converted[1:]:
         total = total + rate.interval
     notes = "; ".join(sorted({rate.note for rate in rates if rate.note}))
-    return Rate(total, rates[0].unit, notes)
+    return Rate(total, unit, notes)
 
 
 def _shared_groups(links: List[Link]) -> List[List[Link]]:
@@ -433,10 +642,74 @@ def _shared_groups(links: List[Link]) -> List[List[Link]]:
     return list(groups.values())
 
 
+def _carried(rules: dict, nodes: Dict[str, "Node"], link: Link, flows: dict) -> Tuple[Optional[Rate], str]:
+    extra = {"distance_km": link.distance_km} if link.distance_km else {}
+    carried, why = compute_rate(rules, nodes[link.carrier], link.flow, "carries", extra, flows=flows)
+    if carried is None and not link.distance_km:
+        why = f"route {link.link_id} has no distance"
+    return carried, why
+
+
+def _arriving(carried: Optional[Rate], produced: Optional[Rate]) -> Optional[Rate]:
+    """What a route delivers: the lower of what the rover carries and what its source supplies."""
+    produced_here = in_unit(produced, carried.unit) if carried is not None else None
+    if produced_here is None:
+        return carried
+    return Rate(_interval_min([carried.interval, produced_here.interval]), carried.unit, carried.note)
+
+
+def _received(rules: dict, nodes: Dict[str, "Node"], routes: List[Link], node_id: str, flow: str, flows: dict,
+              stack: Tuple = ()) -> Optional[Rate]:
+    """Sum of what arrives at ``node_id`` by rover route for ``flow``; None when not known (no route,
+    or a route without a carried rate)."""
+    incoming = [link for link in routes if link.destination == node_id and link.flow.lower() == flow.lower()]
+    rates = []
+    for link in incoming:
+        carried, _ = _carried(rules, nodes, link, flows)
+        if carried is None:
+            return None
+        produced, _ = (_supplied(rules, nodes, routes, link.source, link.flow, flows, stack)
+                       if link.source in nodes else (None, ""))
+        rates.append(_arriving(carried, produced))
+    return _sum_rates(rates) if rates else None
+
+
+def _supplied(rules: dict, nodes: Dict[str, "Node"], routes: List[Link], node_id: str, flow: str, flows: dict,
+              stack: Tuple = ()) -> Tuple[Optional[Rate], str]:
+    """Supply of ``flow`` by ``node_id``, capped by its rule's ``limited_by`` (ports plan, step 5)."""
+    node = nodes[node_id]
+    rate, why = compute_rate(rules, node, flow, "supplies", flows=flows)
+    rule = _rule(rules, node.module_type, flow, "supplies") or {}
+    limit = rule.get("limited_by")
+    key = (node_id, flow.lower())
+    if rate is None or not limit or key in stack:
+        return rate, why
+    got = _received(rules, nodes, routes, node_id, limit["flow"], flows, stack + (key,))
+    if got is None:
+        return rate, why
+    values = {name: Interval.point(value) for name, value in (rule.get("defaults") or {}).items()}
+    values.update(node.values)
+    values["received"] = got.interval
+    try:
+        cap = evaluate_interval(limit["value"], values)
+    except (KeyError, ZeroDivisionError, LibraryFormatError):
+        return rate, why
+    capped = _interval_min([rate.interval, cap])
+    if capped == rate.interval:
+        return rate, why
+    note = (f"limited by the {limit['flow']} received ({got.interval.fmt(got.unit)}): "
+            f"{capped.fmt(rate.unit)} instead of {rate.interval.fmt(rate.unit)}")
+    return Rate(capped, rate.unit, "; ".join(n for n in (rate.note, note) if n)), why
+
+
 def check_network(network: Network, *, rules: Optional[dict] = None, root: Optional[Path] = None,
                   surplus_ratio: float = SURPLUS_RATIO) -> CompatibilityReport:
     rules = load_rules(root) if rules is None else rules
+    flows = load_flows(root)
     checks = [_port_check(network, link) for link in network.links]
+    for link in network.links:
+        checks.extend(_property_checks(network, link, flows))
+    checks.extend(_unconnected_checks(network))
     nodes = network.nodes
 
     # Shared (direct) links: sum of supplies against sum of needs.
@@ -447,10 +720,10 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
             sinks = sorted({link.destination for link in group if link.destination in nodes})
             supplies, needs, counted, missing = [], [], [], []
             for node_id in sources:
-                rate, why = compute_rate(rules, nodes[node_id], flow, "supplies")
+                rate, why = compute_rate(rules, nodes[node_id], flow, "supplies", flows=flows)
                 supplies.append(rate) if rate else missing.append(why)
             for node_id in sinks:
-                rate, why = compute_rate(rules, nodes[node_id], flow, "needs")
+                rate, why = compute_rate(rules, nodes[node_id], flow, "needs", flows=flows)
                 if rate:
                     needs.append(rate)
                     counted.append(node_id)
@@ -468,27 +741,22 @@ def check_network(network: Network, *, rules: Optional[dict] = None, root: Optio
                 check.reason += f"; {unrated_sinks} of {len(sinks)} module(s) have no rate, so the need is a lower bound"
             checks.append(check)
 
-    # Rover routes: throughput against production, and arrivals against need.
-    for link in network.links:
-        if not link.carrier or link.carrier not in nodes:
-            continue
-        source, rover, sink = nodes.get(link.source), nodes[link.carrier], nodes.get(link.destination)
+    # Rover routes: throughput against production, and arrivals against need. Supplies are
+    # capped by what their module receives (limited_by), so shortages propagate down the routes.
+    routes = [link for link in network.links if link.carrier and link.carrier in nodes]
+    for link in routes:
+        source, sink = nodes.get(link.source), nodes.get(link.destination)
         involved = [n for n in (link.source, link.carrier, link.destination) if n in nodes]
-        extra = {"distance_km": link.distance_km} if link.distance_km else {}
-        carried, why_carry = compute_rate(rules, rover, link.flow, "carries", extra)
-        if carried is None and not link.distance_km:
-            why_carry = f"route {link.link_id} has no distance"
-        produced, why_prod = compute_rate(rules, source, link.flow, "supplies") if source else (None, "")
-        needed, why_need = compute_rate(rules, sink, link.flow, "needs") if sink else (None, "")
+        carried, why_carry = _carried(rules, nodes, link, flows)
+        produced, why_prod = _supplied(rules, nodes, routes, link.source, link.flow, flows) if source else (None, "")
+        needed, why_need = compute_rate(rules, sink, link.flow, "needs", flows=flows) if sink else (None, "")
         note = [f"{link.distance_km:g} km one way"] if link.distance_km else []
         if produced is not None:
             checks.append(_rate_check(
                 f"{link.flow} transport: {link.carrier} keeps up with {link.source}", link.flow, [link.link_id],
                 involved, carried, produced, [why_carry] if carried is None else [], note, surplus_ratio))
         if needed is not None or produced is None:
-            arriving = carried
-            if carried is not None and produced is not None and produced.unit == carried.unit:
-                arriving = Rate(_interval_min([carried.interval, produced.interval]), carried.unit, carried.note)
+            arriving = _arriving(carried, produced)
             missing = [w for w in (why_carry if carried is None else "", why_need if needed is None else "") if w]
             checks.append(_rate_check(
                 f"{link.flow} delivery: {link.carrier} feeds {link.destination}", link.flow, [link.link_id],
@@ -559,7 +827,7 @@ def network_from_mission(path, *, assignments: Optional[Dict[str, str]] = None,
         part = parts.get(module_type) or parts.get(node_id) or {}
         ports = None
         if part.get("ports"):
-            parsed = [parse_port(p.get("name", ""), p.get("direction")) for p in part["ports"]]
+            parsed = [parse_port(p.get("name", ""), p.get("direction"), p.get("flow") or "") for p in part["ports"]]
             ports = [p for p in parsed if p]
         else:
             ports = schema_ports(module_type, root)
@@ -590,7 +858,8 @@ def network_from_mission(path, *, assignments: Optional[Dict[str, str]] = None,
         source, sink = (ends[0], ends[1]) if is_out(ends[0]) or not is_out(ends[1]) else (ends[1], ends[0])
         for src in _instances_of(source.get("part"), instance_types):
             for dst in _instances_of(sink.get("part"), instance_types):
-                links.append(Link(str(connection.get("name") or f"link_{index}"), str(connection.get("flow")), src, dst))
+                links.append(Link(str(connection.get("name") or f"link_{index}"), str(connection.get("flow")), src, dst,
+                                  source_port=str(source.get("port") or ""), destination_port=str(sink.get("port") or "")))
     network = Network(path.stem, nodes, links)
     for node_id, ref in (assignments or {}).items():
         network = assign_model(network, node_id, ref, root)
@@ -621,7 +890,7 @@ def network_from_scenario_logic(logic: dict, models: Dict[str, str], *, parts: O
     def make_node(node_id, module_type):
         part = parts.get(module_type) or {}
         if part.get("ports"):
-            parsed = [parse_port(p.get("name", ""), p.get("direction")) for p in part["ports"]]
+            parsed = [parse_port(p.get("name", ""), p.get("direction"), p.get("flow") or "") for p in part["ports"]]
             ports = [p for p in parsed if p]
         else:
             ports = schema_ports(module_type, root)
@@ -643,7 +912,8 @@ def network_from_scenario_logic(logic: dict, models: Dict[str, str], *, parts: O
         link_id = str(interface.get("id") or f"interface_{index}")
         for src in ends[0][1]:
             for dst in ends[1][1]:
-                links.append(Link(link_id, flow, str(src), str(dst)))
+                links.append(Link(link_id, flow, str(src), str(dst), source_port=str(ends[0][0] or ""),
+                                  destination_port=str(ends[1][0] or "")))
     for index, route in enumerate(routes, start=1):
         distance = route.get("distance_km")
         links.append(Link(str(route.get("id") or f"route_{index}"), str(route.get("flow") or ""),
@@ -662,7 +932,10 @@ def page_compatibility_data(root: Optional[Path] = None) -> dict:
             {"name": port.name, "flow": port.flow, "directions": sorted(port.directions), "to_type": port.to_type}
             for port in schema_ports(module_type, root) or []
         ]
-    return {"surplus_ratio": SURPLUS_RATIO, "blocking": sorted(BLOCKING), "rules": load_rules(root), "ports": ports}
+    from S24.library.units import units_table
+
+    return {"surplus_ratio": SURPLUS_RATIO, "blocking": sorted(BLOCKING), "rules": load_rules(root), "ports": ports,
+            "units": units_table(root).get("atoms", {}), "flows": load_flows(root)}
 
 
 def _base_type(instance_id) -> str:
@@ -708,7 +981,7 @@ def network_from_blueprint(blueprint, *, root: Optional[Path] = None) -> Network
 # --------------------------------------------------------------------------- CLI
 
 
-_MARK = {"missing_port": "✗", "insufficient": "✗", "uncertain": "?", "unrated": "·",
+_MARK = {"missing_port": "✗", "mismatch": "✗", "insufficient": "✗", "unconnected": "○", "uncertain": "?", "unrated": "·",
          "surplus": "+", "compatible": "✓"}
 
 

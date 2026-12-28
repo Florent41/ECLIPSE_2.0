@@ -1,0 +1,40 @@
+{
+  "model_id": "ilmenox-ix-1200-compact",
+  "module_type": "ISRUPlant",
+  "version": "v1",
+  "category": "ports_flows",
+  "values": [
+    {
+      "name": "ISRU_PowerPortIn.voltage",
+      "unit": "V",
+      "value_min": 110,
+      "value_max": 130,
+      "description": "Input voltage accepted.",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "ISRU_PowerPortIn.voltage",
+        "source_value": "110..130",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:18Z"
+      }
+    },
+    {
+      "name": "ISRU_PowerPortIn.rate",
+      "unit": "kW",
+      "value_min": 30,
+      "value_max": 45,
+      "description": "Electrical power drawn.",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "ilmenox_ix_1200_compact.csv",
+        "source_field": "ISRU_PowerPortIn.rate",
+        "source_value": "30..45",
+        "source_unit": "kW",
+        "recorded_at": "2026-12-28T01:26:18Z"
+      }
+    }
+  ]
+}

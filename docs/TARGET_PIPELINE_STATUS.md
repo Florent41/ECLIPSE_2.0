@@ -131,6 +131,39 @@ Submitting a system to the library should take, in one go, its SysML attribute v
 - **Bug found by that run, fixed in 341dc6b:** with a Y- or X-up CAD the centre of mass stayed in the source frame (z 0.25 m for a 2.45 m rover) because the converters measure before baking the up-axis rotation into the USD. `_build_sysml_attributes` now turns it first; the per-scenario CAD step had the same bug. Test `test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass`.
 - **Not checked:** the page section in a browser (upload, dispatch from the page, reading `result.json`); the corrected centre of mass on GitHub Actions (checked locally with a Y-up STL).
 
+## Model choice moved to 4.2, Phase 0 (Dec 26)
+
+User decision (Dec 26): the library model of each module type is chosen in **4. Urban Planning → Step 4.2 Mission Scenario Builder**, in a new first tab **Phase 0 — Model Selection**, not in 2. Network Activation. Reasons: step 3 of the target pipeline comes after the scenario is built, the rate checks depend on counts and routes set in 4.2, and per-instance choice will need the instances that only exist there.
+
+- **Phase 0:** one card per active module (`renderLibraryModelSelectionPanel`) with the same picker, model values, compatibility and static requirements as before (`renderLibraryModelPicker`), and a count of modules with a model. Phase 0 is the tab that opens first (also after a site change). It hides the map workspace (`#up42Workspace.is-parked`: `visibility: hidden`, still laid out), so the map canvas keeps its size and placement and scenario loading keep working.
+- **Section 2 cards:** a read-only line `Model: <name> · <provider> · <version> · choose in 4.2` (`renderLibraryModelSummary`), whose link opens Phase 0.
+- **Unchanged:** the choice is stored in `up42Scenario.libraryModelSelections` and saved with the scenario. Run DES is still refused without a complete model, the controls fed by model values are still locked, and the chosen models are still sent to the workflow. The Run DES message now says where to choose.
+- **Checked:** `tests/test_library_page.py`. The real page was rendered in headless Edge with the ISRU_Mission graph: 8 cards, "8 / 8 modules with a model", section 2 lines correct. **Not checked:** the live page.
+
+## Library browser (Dec 25)
+
+A **Library** button in the top bar (after "6 Simulator") opens a read-only side panel. It shows the library as a tree that follows the "Model library" slide: Modules → module type → model (name, provider, version) → Performances / CAD / Part / Ports / Flows / Requirements → attribute.
+
+- **Data:** the tree comes from `clean_database/library/index.json`, the index the page already loads for model choice, so a new submission shows up at the next load. The panel's Reload button reloads the index. Description, status and provenance are not in the index. When a category is opened, the panel reads them from `modules/<model_id>/versions/<v>/<category>.json`, first through the GitHub API with the page's token on the target branch, then from the file next to the page. Nothing is hard-coded and nothing in the library is written.
+- **Shown:** a model with several versions has a version selector (latest by default). Clicking an attribute shows its name, unit, value (or min–max range), description, status (To provide, Auto (CAD), Computed…), source (provenance), model reference, provider, version and flags.
+- **Today:** no stored model has `ports_flows.json` or `requirements.json`, so those two branches say "No values stored for this model yet". Attribute names are the stored ones (`RegolithRover_dims.length`), not the slide's `CAD_dims_length`.
+- **Code:** the block "Library browser" at the end of `ScenarioIndex.html` (`openLibraryBrowser`, `renderLibraryBrowser`, `loadLibraryBrowserFile`). `refreshAfterLibraryModelChange` redraws the panel when the index arrives.
+- **Checked:** `tests/test_library_browser.py` (7 tests, 5 run the panel in Edge on a test library: tree, provider and version, attribute metadata read from the category file, empty categories, older version, closing, no editing control). The real page was rendered in headless Edge with the local library of `florent-next` (9 models). **Not checked:** the panel in the live page on GitHub Pages (GitHub API path with a token).
+
+## Full pipeline tested in the real page (Dec 25)
+
+Florent ran the five steps in the live page (GitHub Pages of the fork, served from `florent-next`), with the data on the fork's throwaway branch `page-test` (`?owner=Florent41&branch=page-test`, created from `florent-next` at 528749e; kept for now, to delete later with `Documents\ECLIPSE_page_test`).
+
+1. **Submit:** CSV + Viper STEP (up axis Y) → `test-labs-page-test-rover-p-1@v1`, CAD 1.53 × 1.53 × 2.45 m, centre of mass z 1.475 m (fix 341dc6b confirmed on GitHub Actions). `workflow_dispatch` of `library_submit.yml` worked although the file is not on the fork's `main`.
+2. **Scenario:** new scenario `pagetest`, Run Graph.
+3. **Models:** `Page Test Rover P-1` chosen for RegolithRover; static requirements 2/2 met. After Urban Planning: LOX transport surplus, power uncertain (need up to 15.5 MW from `chillingPowerPerKgLox`, see "Not checked"), regolith delivery insufficient (551 of 1,600 kg/h).
+4. **Run DES:** success with the 8 library models. The run changed the scenario JSON, assets, `graph.json`, results and USD scene, not `pagetest.sysml`. `scene.usda` references the library USD of the rover.
+5. **Outputs:** LOX 80.9 kg; result requirements 4 met, 3 not met (LSP1_1_4 plant energy 2,569 kWh, uncertain mapping; LSP1_2_3 regolith rover energy 14.4 kWh; LSP1_8_2 habitat 247.8 kWh, a 4.2 kW model cannot meet 50 kWh over 60 h); static 11/11 met.
+
+Fixed during the test: module cards crushed by the library model block (ac91b5b, own full-width row). Seen, not investigated: the "First LOX delivery: 5 hr, Delivery occurred" card while the summary says 0.0 kg delivered to the landing zone; the bot commit message of Run DES still says "SysML".
+
+**Section 3 (Model Submission)** is collapsed by default since 5ef1b80 (opened by its title or the menu): a system's CAD now comes with its model in step 1. Florent finds the section redundant. Not done yet (to decide): give the baseline models their reference CAD in the library, then remove the section and the per-scenario CAD seeding.
+
 ## Result requirements (Dec 25, 2b08fa7)
 
 - **Rule:** a requirement on a module type is checked on the fleet total of that type (user decision, Dec 25).
@@ -160,7 +193,7 @@ Checked: `tests/test_scenario_json_state.py` (6 tests). On a copy of ISRU_Missio
 
 - `S24/sysml/requirements.py` reads the `*Requirements` packages and sorts each requirement: **static** (`<type>.<attribute> <op> <number>` on a value a library model gives, schema status `to_provide` or `auto_cad`), **result** (same form on a DES counter, status `counter` or `computed`), or **unchecked** with the reason (text only, the whole architecture as subject, no subject, another form). Subjects are inherited from the parent requirement. ISRU_Mission: 29 requirements, 11 static, 7 result, 11 unchecked.
 - Run Graph writes `clean_database/json/<scenario>/requirements.json` (`run_sysml_to_json_pipeline`). Written by hand for ISRU_Mission only; other scenarios get it at their next Run Graph.
-- `compatibility.py`: `network_from_scenario_logic` builds the network from the page's scenario logic (placed instances, SysML interfaces, drawn rover routes) with each type's chosen model; ports from the scenario part, else the schema. `BLOCKING = {"missing_port"}` (design point 2); the command line still fails on `insufficient` too. The library index now carries the rate rules and ports per type (`compatibility`).
+- `compatibility.py`: `network_from_scenario_logic` builds the network from the page's scenario logic (placed instances, SysML interfaces, drawn rover routes) with each type's chosen model; ports from the scenario part, else the schema. `BLOCKING = {"missing_port"}` (design point 2), and since Dec 27 also `mismatch` (wrong flow or direction on a port, disjoint voltage ranges; `docs/PORTS_PLAN.md` step 4; since Dec 28 the DoE test models give port values, and the PB-300 array is blocked on purpose, see `tests/test_library_doe_ports.py`); the command line still fails on `insufficient` too. The library index now carries the rate rules and ports per type (`compatibility`).
 - Page: a JS copy of the engine ("Compatibility engine (pure functions)" in `ScenarioIndex.html`). Under each picker: a compatibility badge (worst status of the module's links) with the non-passing checks, and "Static requirements: n / m met" with the ones not met. In the scenario validation: missing port = error (Run DES refused); insufficient, uncertain, unrated and broken static requirements = warnings; surplus = info. Checked only on placed modules and drawn routes, as the DES runs them.
 - `tests/test_library_page_checks.py` runs the JS engine in headless Edge on ISRU_Mission and compares it with the Python: same checks, statuses, rates and texts, same requirement results. Skipped when no Edge or Chromium is found.
 - `run_des.yml` checks the same again (`check_before_run` in `scenario_overrides.py`) from the scenario JSON's `scenario_logic` and the scenario SysML, stops on a blocking link, and writes `compatibility` and `static_requirements` into `des_results.json`. Local run of the workflow script on ISRU_Mission with the 8 models: success; 2 insufficient regolith deliveries (12 % and 14 % of the 1600 kg/h need), solar supply uncertain, LOX transport oversized; static requirements 10 met, LSP1_2_1 not met (`lml-hauler-r-35` maxCapacity 3500 kg < 5000 kg). With an added LOX link from the solar array to the habitat: `status: error`, "Compatibility (missing_port)".
@@ -212,7 +245,7 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 - The bot commit 6ff527d on `des-test` changes 16 files: the ISRU_Mission SysML, JSON and assets, `graph.json`, `library/log.jsonl`, `des_results`, and the Omniverse manifest and `scene.usda`. The USD scene step therefore ran too. The scenario JSON keeps its 12 connections, 4 routes and 7 placed modules.
 - Not checked: the same run started from the page (dispatch by API only), and the content of the USD scene.
 
-2. ~~**Show compatibility in the page at step 3.**~~ Done on Dec 23 (59af458), with the static requirements. Still to come: unit and range checks (block), which need port units and ranges in the template.
+2. ~~**Show compatibility in the page at step 3.**~~ Done on Dec 23 (59af458), with the static requirements. Still to come: range checks (block), which need port ranges (plan `docs/PORTS_PLAN.md`, branch `florent-ports`). Units convert since Dec 27 (`units.json`, `S24/library/units.py`): at submission, in rate checks (Python and page) and in result requirements.
 3. ~~**Move model choices out of the SysML.**~~ Done on Dec 23 (ab100aa), finished on Dec 24 (a8315c3: CAD step to the JSON, Run Graph keeps the JSON state): Run DES writes the models into the scenario JSON files only. Local run of the workflow script on ISRU_Mission with the 8 models: the SysML file is unchanged, the JSON and assets carry the model values, and the MoEs equal those of GitHub Actions run 51336763391. The CAD block left on Dec 23 was moved to the JSON on Dec 24.
 4. ~~**Check the result requirements at step 5.**~~ Done on Dec 25 (2b08fa7), see "Result requirements" below. Left: confirm the two uncertain mappings with the requirements team, and a mapping for the generic engine.
 5. **Add the missing outputs** to the ISRU engine (unserved energy, trips, delivery rate, utilization), or move ISRU_Mission onto the generic engine.
@@ -222,9 +255,9 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 ## Not checked
 
 - Elizabeth's template format for ports and interfaces.
-- Step 1 (31f1a82): the page section in a browser.
+- Step 1 (31f1a82): checked in the real page on Dec 25.
 - Scenario JSON state (a8315c3): Run Graph and Run DES on GitHub Actions with the change.
-- Result requirements (2b08fa7): a Run DES on GitHub Actions, the block in the real page. The workflow and the STEP conversion ran on GitHub Actions on Dec 24 (see "Step 1: submission with CAD").
+- Result requirements (2b08fa7): checked in the real page on Dec 25 (see "Full pipeline tested in the real page"). The workflow and the STEP conversion ran on GitHub Actions on Dec 24 (see "Step 1: submission with CAD").
 - Whether MSOSA needs a Mission X SysML filled with values.
 - A Run DES started from the page on GitHub Actions (the Dec 23 run was dispatched by API), and the content of the USD scene it wrote.
 - The step 3 badges in a browser: the JS engine was run in Edge on test data and its scripts parse, but the page itself was not used.

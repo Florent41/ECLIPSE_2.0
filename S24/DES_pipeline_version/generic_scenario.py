@@ -549,7 +549,7 @@ def _compatibility_messages(blueprint, config):
     return [
         f"[WARNING] Compatibility ({check.status}): {check.title}. {check.reason}."
         for check in report.checks
-        if check.status in ("missing_port", "insufficient", "uncertain")
+        if check.status in ("missing_port", "mismatch", "insufficient", "uncertain")
     ]
 
 

@@ -16,7 +16,7 @@
         "source_field": "ISRUPlant_dims.length",
         "source_value": 24,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:19Z"
       }
     },
     {
@@ -31,7 +31,7 @@
         "source_field": "ISRUPlant_dims.width",
         "source_value": 16,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:19Z"
       }
     },
     {
@@ -46,7 +46,7 @@
         "source_field": "ISRUPlant_dims.height",
         "source_value": 8.0,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:19Z"
       }
     },
     {
@@ -61,7 +61,7 @@
         "source_field": "ISRUPlant_dims.metersPerUnit",
         "source_value": 1,
         "source_unit": "m/unit",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:19Z"
       }
     },
     {
@@ -76,7 +76,7 @@
         "source_field": "ISRUPlant_dims.upAxis",
         "source_value": "Z",
         "source_unit": "—",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:19Z"
       }
     }
   ]

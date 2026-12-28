@@ -196,7 +196,9 @@ class MissionTests(unittest.TestCase):
 
     def test_candidates_ranked_by_how_well_they_fit(self):
         results = check_candidates(network_from_mission(MISSION, root=ROOT), "RegolithRover_1", root=ROOT)
-        self.assertEqual([c.ref for c, _ in results][:2], [f"{ROVER_C}@v2", f"{ROVER_A}@v2"])
+        refs = [c.ref for c, _ in results]  # the DoE rovers (stored Dec 28) rank among them
+        self.assertEqual(refs[0], f"{ROVER_C}@v2")
+        self.assertLess(refs.index(f"{ROVER_C}@v2"), refs.index(f"{ROVER_A}@v2"))
 
 
 class GenericEngineTests(unittest.TestCase):

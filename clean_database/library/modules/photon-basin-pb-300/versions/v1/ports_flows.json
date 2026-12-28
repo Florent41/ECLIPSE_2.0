@@ -1,0 +1,88 @@
+{
+  "model_id": "photon-basin-pb-300",
+  "module_type": "SolarPowerSystem",
+  "version": "v1",
+  "category": "ports_flows",
+  "values": [
+    {
+      "name": "Power_PowerPortOutToPropellantDepot.voltage",
+      "unit": "V",
+      "value_min": 270,
+      "value_max": 290,
+      "description": "Bus voltage range (high-voltage bus; incompatible on purpose).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "photon_basin_pb_300.csv",
+        "source_field": "Power_PowerPortOutToPropellantDepot.voltage",
+        "source_value": "270..290",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToISRUPlant.voltage",
+      "unit": "V",
+      "value_min": 270,
+      "value_max": 290,
+      "description": "Bus voltage range (high-voltage bus; incompatible on purpose).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "photon_basin_pb_300.csv",
+        "source_field": "Power_PowerPortOutToISRUPlant.voltage",
+        "source_value": "270..290",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToHabitationModule.voltage",
+      "unit": "V",
+      "value_min": 270,
+      "value_max": 290,
+      "description": "Bus voltage range (high-voltage bus; incompatible on purpose).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "photon_basin_pb_300.csv",
+        "source_field": "Power_PowerPortOutToHabitationModule.voltage",
+        "source_value": "270..290",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToLaunchLandingZone.voltage",
+      "unit": "V",
+      "value_min": 270,
+      "value_max": 290,
+      "description": "Bus voltage range (high-voltage bus; incompatible on purpose).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "photon_basin_pb_300.csv",
+        "source_field": "Power_PowerPortOutToLaunchLandingZone.voltage",
+        "source_value": "270..290",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToISRUExcavation.voltage",
+      "unit": "V",
+      "value_min": 270,
+      "value_max": 290,
+      "description": "Bus voltage range (high-voltage bus; incompatible on purpose).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "photon_basin_pb_300.csv",
+        "source_field": "Power_PowerPortOutToISRUExcavation.voltage",
+        "source_value": "270..290",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:22Z"
+      }
+    }
+  ]
+}

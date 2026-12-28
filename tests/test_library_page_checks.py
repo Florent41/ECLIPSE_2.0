@@ -31,6 +31,11 @@ MODELS = {
 }
 
 
+UNIT_CASES = [["t", "kg"], ["kg/day", "kg/h"], ["W", "kW"], ["kWh/km/kg", "kWh/(kg·km)"], ["m^3", "liters"],
+              ["cm²", "m²"], ["1/°", "1/rad"], ["%", "fraction"], ["J/kWh", "%"], ["kg", "m"],
+              ["kWh/kg O₂", "kWh/kg"], ["kWh/kg O₂", "kWh/kg O₂"], ["—", "—"], ["(0 to 1)", "%"]]
+
+
 def mission():
     return json.loads(MISSION_JSON.read_text(encoding="utf-8"))
 
@@ -109,7 +114,9 @@ class ScenarioLogicNetworkTests(unittest.TestCase):
             self.assertEqual(errors, [])
             out = check_before_run(path, MISSION_SYSML, models)
         self.assertEqual(len(out["errors"]), 1)
-        self.assertIn("missing_port", out["errors"][0])
+        # The interface names Power ports for a LOX link: a mismatch (ports plan, step 4), which blocks too.
+        self.assertIn("mismatch", out["errors"][0])
+        self.assertIn("Habitation_PowerPortIn carries Power, the link carries LOX", out["errors"][0])
         self.assertTrue(any("Requirement not met: LSP1_2_1" in w for w in out["warnings"]))
 
     def test_check_before_run_on_isru_mission(self):
@@ -127,7 +134,7 @@ class PageAndWorkflowTextTests(unittest.TestCase):
     def test_page_shows_badges_and_feeds_the_validation(self):
         self.assertIn("${renderLibraryChecks(moduleType)}", self.page)
         self.assertIn("const checks = getLibraryCheckMessages();", self.page)
-        self.assertIn("const COMPAT_BLOCKING = new Set(['missing_port']);", self.page)
+        self.assertIn("const COMPAT_BLOCKING = new Set(['missing_port', 'mismatch']);", self.page)
         self.assertIn("loadScenarioRequirements(slug);", self.page)
         self.assertIn("requirements.json", self.page)
 
@@ -156,13 +163,13 @@ def find_edge():
 class PageEngineMatchesPythonTests(unittest.TestCase):
     """The page's compatibility engine gives the same checks as the Python on ISRU_Mission."""
 
-    def run_engine(self, logic, parts, models_js, requirements, types):
+    def run_engine(self, logic, parts, models_js, requirements, types, index=None):
         page = PAGE.read_text(encoding="utf-8")
         start = page.index("  // ── Compatibility engine (pure functions) ──")
         end = page.index("  // ── end compatibility engine ──")
-        index = json.loads(INDEX.read_text(encoding="utf-8"))
+        index = index or json.loads(INDEX.read_text(encoding="utf-8"))
         payload = {"logic": logic, "parts": parts, "models": models_js, "index": index,
-                   "requirements": requirements, "types": types}
+                   "requirements": requirements, "types": types, "unitCases": UNIT_CASES}
         script = page[start:end] + """
   const input = JSON.parse(document.getElementById('in').textContent);
   const models = {};
@@ -173,11 +180,13 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
     models[type] = {ref, values: compatModelValues(entry), raw: entry.values};
   });
   const network = compatBuildNetwork(input.logic, models, input.parts, input.index.compatibility.ports);
-  const report = compatCheckNetwork(network, input.index.compatibility.rules, input.index.compatibility.surplus_ratio);
+  const report = compatCheckNetwork(network, input.index.compatibility.rules, input.index.compatibility.surplus_ratio,
+    input.index.compatibility.units, input.index.compatibility.flows);
+  const unitCases = input.unitCases.map(([from, to]) => compatUnitFactor(from, to, input.index.compatibility.units));
   const raw = {};
   Object.entries(models).forEach(([type, m]) => { raw[type] = {ref: m.ref, values: m.raw}; });
   const requirements = compatCheckStaticRequirements(input.requirements, raw, input.types);
-  document.getElementById('out').textContent = JSON.stringify({report, requirements});
+  document.getElementById('out').textContent = JSON.stringify({report, requirements, unitCases});
 """
         html = ("<html><body><script type='application/json' id='in'>"
                 + json.dumps(payload).replace("</", "<\\/") + "</script><pre id='out'></pre><script>"
@@ -196,6 +205,73 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         self.assertTrue(match and match.group(1), result.stdout[-1500:] + result.stderr[-1500:])
         import html as html_lib
         return json.loads(html_lib.unescape(match.group(1)))
+
+    def test_same_checks_with_port_values(self):
+        """Ports plan steps 2 and 4: declared rates win over the rules; voltages and port flows are
+        compared; both engines give the same checks."""
+        from S24.library.compatibility import Interval
+        declared = {
+            "ISRUPlant": {"ISRU_RegolithPortIn.rate": (1200, 1500), "ISRU_PowerPortIn.rate": (40, 60),
+                          "ISRU_LOXPortOut.rate": (90, 90), "ISRU_PowerPortIn.voltage": (90, 150)},  # within: fits
+            "SolarPowerSystem": {"Power_PowerPortOutToISRUPlant.voltage": (100, 140),
+                                 "Power_PowerPortOutToHabitationModule.voltage": (100, 140),
+                                 "Power_PowerPortOutToLaunchLandingZone.voltage": (100, 140)},
+            "HabitationModule": {"Habitation_PowerPortIn.voltage": (200, 240)},       # no overlap: mismatch
+            "LaunchLandingZone": {"LaunchZone_PowerPortIn.voltage": (120, 160)},      # part overlap: uncertain
+        }
+        index = json.loads(INDEX.read_text(encoding="utf-8"))
+        for module_type, values in declared.items():
+            model_id, version = MODELS[module_type].split("@")
+            entry = next(v for m in index["models"] if m["model_id"] == model_id for v in m["versions"]
+                         if v["version"] == version)
+            for name, (lo, hi) in values.items():
+                entry["values"][name] = ({"value": lo, "value_min": None, "value_max": None} if lo == hi else
+                                         {"value": None, "value_min": lo, "value_max": hi}) | {"unit": "", "category": "ports_flows"}
+        data = mission()
+        logic = copy.deepcopy(data["scenario_logic"])
+        logic["sysml_interfaces"].append({   # a LOX link between Power ports: mismatch
+            "id": "bad", "flow": "LOX", "from_port": "Power_PowerPortOutToHabitationModule",
+            "to_port": "Habitation_PowerPortIn", "from_instances": ["SolarPowerSystem"],
+            "to_instances": ["HabitationModule"]})
+        parts = {p["name"]: p for p in data["parts"]}
+        out = self.run_engine(logic, parts, MODELS, [], list(MODELS), index=index)
+
+        network = network_from_scenario_logic(logic, MODELS, parts=parts)
+        for node in network.nodes.values():
+            node.values.update({name: Interval(lo, hi) for name, (lo, hi) in declared.get(node.module_type, {}).items()})
+        python = check_network(network)
+        key = lambda c: (c["kind"], c["title"], tuple(c["links"]))
+        expected = sorted((c.to_dict() for c in python.checks), key=key)
+        actual = sorted(out["report"]["checks"], key=key)
+        self.assertEqual([(c["title"], c["status"], c["reason"]) for c in actual],
+                         [(c["title"], c["status"], c["reason"]) for c in expected])
+        self.assertTrue(any("declared on ISRU_RegolithPortIn" in note for c in expected for note in c["notes"]))
+        statuses = {(c["kind"], c["title"]): c["status"] for c in expected}
+        self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → ISRUPlant_1")], "compatible")
+        self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → HabitationModule")], "mismatch")
+        self.assertEqual(statuses[("property", "Power voltage: SolarPowerSystem → LaunchLandingZone")], "uncertain")
+        self.assertEqual(statuses[("ports", "LOX ports: SolarPowerSystem → HabitationModule")], "mismatch")
+
+    def test_same_unconnected_checks(self):
+        """Ports plan step 6: in ports no link feeds are flagged with their possible suppliers, in both engines."""
+        data = mission()
+        logic = copy.deepcopy(data["scenario_logic"])
+        logic["sysml_interfaces"] = [i for i in logic["sysml_interfaces"] if i["id"] != "sysml_interface_5"]
+        logic["resource_routes"] = [r for r in logic["resource_routes"]
+                                    if not (r.get("to") == "ISRUPlant_2" and r.get("flow") == "Regolith")]
+        parts = {p["name"]: p for p in data["parts"]}
+        out = self.run_engine(logic, parts, MODELS, [], list(MODELS))
+        python = check_network(network_from_scenario_logic(logic, MODELS, parts=parts))
+        key = lambda c: (c["kind"], c["title"], tuple(c["links"]))
+        expected = sorted((c.to_dict() for c in python.checks), key=key)
+        actual = sorted(out["report"]["checks"], key=key)
+        self.assertEqual([(c["title"], c["status"], c["reason"], c["notes"]) for c in actual],
+                         [(c["title"], c["status"], c["reason"], c["notes"]) for c in expected])
+        unconnected = {c["title"]: c["reason"] for c in expected if c["status"] == "unconnected"}
+        self.assertIn("Regolith need: ISRUPlant_2 is not connected", unconnected)
+        self.assertIn("carried by RegolithRover", unconnected["Regolith need: ISRUPlant_2 is not connected"])
+        power = [r for t, r in unconnected.items() if t.startswith("Power need: ISRUExcavation")]
+        self.assertTrue(power and all("possible suppliers: SolarPowerSystem" in r for r in power))
 
     def test_same_checks_and_requirement_results(self):
         data = mission()
@@ -227,6 +303,13 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         py_req = [(c.requirement, c.status, c.value) for c in check_static(read_requirements(MISSION_SYSML), values)]
         js_req = [(c["requirement"], c["status"], c["value"]) for c in out["requirements"]]
         self.assertEqual(js_req, py_req)
+
+        from S24.library.units import convertible, factor
+        for (source, target), js in zip(UNIT_CASES, out["unitCases"]):
+            if convertible(source, target):
+                self.assertAlmostEqual(js, factor(source, target), places=9, msg=f"{source} -> {target}")
+            else:
+                self.assertIsNone(js, f"{source} -> {target}")
 
 
 if __name__ == "__main__":

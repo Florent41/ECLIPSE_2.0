@@ -15,6 +15,7 @@ def parse_sysml(sysml_text: str) -> Model:
     current_stack: List[PartNode] = []
     brace_stack: List[str] = []
     current_port: Optional[Dict[str, Any]] = None
+    current_item_def: Optional[str] = None
 
     for raw_line in sysml_text.splitlines():
         line = _strip_comment(raw_line).strip()
@@ -52,6 +53,25 @@ def parse_sysml(sysml_text: str) -> Model:
                 current_stack[-1].metadata[key] = line
             continue
 
+        # Flow type: item def Power { attribute rate : Real; } (ports plan, step 1).
+        m = re.match(r"item\s+def\s+(\w+)\s*(\{|;)", line)
+        if m:
+            model.item_defs[m.group(1)] = []
+            if m.group(2) == "{":
+                body = line[m.end():]
+                if body.rstrip().endswith("}"):  # one-line definition
+                    model.item_defs[m.group(1)] = re.findall(r"attribute\s+(\w+)", body)
+                else:
+                    current_item_def = m.group(1)
+                    brace_stack.append("item_def")
+            continue
+
+        if current_item_def and line != "}":
+            m = re.match(r"attribute\s+(\w+)", line)
+            if m:
+                model.item_defs[current_item_def].append(m.group(1))
+            continue
+
         m = re.match(r"part\s+(?:def\s+)?(\w+)(?:\s*:\s*\w+)?\s*\{", line)
         if m:
             part_name = m.group(1)
@@ -72,9 +92,16 @@ def parse_sysml(sysml_text: str) -> Model:
             current_port = {
                 "name": port_name,
                 "direction": [],
-                "items": []
+                "items": [],
+                "item_types": [],
             }
             current_stack[-1].ports[port_name] = current_port
+            body = line[m.end():].strip()
+            if body.endswith("}"):  # one-line port: port P { in item PowerIn : Power; }
+                for item in body[:-1].split(";"):
+                    _add_port_item(current_port, item.strip() + ";")
+                current_port = None
+                continue
             brace_stack.append("port")
             continue
 
@@ -110,14 +137,13 @@ def parse_sysml(sysml_text: str) -> Model:
                 elif ctx == "port":
                     current_port = None
 
+                elif ctx == "item_def":
+                    current_item_def = None
+
             continue
 
         if current_port:
-            m = re.match(r"(in|out)\s+item\s+(\w+);", line)
-            if m:
-                direction, item_name = m.groups()
-                current_port["direction"].append(direction)
-                current_port["items"].append(item_name)
+            _add_port_item(current_port, line)
             continue
 
         if current_stack:
@@ -188,6 +214,16 @@ def _strip_comment(line: str) -> str:
     Remove // comments from a line.
     """
     return line.split("//", 1)[0].rstrip()
+
+
+def _add_port_item(port: Dict[str, Any], line: str) -> None:
+    """Record ``in item PowerIn;`` or a typed ``out item LOXOut : LOX;`` on a port."""
+    m = re.match(r"(in|out)\s+item\s+(\w+)\s*(?::\s*([\w:]+)\s*)?;", line)
+    if m:
+        direction, item_name, item_type = m.groups()
+        port["direction"].append(direction)
+        port["items"].append(item_name)
+        port["item_types"].append(item_type.split("::")[-1] if item_type else "")
 
 
 def _infer_interface_flow(interface_type: str) -> Optional[str]:

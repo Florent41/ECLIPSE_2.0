@@ -169,6 +169,7 @@
   "compatibility": {
     "surplus_ratio": 2.0,
     "blocking": [
+      "mismatch",
       "missing_port"
     ],
     "rules": {
@@ -212,7 +213,12 @@
           "supplies": {
             "value": "processingRate * conversionEfficiency",
             "unit": "kg/h",
-            "note": "at full processing rate"
+            "note": "at full processing rate",
+            "limited_by": {
+              "flow": "Regolith",
+              "value": "received * conversionEfficiency",
+              "note": "a plant short of regolith makes less LOX"
+            }
           }
         }
       },
@@ -382,6 +388,380 @@
           "to_type": "ISRUExcavation"
         }
       ]
+    },
+    "units": {
+      "1": [
+        1,
+        {}
+      ],
+      "g": [
+        0.001,
+        {
+          "kg": 1
+        }
+      ],
+      "kg": [
+        1,
+        {
+          "kg": 1
+        }
+      ],
+      "t": [
+        1000,
+        {
+          "kg": 1
+        }
+      ],
+      "tonne": [
+        1000,
+        {
+          "kg": 1
+        }
+      ],
+      "lb": [
+        0.45359237,
+        {
+          "kg": 1
+        }
+      ],
+      "mm": [
+        0.001,
+        {
+          "m": 1
+        }
+      ],
+      "cm": [
+        0.01,
+        {
+          "m": 1
+        }
+      ],
+      "m": [
+        1,
+        {
+          "m": 1
+        }
+      ],
+      "km": [
+        1000,
+        {
+          "m": 1
+        }
+      ],
+      "L": [
+        0.001,
+        {
+          "m": 3
+        }
+      ],
+      "l": [
+        0.001,
+        {
+          "m": 3
+        }
+      ],
+      "liter": [
+        0.001,
+        {
+          "m": 3
+        }
+      ],
+      "liters": [
+        0.001,
+        {
+          "m": 3
+        }
+      ],
+      "litre": [
+        0.001,
+        {
+          "m": 3
+        }
+      ],
+      "litres": [
+        0.001,
+        {
+          "m": 3
+        }
+      ],
+      "s": [
+        1,
+        {
+          "s": 1
+        }
+      ],
+      "min": [
+        60,
+        {
+          "s": 1
+        }
+      ],
+      "h": [
+        3600,
+        {
+          "s": 1
+        }
+      ],
+      "hr": [
+        3600,
+        {
+          "s": 1
+        }
+      ],
+      "day": [
+        86400,
+        {
+          "s": 1
+        }
+      ],
+      "d": [
+        86400,
+        {
+          "s": 1
+        }
+      ],
+      "W": [
+        1,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -3
+        }
+      ],
+      "kW": [
+        1000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -3
+        }
+      ],
+      "MW": [
+        1000000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -3
+        }
+      ],
+      "J": [
+        1,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -2
+        }
+      ],
+      "kJ": [
+        1000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -2
+        }
+      ],
+      "MJ": [
+        1000000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -2
+        }
+      ],
+      "Wh": [
+        3600,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -2
+        }
+      ],
+      "kWh": [
+        3600000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -2
+        }
+      ],
+      "MWh": [
+        3600000000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -2
+        }
+      ],
+      "N": [
+        1,
+        {
+          "kg": 1,
+          "m": 1,
+          "s": -2
+        }
+      ],
+      "kN": [
+        1000,
+        {
+          "kg": 1,
+          "m": 1,
+          "s": -2
+        }
+      ],
+      "Pa": [
+        1,
+        {
+          "kg": 1,
+          "m": -1,
+          "s": -2
+        }
+      ],
+      "kPa": [
+        1000,
+        {
+          "kg": 1,
+          "m": -1,
+          "s": -2
+        }
+      ],
+      "MPa": [
+        1000000,
+        {
+          "kg": 1,
+          "m": -1,
+          "s": -2
+        }
+      ],
+      "bar": [
+        100000,
+        {
+          "kg": 1,
+          "m": -1,
+          "s": -2
+        }
+      ],
+      "A": [
+        1,
+        {
+          "A": 1
+        }
+      ],
+      "mA": [
+        0.001,
+        {
+          "A": 1
+        }
+      ],
+      "V": [
+        1,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -3,
+          "A": -1
+        }
+      ],
+      "mV": [
+        0.001,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -3,
+          "A": -1
+        }
+      ],
+      "kV": [
+        1000,
+        {
+          "kg": 1,
+          "m": 2,
+          "s": -3,
+          "A": -1
+        }
+      ],
+      "Ah": [
+        3600,
+        {
+          "A": 1,
+          "s": 1
+        }
+      ],
+      "K": [
+        1,
+        {
+          "K": 1
+        }
+      ],
+      "mol": [
+        1,
+        {
+          "mol": 1
+        }
+      ],
+      "rad": [
+        1,
+        {
+          "rad": 1
+        }
+      ],
+      "°": [
+        0.017453292519943295,
+        {
+          "rad": 1
+        }
+      ],
+      "deg": [
+        0.017453292519943295,
+        {
+          "rad": 1
+        }
+      ],
+      "%": [
+        0.01,
+        {
+          "ratio": 1
+        }
+      ],
+      "fraction": [
+        1,
+        {
+          "ratio": 1
+        }
+      ],
+      "(0 to 1)": [
+        1,
+        {
+          "ratio": 1
+        }
+      ],
+      "mass fraction": [
+        1,
+        {
+          "ratio": 1
+        }
+      ]
+    },
+    "flows": {
+      "Power": {
+        "description": "Electrical power.",
+        "rate_unit": "kW",
+        "properties": {
+          "voltage": {
+            "unit": "V",
+            "description": "Bus voltage. On a supplier's port: the range the bus voltage can take; on a consumer's port: the range it accepts. The supplier's range must stay within the consumer's."
+          }
+        }
+      },
+      "LOX": {
+        "description": "Liquid oxygen.",
+        "rate_unit": "kg/h",
+        "properties": {}
+      },
+      "Regolith": {
+        "description": "Excavated lunar regolith.",
+        "rate_unit": "kg/h",
+        "properties": {}
+      }
     }
   },
   "models": [
@@ -394,7 +774,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:58Z",
+          "created_at": "2026-12-28T01:26:16Z",
           "values": {
             "constantPowerRate": {
               "value": 2.5,
@@ -451,6 +831,13 @@
               "value_max": null,
               "unit": "m²",
               "category": "cad_part"
+            },
+            "Habitation_PowerPortIn.voltage": {
+              "value": null,
+              "value_min": 110,
+              "value_max": 130,
+              "unit": "V",
+              "category": "ports_flows"
             }
           }
         }
@@ -536,7 +923,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:23Z",
           "values": {
             "constantPowerRate": {
               "value": 7.0,
@@ -593,6 +980,13 @@
               "value_max": null,
               "unit": "m²",
               "category": "cad_part"
+            },
+            "Habitation_PowerPortIn.voltage": {
+              "value": null,
+              "value_min": 100,
+              "value_max": 140,
+              "unit": "V",
+              "category": "ports_flows"
             }
           }
         }
@@ -972,7 +1366,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:58Z",
+          "created_at": "2026-12-28T01:26:18Z",
           "values": {
             "processingRate": {
               "value": 1200,
@@ -1127,6 +1521,20 @@
               "value_max": null,
               "unit": "—",
               "category": "cad_part"
+            },
+            "ISRU_PowerPortIn.voltage": {
+              "value": null,
+              "value_min": 110,
+              "value_max": 130,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "ISRU_PowerPortIn.rate": {
+              "value": null,
+              "value_min": 30,
+              "value_max": 45,
+              "unit": "kW",
+              "category": "ports_flows"
             }
           }
         }
@@ -1141,7 +1549,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:19Z",
           "values": {
             "processingRate": {
               "value": 2400,
@@ -1296,6 +1704,20 @@
               "value_max": null,
               "unit": "—",
               "category": "cad_part"
+            },
+            "ISRU_PowerPortIn.voltage": {
+              "value": null,
+              "value_min": 112,
+              "value_max": 128,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "ISRU_PowerPortIn.rate": {
+              "value": null,
+              "value_min": 60,
+              "value_max": 80,
+              "unit": "kW",
+              "category": "ports_flows"
             }
           }
         }
@@ -1310,7 +1732,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:22Z",
           "values": {
             "processingRate": {
               "value": 3200,
@@ -1465,6 +1887,20 @@
               "value_max": null,
               "unit": "—",
               "category": "cad_part"
+            },
+            "ISRU_PowerPortIn.voltage": {
+              "value": null,
+              "value_min": 117,
+              "value_max": 123,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "ISRU_PowerPortIn.rate": {
+              "value": null,
+              "value_min": 90,
+              "value_max": 120,
+              "unit": "kW",
+              "category": "ports_flows"
             }
           }
         }
@@ -1479,7 +1915,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:57Z",
+          "created_at": "2026-12-28T01:26:15Z",
           "values": {
             "batteryCapacity": {
               "value": 110,
@@ -1564,7 +2000,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:58Z",
+          "created_at": "2026-12-28T01:26:16Z",
           "values": {
             "batteryCapacity": {
               "value": 180,
@@ -1803,7 +2239,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:20Z",
           "values": {
             "batteryCapacity": {
               "value": 90,
@@ -2233,7 +2669,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:20Z",
           "values": {
             "maxCapacity": {
               "value": 5000,
@@ -2353,7 +2789,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:21Z",
           "values": {
             "maxCapacity": {
               "value": 9000,
@@ -2458,461 +2894,6 @@
               "value_min": null,
               "value_max": null,
               "unit": "m",
-              "category": "cad_part"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "model_id": "test-labs-page-test-rover-p-1",
-      "module_type": "RegolithRover",
-      "model_name": "Page Test Rover P-1",
-      "provider": "Test Labs",
-      "latest_version": "v2",
-      "versions": [
-        {
-          "version": "v1",
-          "created_at": "2026-12-25T01:24:59Z",
-          "values": {
-            "batteryCapacity": {
-              "value": 140,
-              "value_min": null,
-              "value_max": null,
-              "unit": "kWh",
-              "category": "performances"
-            },
-            "maxCapacity": {
-              "value": 5500,
-              "value_min": null,
-              "value_max": null,
-              "unit": "kg",
-              "category": "performances"
-            },
-            "energyPerKmPerKg": {
-              "value": 0.0003,
-              "value_min": null,
-              "value_max": null,
-              "unit": "kWh/km/kg",
-              "category": "performances"
-            },
-            "hoursPerKm": {
-              "value": 4,
-              "value_min": null,
-              "value_max": null,
-              "unit": "h/km",
-              "category": "performances"
-            },
-            "slopeSpeedPenaltyPerDeg": {
-              "value": 0.05,
-              "value_min": null,
-              "value_max": null,
-              "unit": "1/°",
-              "category": "performances"
-            },
-            "RegolithRover_dims.height": {
-              "value": 2.449951,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.length": {
-              "value": 1.53,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.metersPerUnit": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m/unit",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.upAxis": {
-              "value": "Z",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.width": {
-              "value": 1.53,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadAreaScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadCenterOfMassXM": {
-              "value": -1.748469060990417e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadCenterOfMassYM": {
-              "value": 3.7138725246068587e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadCenterOfMassZM": {
-              "value": 1.4751564449772305,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadFormat": {
-              "value": "STEP",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadLengthScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadMetadataScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadSourceCenterOfMassXM": {
-              "value": -1.748469060990417e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadSourceCenterOfMassYM": {
-              "value": 1.2252058572277493,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadSourceCenterOfMassZM": {
-              "value": 3.7883496321459025e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadSourceFile": {
-              "value": "viper_rover.step",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadSourceFrontAxis": {
-              "value": "+X",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadSourceSurfaceAreaM2": {
-              "value": 19.71477674304271,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m²",
-              "category": "cad_part"
-            },
-            "cadSourceUpAxis": {
-              "value": "Y",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadSourceVolumeM3": {
-              "value": 3.9271241518197133,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m³",
-              "category": "cad_part"
-            },
-            "cadSurfaceAreaM2": {
-              "value": 19.71477674304271,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m²",
-              "category": "cad_part"
-            },
-            "cadVolumeAvailable": {
-              "value": true,
-              "value_min": null,
-              "value_max": null,
-              "unit": "boolean",
-              "category": "cad_part"
-            },
-            "cadVolumeM3": {
-              "value": 3.9271241518197133,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m³",
-              "category": "cad_part"
-            },
-            "cadVolumeScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadVolumeStatus": {
-              "value": "available",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "geometry": {
-              "value": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T012459Z/RegolithRover.usdc",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            }
-          }
-        },
-        {
-          "version": "v2",
-          "created_at": "2026-12-25T01:41:55Z",
-          "values": {
-            "batteryCapacity": {
-              "value": 140,
-              "value_min": null,
-              "value_max": null,
-              "unit": "kWh",
-              "category": "performances"
-            },
-            "maxCapacity": {
-              "value": 5500,
-              "value_min": null,
-              "value_max": null,
-              "unit": "kg",
-              "category": "performances"
-            },
-            "energyPerKmPerKg": {
-              "value": 0.0003,
-              "value_min": null,
-              "value_max": null,
-              "unit": "kWh/km/kg",
-              "category": "performances"
-            },
-            "hoursPerKm": {
-              "value": 4,
-              "value_min": null,
-              "value_max": null,
-              "unit": "h/km",
-              "category": "performances"
-            },
-            "slopeSpeedPenaltyPerDeg": {
-              "value": 0.05,
-              "value_min": null,
-              "value_max": null,
-              "unit": "1/°",
-              "category": "performances"
-            },
-            "RegolithRover_dims.height": {
-              "value": 1.53,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.length": {
-              "value": 1.53,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.metersPerUnit": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m/unit",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.upAxis": {
-              "value": "Z",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "RegolithRover_dims.width": {
-              "value": 2.449951,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadAreaScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadCenterOfMassXM": {
-              "value": -1.748469060990417e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadCenterOfMassYM": {
-              "value": 0.250181127260632,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadCenterOfMassZM": {
-              "value": 0.7649999856948853,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadFormat": {
-              "value": "STEP",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadLengthScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadMetadataScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadSourceCenterOfMassXM": {
-              "value": -1.748469060990417e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadSourceCenterOfMassYM": {
-              "value": 1.2252058572277493,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadSourceCenterOfMassZM": {
-              "value": 3.7883496321459025e-17,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m",
-              "category": "cad_part"
-            },
-            "cadSourceFile": {
-              "value": "viper_rover.step",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadSourceFrontAxis": {
-              "value": "+X",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadSourceSurfaceAreaM2": {
-              "value": 19.71477674304271,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m²",
-              "category": "cad_part"
-            },
-            "cadSourceUpAxis": {
-              "value": "Z",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "cadSourceVolumeM3": {
-              "value": 3.9271241518197133,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m³",
-              "category": "cad_part"
-            },
-            "cadSurfaceAreaM2": {
-              "value": 19.71477674304271,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m²",
-              "category": "cad_part"
-            },
-            "cadVolumeAvailable": {
-              "value": true,
-              "value_min": null,
-              "value_max": null,
-              "unit": "boolean",
-              "category": "cad_part"
-            },
-            "cadVolumeM3": {
-              "value": 3.9271241518197133,
-              "value_min": null,
-              "value_max": null,
-              "unit": "m³",
-              "category": "cad_part"
-            },
-            "cadVolumeScaleFactor": {
-              "value": 1.0,
-              "value_min": null,
-              "value_max": null,
-              "unit": "×",
-              "category": "cad_part"
-            },
-            "cadVolumeStatus": {
-              "value": "available",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
-              "category": "cad_part"
-            },
-            "geometry": {
-              "value": "clean_database/library/modules/test-labs-page-test-rover-p-1/cad/20261225T014155Z/RegolithRover.usdc",
-              "value_min": null,
-              "value_max": null,
-              "unit": "—",
               "category": "cad_part"
             }
           }
@@ -3152,7 +3133,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:46:00Z",
+          "created_at": "2026-12-28T01:26:24Z",
           "values": {
             "maxCapacity": {
               "value": 6000,
@@ -3272,7 +3253,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:46:00Z",
+          "created_at": "2026-12-28T01:26:24Z",
           "values": {
             "maxCapacity": {
               "value": 3000,
@@ -3392,7 +3373,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:58Z",
+          "created_at": "2026-12-28T01:26:17Z",
           "values": {
             "powerOutput": {
               "value": 150.0,
@@ -3463,6 +3444,41 @@
               "value_max": null,
               "unit": "—",
               "category": "cad_part"
+            },
+            "Power_PowerPortOutToPropellantDepot.voltage": {
+              "value": null,
+              "value_min": 115,
+              "value_max": 125,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToISRUPlant.voltage": {
+              "value": null,
+              "value_min": 115,
+              "value_max": 125,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToHabitationModule.voltage": {
+              "value": null,
+              "value_min": 115,
+              "value_max": 125,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToLaunchLandingZone.voltage": {
+              "value": null,
+              "value_min": 115,
+              "value_max": 125,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToISRUExcavation.voltage": {
+              "value": null,
+              "value_min": 115,
+              "value_max": 125,
+              "unit": "V",
+              "category": "ports_flows"
             }
           }
         }
@@ -3477,7 +3493,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:58Z",
+          "created_at": "2026-12-28T01:26:18Z",
           "values": {
             "powerOutput": {
               "value": 80.0,
@@ -3548,6 +3564,41 @@
               "value_max": null,
               "unit": "—",
               "category": "cad_part"
+            },
+            "Power_PowerPortOutToPropellantDepot.voltage": {
+              "value": null,
+              "value_min": 118,
+              "value_max": 122,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToISRUPlant.voltage": {
+              "value": null,
+              "value_min": 118,
+              "value_max": 122,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToHabitationModule.voltage": {
+              "value": null,
+              "value_min": 118,
+              "value_max": 122,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToLaunchLandingZone.voltage": {
+              "value": null,
+              "value_min": 118,
+              "value_max": 122,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToISRUExcavation.voltage": {
+              "value": null,
+              "value_min": 118,
+              "value_max": 122,
+              "unit": "V",
+              "category": "ports_flows"
             }
           }
         }
@@ -3647,7 +3698,7 @@
       "versions": [
         {
           "version": "v1",
-          "created_at": "2026-12-25T22:45:59Z",
+          "created_at": "2026-12-28T01:26:22Z",
           "values": {
             "powerOutput": {
               "value": 300.0,
@@ -3718,6 +3769,41 @@
               "value_max": null,
               "unit": "—",
               "category": "cad_part"
+            },
+            "Power_PowerPortOutToPropellantDepot.voltage": {
+              "value": null,
+              "value_min": 270,
+              "value_max": 290,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToISRUPlant.voltage": {
+              "value": null,
+              "value_min": 270,
+              "value_max": 290,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToHabitationModule.voltage": {
+              "value": null,
+              "value_min": 270,
+              "value_max": 290,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToLaunchLandingZone.voltage": {
+              "value": null,
+              "value_min": 270,
+              "value_max": 290,
+              "unit": "V",
+              "category": "ports_flows"
+            },
+            "Power_PowerPortOutToISRUExcavation.voltage": {
+              "value": null,
+              "value_min": 270,
+              "value_max": 290,
+              "unit": "V",
+              "category": "ports_flows"
             }
           }
         }

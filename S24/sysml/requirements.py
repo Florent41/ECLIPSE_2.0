@@ -410,7 +410,9 @@ def check_results(requirements, results: dict, mapping: Optional[dict] = None, *
             continue
         note = entry.get("note", "")
         out_unit = entry.get("unit") or ""
-        if req.unit and out_unit and req.unit != out_unit:
+        from S24.library.units import convert, convertible
+
+        if req.unit and out_unit and not convertible(out_unit, req.unit):
             checks.append(ResultCheck(**base, status="unit_mismatch", output=entry["output"], note=note,
                                       message=f"{req.id}: requirement in {req.unit}, output in {out_unit}"))
             continue
@@ -420,6 +422,9 @@ def check_results(requirements, results: dict, mapping: Optional[dict] = None, *
                                       message=f"{req.id}: the run has no {entry['output']} "
                                               f"(is {req.module_type} active?)"))
             continue
+        if req.unit and out_unit and out_unit.strip() != req.unit.strip():
+            note = "; ".join(filter(None, [note, f"output converted from {value:g} {out_unit}"]))
+            value = convert(value, out_unit, req.unit)
         met = OPERATORS[req.operator](value, req.value)
         text = (f"{req.id} {req.name}: {req.module_type} fleet total {req.attribute} = {value:g}{unit}, "
                 f"required {req.operator} {req.value:g}{unit}")

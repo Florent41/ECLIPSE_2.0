@@ -16,7 +16,7 @@
         "source_field": "RegolithRover_dims.length",
         "source_value": 4.5,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -31,7 +31,7 @@
         "source_field": "RegolithRover_dims.width",
         "source_value": 2.6,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -46,7 +46,7 @@
         "source_field": "RegolithRover_dims.height",
         "source_value": 1.9,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -61,7 +61,7 @@
         "source_field": "RegolithRover_dims.metersPerUnit",
         "source_value": 1,
         "source_unit": "m/unit",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -76,7 +76,7 @@
         "source_field": "RegolithRover_dims.upAxis",
         "source_value": "Z",
         "source_unit": "—",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -91,7 +91,7 @@
         "source_field": "cadVolumeM3",
         "source_value": 9.8,
         "source_unit": "m³",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -106,7 +106,7 @@
         "source_field": "cadSurfaceAreaM2",
         "source_value": 38,
         "source_unit": "m²",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -121,7 +121,7 @@
         "source_field": "cadCenterOfMassXM",
         "source_value": 0,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -136,7 +136,7 @@
         "source_field": "cadCenterOfMassYM",
         "source_value": 0,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     },
     {
@@ -151,7 +151,7 @@
         "source_field": "cadCenterOfMassZM",
         "source_value": 0.9,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:20Z"
       }
     }
   ]

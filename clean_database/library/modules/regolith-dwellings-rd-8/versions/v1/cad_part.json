@@ -16,7 +16,7 @@
         "source_field": "HabitationModule_dims.length",
         "source_value": 18,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     },
     {
@@ -31,7 +31,7 @@
         "source_field": "HabitationModule_dims.width",
         "source_value": 8,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     },
     {
@@ -46,7 +46,7 @@
         "source_field": "HabitationModule_dims.height",
         "source_value": 6,
         "source_unit": "m",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     },
     {
@@ -61,7 +61,7 @@
         "source_field": "HabitationModule_dims.metersPerUnit",
         "source_value": 1,
         "source_unit": "m/unit",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     },
     {
@@ -76,7 +76,7 @@
         "source_field": "HabitationModule_dims.upAxis",
         "source_value": "Z",
         "source_unit": "—",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     },
     {
@@ -91,7 +91,7 @@
         "source_field": "cadVolumeM3",
         "source_value": 300,
         "source_unit": "m³",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     },
     {
@@ -106,7 +106,7 @@
         "source_field": "cadSurfaceAreaM2",
         "source_value": 330,
         "source_unit": "m²",
-        "recorded_at": "2026-12-25T22:45:59Z"
+        "recorded_at": "2026-12-28T01:26:23Z"
       }
     }
   ]

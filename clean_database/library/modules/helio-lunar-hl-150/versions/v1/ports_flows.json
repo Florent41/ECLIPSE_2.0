@@ -1,0 +1,88 @@
+{
+  "model_id": "helio-lunar-hl-150",
+  "module_type": "SolarPowerSystem",
+  "version": "v1",
+  "category": "ports_flows",
+  "values": [
+    {
+      "name": "Power_PowerPortOutToPropellantDepot.voltage",
+      "unit": "V",
+      "value_min": 115,
+      "value_max": 125,
+      "description": "Bus voltage range (120 V bus).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "Power_PowerPortOutToPropellantDepot.voltage",
+        "source_value": "115..125",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:17Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToISRUPlant.voltage",
+      "unit": "V",
+      "value_min": 115,
+      "value_max": 125,
+      "description": "Bus voltage range (120 V bus).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "Power_PowerPortOutToISRUPlant.voltage",
+        "source_value": "115..125",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:17Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToHabitationModule.voltage",
+      "unit": "V",
+      "value_min": 115,
+      "value_max": 125,
+      "description": "Bus voltage range (120 V bus).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "Power_PowerPortOutToHabitationModule.voltage",
+        "source_value": "115..125",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:17Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToLaunchLandingZone.voltage",
+      "unit": "V",
+      "value_min": 115,
+      "value_max": 125,
+      "description": "Bus voltage range (120 V bus).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "Power_PowerPortOutToLaunchLandingZone.voltage",
+        "source_value": "115..125",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:17Z"
+      }
+    },
+    {
+      "name": "Power_PowerPortOutToISRUExcavation.voltage",
+      "unit": "V",
+      "value_min": 115,
+      "value_max": 125,
+      "description": "Bus voltage range (120 V bus).",
+      "status": "port",
+      "provenance": {
+        "kind": "declared",
+        "source_file": "helio_lunar_hl_150.csv",
+        "source_field": "Power_PowerPortOutToISRUExcavation.voltage",
+        "source_value": "115..125",
+        "source_unit": "V",
+        "recorded_at": "2026-12-28T01:26:17Z"
+      }
+    }
+  ]
+}

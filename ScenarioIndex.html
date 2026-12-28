@@ -415,6 +415,20 @@
     padding-left: 14px;
   }
 
+  /* Section 3 (Model Submission): collapsed by default, opened by its title or the menu */
+  #assembly.is-collapsed > :not(.section-head) { display: none !important; }
+  .section-collapse-toggle {
+    all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center;
+  }
+  .section-collapse-toggle:focus-visible { outline: 2px solid var(--ice, #9ad7ff); outline-offset: 4px; border-radius: 8px; }
+  .section-collapse-toggle .section-title { grid-column: 1; grid-row: 1; }
+  .section-collapse-hint { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--muted-2, rgba(255,255,255,0.76)); }
+  .section-collapse-hint b { color: var(--ice, #9ad7ff); font-weight: 700; }
+  .section-collapse-chevron { grid-column: 2; grid-row: 1 / 3; font-size: 22px; color: var(--ice, #9ad7ff); transition: transform 160ms ease; }
+  #assembly:not(.is-collapsed) .section-collapse-chevron { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) { .section-collapse-chevron { transition: none; } }
+
   .section-title {
     font-size: 29px;
     font-weight: 800;
@@ -1093,6 +1107,9 @@
       <a href="#urban-planning" title="Urban Planning"><span class="nav-num">4</span>Urban Planning</a>
       <a href="#des" title="Mission Tradespace Selection (DES)"><span class="nav-num">5</span>Tradespace (DES)</a>
       <a href="#consquence" title="Simulator"><span class="nav-num">6</span>Simulator</a>
+      <button type="button" class="nav-library" id="libraryNavButton" title="Browse the model library (read-only)" aria-haspopup="dialog" aria-controls="libraryBrowser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1zM8 4h4v16H8zM14.5 5.2l3.4-.9 3.1 14.6-3.4.9z"/></svg>Library
+      </button>
     </nav>
     <a href="#scenario-entry" class="topbar-scenario" id="topbarScenario" hidden>
       <span class="topbar-scenario__dot" aria-hidden="true"></span>
@@ -2834,6 +2851,9 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       #activation .sys-title { grid-column: 2; grid-row: 1; }
       #activation .sys-class select { grid-column: 2; grid-row: 2; justify-self: start; }
       #activation .sys-card .toggle { grid-column: 3; grid-row: 1 / 3; }
+      /* library model picker, values and checks: a full-width row under the module */
+      #activation .sys-library { grid-column: 1 / -1; grid-row: 3; min-width: 0; overflow-wrap: anywhere; font-size: 9.5px; line-height: 1.45; color: var(--text3); }
+      #activation .sys-library:empty { display: none; }
       #activation .sys-meta { display: none; }
       #activation .sys-class > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       #activation .sys-icon {
@@ -2996,11 +3016,16 @@ body > header.topbar .nav::-webkit-scrollbar { display: none; }
       </div>
     </section>
 
-<section class="section" id="assembly">
+<section class="section is-collapsed" id="assembly">
   <div class="section-head">
-    <div>
-      <div class="section-title">3. Model Submission</div>
-    </div>
+    <!-- Collapsed by default: a system's CAD is now submitted with its model (step 1, "Submit a system to the library").
+         This section stays for models without CAD and for the look of the modules in the 3D scene. -->
+    <button type="button" class="section-collapse-toggle" id="assemblyToggle" aria-expanded="false"
+      aria-controls="assembly" onclick="toggleAssemblySection()">
+      <span class="section-title">3. Model Submission</span>
+      <span class="section-collapse-hint">CAD per scenario and 3D look. Optional: a system submitted with its CAD in step 1 does not need it. <b id="assemblyToggleLabel">Show</b></span>
+      <span class="section-collapse-chevron" aria-hidden="true">▸</span>
+    </button>
   </div>
 
   <div class="assembly-wrap">
@@ -3317,7 +3342,7 @@ let nodeCounter = 0;
 
   function getSysmlPartData(nodeId) {
     const part = sysmlPartsCache[nodeId] || window._lastGraphData?.parts?.[nodeId] || sysmlModuleCatalog.parts[nodeId] || {};
-    // A library model chosen in "2. Mission Network Activation" replaces the SysML values of its type.
+    // A library model chosen in 4.2 Phase 0 (Model Selection) replaces the SysML values of its type.
     const selected = typeof getSelectedLibraryModel === 'function' ? getSelectedLibraryModel(nodeId) : null;
     if (!selected) return part;
     return {
@@ -3498,7 +3523,7 @@ function buildAssemblyTreeFromActiveSystems() {
             ${SCENARIO_MODULE_CLASSES.map(className => `<option value="${className}" ${className === moduleClass ? 'selected' : ''}>${className}</option>`).join('')}
           </select>
         </label>
-        ${typeof renderLibraryModelPicker === 'function' ? renderLibraryModelPicker(sys.id) : ''}
+        <div class="sys-library">${typeof renderLibraryModelSummary === 'function' ? renderLibraryModelSummary(sys.id) : ''}</div>
       `;
       wrap.appendChild(card);
     });
@@ -3515,6 +3540,7 @@ function buildAssemblyTreeFromActiveSystems() {
     }
     updatePowerModeStatus();
     updateTopMetrics();
+    if (typeof renderLibraryModelSelectionPanel === 'function') renderLibraryModelSelectionPanel();
   }
 
 function buildActiveGraphDataFromSystems(baseData = window._lastGraphData || {}) {
@@ -4008,6 +4034,25 @@ renderSystems();
 buildAssemblyTreeFromActiveSystems();
 generatePlans();
 </script>
+<script>
+  // Section 3 (Model Submission) is collapsed by default; its title and the "3" menu entry open it.
+  function toggleAssemblySection(open) {
+    const section = document.getElementById('assembly');
+    if (!section) return;
+    const willOpen = typeof open === 'boolean' ? open : section.classList.contains('is-collapsed');
+    section.classList.toggle('is-collapsed', !willOpen);
+    const toggle = document.getElementById('assemblyToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', String(willOpen));
+    const label = document.getElementById('assemblyToggleLabel');
+    if (label) label.textContent = willOpen ? 'Hide' : 'Show';
+    // The 3D preview measures its container: let it resize now that it is visible.
+    if (willOpen) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+  document.querySelectorAll('a[href="#assembly"]').forEach(link => {
+    link.addEventListener('click', () => toggleAssemblySection(true));
+  });
+  if (location.hash === '#assembly') toggleAssemblySection(true);
+</script>
 </body>
 </html>
 
@@ -4152,13 +4197,18 @@ iframe{
   </div>
 
   <!-- ── 4.2 ──────────────────────────────────────────────────────── -->
-  <div id="upPanel2" style="display:none;">
+  <div id="upPanel2" style="display:none;position:relative;">
 
     <!-- Phase tabs -->
     <div style="display:flex;gap:0;margin-bottom:14px;border-bottom:1px solid var(--border);">
-      <button id="up42PhaseA" onclick="setPlacementPhase('place')"
+      <button id="up42Phase0" onclick="setPlacementPhase('models')"
         style="padding:8px 18px;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;
         color:var(--accent);border-bottom:2px solid var(--accent);">
+        Phase 0 — Model Selection
+      </button>
+      <button id="up42PhaseA" onclick="setPlacementPhase('place')"
+        style="padding:8px 18px;font-size:11px;font-weight:600;border:none;background:none;cursor:pointer;
+        color:var(--text3);border-bottom:2px solid transparent;">
         Phase 1 — Asset Instancing & Placement
       </button>
       <button id="up42PhaseB" onclick="setPlacementPhase('routes')"
@@ -4178,7 +4228,21 @@ iframe{
       </button>
     </div>
 
-    <div style="display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;align-items:stretch;min-height:560px;">
+    <!-- Phase 0: one library model per active module type (moved here from section 2) -->
+    <div id="up42ModelPanel" class="model-select">
+      <div class="model-select__head">
+        <div>
+          <div class="model-select__title">Choose a library model for each active module</div>
+          <div class="model-select__hint">The DES takes each module's values from its model only. Modules are activated in
+            2. Network Activation; counts, placement and routes are set in the next phases, and the checks below use them.
+            Browse every stored model with <b>Library</b> in the top bar.</div>
+        </div>
+        <div class="model-select__count" id="up42ModelCount"></div>
+      </div>
+      <div class="model-select__grid" id="up42ModelGrid"></div>
+    </div>
+
+    <div id="up42Workspace" class="is-parked" style="display:grid;grid-template-columns:200px minmax(0,1fr) 220px;gap:12px;align-items:stretch;min-height:560px;">
 
       <!-- LEFT: Module list -->
       <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-self:stretch;">
@@ -4933,7 +4997,7 @@ let up42Canvas, up42Ctx, up42W, up42H;
 const KM_PER_PX       = 0.005; // 5m/px — ~3.5km canvas width
 const UP42_MAX_ROUTE_SLOPE = 15;
 let up42ActiveModule  = null;
-let up42Phase         = 'place';
+let up42Phase         = 'models'; // Phase 0 (Model Selection) opens first
 let up42Placements    = {};
 let up42Orientations  = {};
 let up42Routes        = [];
@@ -5703,7 +5767,7 @@ function resetUp42PlacementsForSiteChange() {
   clearUp42DesDistances();
   clearUp42RouteStats();
   resetUp42View();
-  setPlacementPhase('place');
+  setPlacementPhase('models');
   generateSyntheticTerrain();
   renderUp42ModuleList();
   updateUp42InfoCard();
@@ -8640,6 +8704,7 @@ function renderScenarioValidation() {
 function setPlacementPhase(phase) {
   up42Phase = phase;
   const phaseButtonIds = {
+    models: 'up42Phase0',
     place: 'up42PhaseA',
     routes: 'up42PhaseB',
     logic: 'up42PhaseC',
@@ -8652,6 +8717,16 @@ function setPlacementPhase(phase) {
     btn.style.color = active ? 'var(--accent)' : 'var(--text3)';
     btn.style.borderBottom = active ? '2px solid var(--accent)' : '2px solid transparent';
   });
+  // Phase 0 (model selection) replaces the map workspace with the model cards.
+  const modelPanel = document.getElementById('up42ModelPanel');
+  const workspace = document.getElementById('up42Workspace');
+  // The map stays laid out (hidden, same size) so placement and scenario loading keep working.
+  if (modelPanel) modelPanel.style.display = phase === 'models' ? 'block' : 'none';
+  if (workspace) workspace.classList.toggle('is-parked', phase === 'models');
+  if (phase === 'models') {
+    if (typeof renderLibraryModelSelectionPanel === 'function') renderLibraryModelSelectionPanel();
+    return;
+  }
   const routeCard = document.getElementById('up42RouteCard');
   if (routeCard) routeCard.style.display = (phase==='routes' || phase==='logic' || phase==='validate')?'block':'none';
   updateUp42PhaseSidebar();
@@ -14781,7 +14856,8 @@ let up42MoonImg = null;
   // the command line and Run DES report. Rate rules and ports per type come from the library
   // index ("compatibility"). tests/test_library_page_checks.py runs this block in Edge and
   // compares it with the Python. Nothing here reads or changes the page state.
-  const COMPAT_STATUSES = ['missing_port', 'insufficient', 'uncertain', 'unrated', 'surplus', 'compatible'];
+  const COMPAT_STATUSES = ['missing_port', 'mismatch', 'insufficient', 'unconnected', 'uncertain', 'unrated', 'surplus',
+    'compatible'];
   const COMPAT_PORT_RE = /_([A-Za-z0-9]+?)Port(InOut|In|Out)(?:To(\w+))?$/;
 
   function compatParseExpression(source) {
@@ -14884,7 +14960,24 @@ let up42MoonImg = null;
     return name ? (byFlow[name][role] || null) : null;
   }
 
-  function compatComputeRate(rules, node, flow, role, extra = {}) {
+  // Rate declared on the node's ports (<Port>.rate, ports plan step 2): out ports for supplies,
+  // in ports for needs (in/out rover ports keep the carry rule), summed; only when every such
+  // port has one. Mirrors declared_rate in compatibility.py.
+  function compatDeclaredRate(node, flow, role, flows = {}) {
+    if (!['supplies', 'needs'].includes(role) || !node.ports) return null;
+    const direction = role === 'supplies' ? 'out' : 'in';
+    const ports = node.ports.filter(port => String(port.flow).toLowerCase() === String(flow).toLowerCase()
+      && port.directions.includes(direction) && !(port.directions.includes('in') && port.directions.includes('out')));
+    const rates = ports.map(port => node.values?.[`${port.name}.rate`]);
+    const flowType = Object.entries(flows).find(([name]) => name.toLowerCase() === String(flow).toLowerCase())?.[1];
+    if (!ports.length || rates.some(rate => !rate) || !flowType) return null;
+    const interval = rates.reduce((total, rate) => ({lo: total.lo + rate.lo, hi: total.hi + rate.hi}), {lo: 0, hi: 0});
+    return {interval, unit: flowType.rate_unit, note: `declared on ${ports.map(port => port.name).join(', ')}`};
+  }
+
+  function compatComputeRate(rules, node, flow, role, extra = {}, flows = {}) {
+    const declared = compatDeclaredRate(node, flow, role, flows);
+    if (declared) return {rate: declared, why: ''};
     const rule = compatRule(rules, node.type, flow, role);
     if (!rule) return {rate: null, why: `no ${role} rule for ${node.type} ${flow}`};
     const values = {};
@@ -14911,16 +15004,23 @@ let up42MoonImg = null;
     }
   }
 
-  function compatParsePort(name, directions) {
+  // The port's type (flow) wins over the flow in its name (ports plan, step 1).
+  function compatParsePort(name, directions, flow = '') {
     const match = COMPAT_PORT_RE.exec(String(name || ''));
-    if (!match) return null;
+    const given = [...new Set((directions || []).map(item => String(item).toLowerCase())
+      .filter(item => item === 'in' || item === 'out'))];
+    if (!match) return flow && given.length ? {name, flow, directions: given, to_type: ''} : null;
     const named = {InOut: ['in', 'out'], In: ['in'], Out: ['out']}[match[2]];
-    const given = (directions || []).map(item => String(item).toLowerCase()).filter(item => item === 'in' || item === 'out');
-    return {name, flow: match[1], directions: given.length ? [...new Set(given)] : named, to_type: match[3] || ''};
+    return {name, flow: flow || match[1], directions: given.length ? given : named, to_type: match[3] || ''};
+  }
+
+  function compatDirectionWord(directions) {
+    return directions.includes('in') && directions.includes('out') ? 'in and out' : `${directions[0]} only`;
   }
 
   function compatPortCheck(nodes, link) {
     const problems = [];
+    const mismatches = [];
     const notes = [];
     const roles = [[link.source, 'out', 'source'], [link.destination, 'in', 'destination']];
     if (link.carrier) roles.push([link.carrier, 'inout', 'rover']);
@@ -14928,11 +15028,28 @@ let up42MoonImg = null;
       const node = nodes[nodeId];
       if (!node) { problems.push(`${role} ${nodeId} is not in the mission`); return; }
       if (!node.ports) { notes.push(`no port list for ${node.type}`); return; }
-      const ports = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase());
       const needed = direction === 'inout' ? ['in', 'out'] : [direction];
+      const word = direction === 'inout' ? 'in and out' : direction;
+      const namedName = {source: link.source_port, destination: link.destination_port}[role] || '';
+      const named = namedName ? node.ports.find(port => port.name === namedName) : null;
+      if (named) {  // the link names this end's port: it must carry the flow, the right way
+        if (named.flow.toLowerCase() !== String(link.flow).toLowerCase()) {
+          mismatches.push(`${nodeId}.${named.name} carries ${named.flow}, the link carries ${link.flow}`);
+          return;
+        }
+        if (!needed.every(item => named.directions.includes(item))) {
+          mismatches.push(`${nodeId}.${named.name} is ${compatDirectionWord(named.directions)}, the link needs ${word}`);
+          return;
+        }
+      }
+      const ports = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase());
       if (!ports.some(port => needed.every(item => port.directions.includes(item)))) {
+        if (ports.length) {
+          const names = ports.map(port => `${port.name} (${compatDirectionWord(port.directions)})`).join(', ');
+          mismatches.push(`${nodeId} (${node.type}) has ${link.flow} ports but none ${word}: ${names}`);
+          return;
+        }
         const have = node.ports.map(port => port.name).join(', ') || 'none';
-        const word = direction === 'inout' ? 'in and out' : direction;
         problems.push(`${nodeId} (${node.type}) has no ${word} port for ${link.flow} (ports: ${have})`);
         return;
       }
@@ -14950,7 +15067,8 @@ let up42MoonImg = null;
     const title = `${link.flow} ports: ${involved.join(' → ')}`;
     const check = (status, reason) => ({kind: 'ports', flow: link.flow, links: [link.id], nodes: involved, status, title,
       reason, supply: null, need: null, unit: '', notes});
-    if (problems.length) return check('missing_port', problems.join('; '));
+    if (problems.length) return check('missing_port', [...problems, ...mismatches].join('; '));
+    if (mismatches.length) return check('mismatch', mismatches.join('; '));
     if (notes.length && notes.length === roles.length) return check('unrated', 'no port list for these types');
     return check('compatible', 'ports match');
   }
@@ -14962,21 +15080,210 @@ let up42MoonImg = null;
     return 'compatible';
   }
 
+  // Position of a range A against a range B (ports plan, step 4). Mirrors relation() in compatibility.py.
+  const COMPAT_RELATION_TEXT = {
+    below: 'entirely below', above: 'entirely above', overlaps_low: 'overlapping the low end of',
+    overlaps_high: 'overlapping the high end of', contains: 'wider than', inside: 'inside',
+  };
+
+  function compatRelation(a, b) {
+    if (a.hi < b.lo) return 'below';
+    if (a.lo > b.hi) return 'above';
+    if (a.lo <= b.lo && a.hi >= b.hi) return 'contains';
+    if (a.lo >= b.lo && a.hi <= b.hi) return 'inside';
+    return a.lo < b.lo ? 'overlaps_low' : 'overlaps_high';
+  }
+
+  function compatPortProperty(node, link, direction, prop, otherType) {
+    if (!node.ports?.length) return null;
+    const namedName = direction === 'out' ? link.source_port : link.destination_port;
+    const named = node.ports.filter(port => namedName && port.name === namedName);
+    let candidates = named;
+    if (!named.length) {
+      candidates = node.ports.filter(port => port.flow.toLowerCase() === String(link.flow).toLowerCase()
+        && port.directions.includes(direction));
+      const targeted = candidates.filter(port => port.to_type === otherType);
+      const untargeted = candidates.filter(port => !port.to_type);
+      candidates = targeted.length ? targeted : (untargeted.length ? untargeted : candidates);
+    }
+    for (const port of [...candidates].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+      const value = node.values?.[`${port.name}.${prop}`];
+      if (value) return {port: port.name, value};
+    }
+    return null;
+  }
+
+  // Shared properties of the link's flow (voltage...): the range the supplier's port gives must stay within
+  // the range the consumer's port accepts (decision of Dec 28, 2026: interface convention).
+  function compatPropertyChecks(nodes, link, flows = {}) {
+    const flowType = Object.entries(flows).find(([name]) => name.toLowerCase() === String(link.flow).toLowerCase())?.[1];
+    const source = nodes[link.source];
+    const sink = nodes[link.destination];
+    if (link.carrier || !flowType || !source || !sink) return [];
+    return Object.keys(flowType.properties || {}).sort().flatMap(prop => {
+      const supplied = compatPortProperty(source, link, 'out', prop, sink.type);
+      const needed = compatPortProperty(sink, link, 'in', prop, source.type);
+      if (!supplied || !needed) return [];
+      const unit = flowType.properties[prop].unit || '';
+      const position = compatRelation(supplied.value, needed.value);
+      let status;
+      let verdict;
+      if (needed.value.lo <= supplied.value.lo && supplied.value.hi <= needed.value.hi) {  // inside, or equal
+        [status, verdict] = ['compatible', 'the supply stays within the accepted range'];
+      } else if (position === 'below' || position === 'above') {
+        [status, verdict] = ['mismatch', `the ranges do not overlap (supply ${COMPAT_RELATION_TEXT[position]} the accepted range)`];
+      } else {
+        [status, verdict] = ['uncertain', `the supply may leave the accepted range (supply range `
+          + `${COMPAT_RELATION_TEXT[position]} the accepted range)`];
+      }
+      const reason = `${link.source}.${supplied.port} gives ${compatFmt(supplied.value, unit)}, ${link.destination}.`
+        + `${needed.port} accepts ${compatFmt(needed.value, unit)}: ${verdict}`;
+      return [{kind: 'property', flow: link.flow, links: [link.id], nodes: [link.source, link.destination], status,
+        title: `${link.flow} ${prop}: ${link.source} → ${link.destination}`, reason, supply: supplied.value,
+        need: needed.value, unit, notes: []}];
+    });
+  }
+
+  // In ports no link feeds (ports plan, step 6): flagged with the modules that could supply the flow.
+  // Mirrors _unconnected_checks in compatibility.py. Nothing is added to the network.
+  function compatUnconnectedChecks(network) {
+    const sameDirections = (port, wanted) => port.directions.length === wanted.length
+      && wanted.every(item => port.directions.includes(item));
+    const fed = new Set(network.links.map(link => `${link.destination}\u0000${String(link.flow).toLowerCase()}`));
+    const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+    const checks = [];
+    Object.keys(network.nodes).sort(byName).forEach(nodeId => {
+      const node = network.nodes[nodeId];
+      const needs = new Map();
+      (node.ports || []).forEach(port => {
+        if (sameDirections(port, ['in'])) needs.set(port.flow, [...(needs.get(port.flow) || []), port.name]);
+      });
+      [...needs.keys()].sort(byName).forEach(flow => {
+        if (fed.has(`${nodeId}\u0000${flow.toLowerCase()}`)) return;
+        const same = (other, wanted) => (other.ports || []).filter(q => q.flow.toLowerCase() === flow.toLowerCase()
+          && sameDirections(q, wanted));
+        const suppliers = Object.keys(network.nodes).filter(otherId => otherId !== nodeId
+          && same(network.nodes[otherId], ['out']).some(q => !q.to_type || q.to_type === node.type)).sort(byName);
+        const carriers = [...new Set(Object.values(network.nodes)
+          .filter(other => same(other, ['in', 'out']).length).map(other => other.type))].sort(byName);
+        let reason = `${nodeId} (${node.type}) has a ${flow} in port (${[...needs.get(flow)].sort(byName).join(', ')}) `
+          + `and no link brings ${flow} to it; `
+          + (suppliers.length ? `possible suppliers: ${suppliers.join(', ')}` : `no placed module supplies ${flow}`);
+        if (carriers.length) reason += ` (carried by ${carriers.join(', ')})`;
+        checks.push({kind: 'link', flow, links: [], nodes: [nodeId], status: 'unconnected',
+          title: `${flow} need: ${nodeId} is not connected`, reason, supply: null, need: null, unit: '',
+          notes: suppliers.map(id => `possible supplier: ${id}`)});
+      });
+    });
+    return checks;
+  }
+
   function compatMarginText(status, supply, need, unit) {
     if (status === 'insufficient') {
       const share = need.lo ? ` (${Math.round(supply.hi / need.lo * 100)}% of the need)` : '';
       return `short by ${compatNum(need.lo - supply.hi)} ${unit}${share}`;
     }
-    if (status === 'uncertain') return 'enough for part of the need range only';
+    if (status === 'uncertain') {
+      return `enough for part of the need range only (supply range ${COMPAT_RELATION_TEXT[compatRelation(supply, need)]} the need range)`;
+    }
     const share = need.hi ? `, ${(supply.lo / need.hi).toFixed(1)}× the need` : '';
     return `margin ${compatNum(supply.lo - need.hi)} ${unit}${share}`;
   }
 
-  function compatRateCheck(title, flow, links, nodes, supply, need, missing, notes, surplusRatio) {
+  // Units: mirrors S24/library/units.py. The table of atoms comes from the library index
+  // (compatibility.units, from clean_database/library/units.json). A unit that cannot be read
+  // only matches itself.
+  const COMPAT_UNIT_SUPERSCRIPTS = {'⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7',
+    '⁸': '8', '⁹': '9', '⁻': '-'};
+
+  function compatUnitDims(map) {
+    const out = {};
+    Object.entries(map || {}).forEach(([base, exp]) => { if (Number(exp)) out[base] = Number(exp); });
+    return out;
+  }
+
+  function compatUnitDimsKey(dims) {
+    return Object.keys(dims).sort().map(base => `${base}^${dims[base]}`).join(' ');
+  }
+
+  function compatParseUnit(source, units = {}) {
+    const atom = name => Object.prototype.hasOwnProperty.call(units, name)
+      ? {factor: Number(units[name][0]), dims: compatUnitDims(units[name][1])} : null;
+    const text = String(source ?? '').trim();
+    if (!text) return null;
+    const whole = atom(text);
+    if (whole) return whole;
+    const raw = [...text.matchAll(/\s*([/·*()]|\^-?\d+|[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+|[^/·*()^⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g)].map(m => m[1]);
+    if (raw.join('').replace(/ /g, '') !== text.replace(/ /g, '')) return null;
+    const tokens = raw.map(token => token.trim()).filter(Boolean);
+    let pos = 0;
+    const combine = (a, b, sign) => {
+      const dims = {...a.dims};
+      Object.entries(b.dims).forEach(([base, exp]) => { dims[base] = (dims[base] || 0) + sign * exp; });
+      return {factor: a.factor * b.factor ** sign, dims: compatUnitDims(dims)};
+    };
+    const power = (unit, exp) => ({factor: unit.factor ** exp,
+      dims: compatUnitDims(Object.fromEntries(Object.entries(unit.dims).map(([base, e]) => [base, e * exp])))});
+    function term() {
+      if (pos >= tokens.length) return null;
+      const token = tokens[pos++];
+      let unit;
+      if (token === '(') {
+        unit = expression();
+        if (!unit || tokens[pos] !== ')') return null;
+        pos++;
+      } else {
+        unit = atom(token);
+        if (!unit) return null;
+      }
+      if (pos < tokens.length && /^(\^-?\d+|[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/.test(tokens[pos])) {
+        const exp = Number(tokens[pos++].replace(/^\^/, '').replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => COMPAT_UNIT_SUPERSCRIPTS[c]));
+        if (!Number.isInteger(exp)) return null;
+        unit = power(unit, exp);
+      }
+      return unit;
+    }
+    function expression() {
+      let unit = term();
+      while (unit && pos < tokens.length && ['/', '·', '*'].includes(tokens[pos])) {
+        const sign = tokens[pos] === '/' ? -1 : 1;
+        pos++;
+        const right = term();
+        if (!right) return null;
+        unit = combine(unit, right, sign);
+      }
+      return unit;
+    }
+    const unit = expression();
+    return unit && pos === tokens.length ? unit : null;
+  }
+
+  // Multiply a value in `from` by this to get it in `to`; null when the units do not convert.
+  function compatUnitFactor(from, to, units = {}) {
+    if (String(from ?? '').trim() === String(to ?? '').trim()) return 1;
+    const a = compatParseUnit(from, units);
+    const b = compatParseUnit(to, units);
+    if (!a || !b || compatUnitDimsKey(a.dims) !== compatUnitDimsKey(b.dims)) return null;
+    return a.factor / b.factor;
+  }
+
+  function compatInUnit(rate, unit, units = {}) {
+    if (!rate) return null;
+    const k = compatUnitFactor(rate.unit, unit, units);
+    if (k === null) return null;
+    if (rate.unit === unit) return rate;
+    return {interval: {lo: rate.interval.lo * k, hi: rate.interval.hi * k}, unit, note: rate.note};
+  }
+
+  function compatRateCheck(title, flow, links, nodes, supply, need, missing, notes, surplusRatio, units = {}) {
     const base = {kind: 'rate', flow, links, nodes, title, supply: null, need: null, unit: ''};
     if (!supply || !need) return {...base, status: 'unrated', reason: missing.join('; ') || 'no rate', notes};
-    if (supply.unit !== need.unit) {
+    if (!compatInUnit(need, supply.unit, units)) {
       return {...base, status: 'unrated', reason: `units differ: ${supply.unit} against ${need.unit}`, notes};
+    }
+    if (need.unit !== supply.unit) {
+      notes = [...notes, `need converted from ${compatFmt(need.interval, need.unit)}`];
+      need = compatInUnit(need, supply.unit, units);
     }
     const status = compatCompare(supply.interval, need.interval, surplusRatio);
     const reason = `supply ${compatFmt(supply.interval, supply.unit)} against need ${compatFmt(need.interval, need.unit)}: `
@@ -14985,12 +15292,15 @@ let up42MoonImg = null;
     return {...base, status, reason, supply: supply.interval, need: need.interval, unit: supply.unit, notes: allNotes};
   }
 
-  function compatSumRates(rates) {
-    if (!rates.length || new Set(rates.map(rate => rate.unit)).size !== 1) return null;
-    const interval = rates.reduce((total, rate) => ({lo: total.lo + rate.interval.lo, hi: total.hi + rate.interval.hi}),
+  function compatSumRates(rates, units = {}) {
+    if (!rates.length) return null;
+    const unit = rates[0].unit;
+    const converted = rates.map(rate => compatInUnit(rate, unit, units));
+    if (converted.some(rate => !rate)) return null;
+    const interval = converted.reduce((total, rate) => ({lo: total.lo + rate.interval.lo, hi: total.hi + rate.interval.hi}),
       {lo: 0, hi: 0});
     const note = [...new Set(rates.map(rate => rate.note).filter(Boolean))].sort().join('; ');
-    return {interval, unit: rates[0].unit, note};
+    return {interval, unit, note};
   }
 
   // Direct links of one flow grouped by connected sources and destinations.
@@ -15014,9 +15324,11 @@ let up42MoonImg = null;
     return [...groups.values()];
   }
 
-  function compatCheckNetwork(network, rules, surplusRatio = 2) {
+  function compatCheckNetwork(network, rules, surplusRatio = 2, units = {}, flows = {}) {
     const nodes = network.nodes;
     const checks = network.links.map(link => compatPortCheck(nodes, link));
+    network.links.forEach(link => checks.push(...compatPropertyChecks(nodes, link, flows)));
+    checks.push(...compatUnconnectedChecks(network));
     const direct = network.links.filter(link => !link.carrier);
     [...new Set(direct.map(link => link.flow))].sort().forEach(flow => {
       compatSharedGroups(direct.filter(link => link.flow === flow)).forEach(group => {
@@ -15027,18 +15339,18 @@ let up42MoonImg = null;
         const counted = [];
         let missing = [];
         sources.forEach(id => {
-          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'supplies');
+          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'supplies', {}, flows);
           if (rate) supplies.push(rate); else missing.push(why);
         });
         sinks.forEach(id => {
-          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'needs');
+          const {rate, why} = compatComputeRate(rules, nodes[id], flow, 'needs', {}, flows);
           if (rate) { needs.push(rate); counted.push(id); } else missing.push(why);
         });
         missing = [...new Set(missing)];
         const title = `${flow} supply: ${sources.join(', ')} → ${sinks.length} module(s)`;
         const check = compatRateCheck(title, flow, group.map(link => link.id), [...sources, ...sinks],
-          supplies.length === sources.length ? compatSumRates(supplies) : null, compatSumRates(needs), missing,
-          [`needs counted: ${counted.join(', ') || 'none'}`], surplusRatio);
+          supplies.length === sources.length ? compatSumRates(supplies, units) : null, compatSumRates(needs, units),
+          missing, [`needs counted: ${counted.join(', ') || 'none'}`], surplusRatio, units);
         const unratedSinks = sinks.length - counted.length;
         if (unratedSinks && (check.status === 'compatible' || check.status === 'surplus')) {
           check.status = 'uncertain';
@@ -15047,31 +15359,72 @@ let up42MoonImg = null;
         checks.push(check);
       });
     });
-    network.links.forEach(link => {
-      if (!link.carrier || !nodes[link.carrier]) return;
+    // Rover routes: supplies are capped by what their module receives (limited_by, ports plan
+    // step 5), so shortages propagate down the routes. Mirrors _supplied / _received in Python.
+    const routes = network.links.filter(link => link.carrier && nodes[link.carrier]);
+    const carriedOf = link => {
+      const extra = link.distance_km ? {distance_km: link.distance_km} : {};
+      const result = compatComputeRate(rules, nodes[link.carrier], link.flow, 'carries', extra, flows);
+      if (!result.rate && !link.distance_km) return {rate: null, why: `route ${link.id} has no distance`};
+      return result;
+    };
+    const arrivingOf = (carried, produced) => {
+      const producedHere = carried ? compatInUnit(produced, carried.unit, units) : null;
+      if (!producedHere) return carried;
+      return {interval: {lo: Math.min(carried.interval.lo, producedHere.interval.lo),
+        hi: Math.min(carried.interval.hi, producedHere.interval.hi)}, unit: carried.unit, note: carried.note};
+    };
+    let suppliedOf;
+    const receivedOf = (nodeId, flow, stack) => {
+      const incoming = routes.filter(link => link.destination === nodeId
+        && String(link.flow).toLowerCase() === String(flow).toLowerCase());
+      const rates = [];
+      for (const link of incoming) {
+        const carried = carriedOf(link).rate;
+        if (!carried) return null;
+        const produced = nodes[link.source] ? suppliedOf(link.source, link.flow, stack).rate : null;
+        rates.push(arrivingOf(carried, produced));
+      }
+      return rates.length ? compatSumRates(rates, units) : null;
+    };
+    suppliedOf = (nodeId, flow, stack = []) => {
+      const node = nodes[nodeId];
+      const result = compatComputeRate(rules, node, flow, 'supplies', {}, flows);
+      const rule = compatRule(rules, node.type, flow, 'supplies') || {};
+      const limit = rule.limited_by;
+      const key = `${nodeId}\u0000${String(flow).toLowerCase()}`;
+      if (!result.rate || !limit || stack.includes(key)) return result;
+      const got = receivedOf(nodeId, limit.flow, [...stack, key]);
+      if (!got) return result;
+      const values = {};
+      Object.entries(rule.defaults || {}).forEach(([name, value]) => { values[name] = {lo: value, hi: value}; });
+      Object.assign(values, node.values, {received: got.interval});
+      let cap;
+      try { cap = compatEvaluateInterval(limit.value, values); } catch (error) { return result; }
+      const rate = result.rate;
+      const capped = {lo: Math.min(rate.interval.lo, cap.lo), hi: Math.min(rate.interval.hi, cap.hi)};
+      if (capped.lo === rate.interval.lo && capped.hi === rate.interval.hi) return result;
+      const note = `limited by the ${limit.flow} received (${compatFmt(got.interval, got.unit)}): `
+        + `${compatFmt(capped, rate.unit)} instead of ${compatFmt(rate.interval, rate.unit)}`;
+      return {rate: {interval: capped, unit: rate.unit, note: [rate.note, note].filter(Boolean).join('; ')}, why: result.why};
+    };
+    routes.forEach(link => {
       const source = nodes[link.source];
-      const rover = nodes[link.carrier];
       const sink = nodes[link.destination];
       const involved = [link.source, link.carrier, link.destination].filter(id => nodes[id]);
-      const extra = link.distance_km ? {distance_km: link.distance_km} : {};
-      let {rate: carried, why: whyCarry} = compatComputeRate(rules, rover, link.flow, 'carries', extra);
-      if (!carried && !link.distance_km) whyCarry = `route ${link.id} has no distance`;
-      const produced = source ? compatComputeRate(rules, source, link.flow, 'supplies') : {rate: null, why: ''};
-      const needed = sink ? compatComputeRate(rules, sink, link.flow, 'needs') : {rate: null, why: ''};
+      const {rate: carried, why: whyCarry} = carriedOf(link);
+      const produced = source ? suppliedOf(link.source, link.flow) : {rate: null, why: ''};
+      const needed = sink ? compatComputeRate(rules, sink, link.flow, 'needs', {}, flows) : {rate: null, why: ''};
       const note = link.distance_km ? [`${link.distance_km} km one way`] : [];
       if (produced.rate) {
         checks.push(compatRateCheck(`${link.flow} transport: ${link.carrier} keeps up with ${link.source}`, link.flow,
-          [link.id], involved, carried, produced.rate, carried ? [] : [whyCarry], note, surplusRatio));
+          [link.id], involved, carried, produced.rate, carried ? [] : [whyCarry], note, surplusRatio, units));
       }
       if (needed.rate || !produced.rate) {
-        let arriving = carried;
-        if (carried && produced.rate && produced.rate.unit === carried.unit) {
-          arriving = {interval: {lo: Math.min(carried.interval.lo, produced.rate.interval.lo),
-            hi: Math.min(carried.interval.hi, produced.rate.interval.hi)}, unit: carried.unit, note: carried.note};
-        }
+        const arriving = arrivingOf(carried, produced.rate);
         const missing = [carried ? '' : whyCarry, needed.rate ? '' : needed.why].filter(Boolean);
         checks.push(compatRateCheck(`${link.flow} delivery: ${link.carrier} feeds ${link.destination}`, link.flow,
-          [link.id], involved, arriving, needed.rate, missing, note, surplusRatio));
+          [link.id], involved, arriving, needed.rate, missing, note, surplusRatio, units));
       }
     });
     const status = checks.reduce((worst, check) =>
@@ -15083,7 +15436,7 @@ let up42MoonImg = null;
   function compatModelValues(entry) {
     const values = {};
     Object.entries(entry?.values || {}).forEach(([name, item]) => {
-      if (name.includes('.')) return;
+      if (name.includes('.') && item?.category !== 'ports_flows') return;  // port values: <Port>.rate
       if (item?.value_min != null && item?.value_max != null) {
         values[name] = {lo: Number(item.value_min), hi: Number(item.value_max)};
       } else if (typeof item?.value === 'number' && Number.isFinite(item.value)) {
@@ -15113,7 +15466,7 @@ let up42MoonImg = null;
     instanceTypes.forEach((type, id) => {
       const part = parts?.[type] || {};
       const ports = (part.ports || []).length
-        ? part.ports.map(port => compatParsePort(port.name)).filter(Boolean)
+        ? part.ports.map(port => compatParsePort(port.name, port.direction, port.flow || '')).filter(Boolean)
         : (schemaPorts?.[type] || []).map(port => ({...port}));
       const model = models?.[type];
       nodes[id] = {id, type, values: {...(model?.values || {})}, ref: model?.ref || '', ports};
@@ -15128,12 +15481,14 @@ let up42MoonImg = null;
       if (isOut(ends[1][0]) && !isOut(ends[0][0])) ends = [ends[1], ends[0]];
       const id = String(item.id || `interface_${index + 1}`);
       ends[0][1].forEach(src => ends[1][1].forEach(dst => {
-        links.push({id, flow: String(item.flow || ''), source: String(src), destination: String(dst), carrier: '', distance_km: null});
+        links.push({id, flow: String(item.flow || ''), source: String(src), destination: String(dst), carrier: '', distance_km: null,
+          source_port: String(ends[0][0] || ''), destination_port: String(ends[1][0] || '')});
       }));
     });
     routes.forEach((route, index) => {
       links.push({id: String(route.id || `route_${index + 1}`), flow: String(route.flow || ''), source: String(route.from),
-        destination: String(route.to), carrier: String(route.rover_id || ''), distance_km: Number(route.distance_km) || null});
+        destination: String(route.to), carrier: String(route.rover_id || ''), distance_km: Number(route.distance_km) || null,
+        source_port: '', destination_port: ''});
     });
     return {nodes, links};
   }
@@ -15184,9 +15539,11 @@ let up42MoonImg = null;
   // DES runs them. Requirements come from clean_database/json/<scenario>/requirements.json,
   // written by Run Graph (S24/sysml/requirements.py). Run DES checks the same again
   // (check_before_run in S24/library/scenario_overrides.py).
-  const COMPAT_BLOCKING = new Set(['missing_port']);
+  const COMPAT_BLOCKING = new Set(['missing_port', 'mismatch']);
   const COMPAT_STYLE = {
     missing_port: {color: '#ff7a8a', label: 'Blocks Run DES'},
+    mismatch: {color: '#ff7a8a', label: 'Incompatible: blocks Run DES'},
+    unconnected: {color: '#ffd166', label: 'Not connected'},
     insufficient: {color: '#ff7a8a', label: 'Short of the need'},
     uncertain: {color: '#ffd166', label: 'Uncertain'},
     unrated: {color: 'var(--text3)', label: 'Not rated'},
@@ -15251,7 +15608,7 @@ let up42MoonImg = null;
         })),
       };
       const network = compatBuildNetwork(logic, models, sysmlModuleCatalog?.parts || {}, data.ports || {});
-      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2), network};
+      return {...compatCheckNetwork(network, data.rules || {}, data.surplus_ratio || 2, data.units || {}, data.flows || {}), network};
     } catch (error) {
       console.warn('[COMPAT] Compatibility check failed.', error);
       return null;
@@ -15403,7 +15760,7 @@ let up42MoonImg = null;
       const selected = getSelectedLibraryModel(moduleType);
       if (!selected) {
         return [getLibraryModelsForType(moduleType).length
-          ? `${moduleType}: choose a library model.`
+          ? `${moduleType}: choose a library model (4. Urban Planning, Step 4.2, Phase 0).`
           : `${moduleType}: no library model of this type yet. Submit one to the library.`];
       }
       const values = selected.entry?.values || {};
@@ -15442,6 +15799,52 @@ let up42MoonImg = null;
 
   function shortProviderName(provider) {
     return String(provider || '').replace(/\s*\(.*\)\s*$/, '');
+  }
+
+  // Section 2 cards show the chosen model read-only; the choice is made in 4.2, Phase 0.
+  function renderLibraryModelSummary(moduleType) {
+    const go = `<button type="button" class="sys-library__go" onclick="event.stopPropagation();openModelSelectionPhase()">choose in 4.2</button>`;
+    if (libraryIndexStatus === 'idle' || libraryIndexStatus === 'loading') return 'Model: library loading…';
+    const selected = getSelectedLibraryModel(moduleType);
+    if (selected) {
+      return `<span data-library-model-summary="${escapeHtml(moduleType)}">Model: <b style="color:var(--text2);">${escapeHtml(selected.model.model_name)}</b> · ${escapeHtml(shortProviderName(selected.model.provider))} · ${escapeHtml(selected.entry.version)} · ${go}</span>`;
+    }
+    const count = getLibraryModelsForType(moduleType).length;
+    return count
+      ? `<span data-library-model-summary="${escapeHtml(moduleType)}" style="color:#ffd166;">Model: none chosen (${count} in the library) · ${go}</span>`
+      : `<span data-library-model-summary="${escapeHtml(moduleType)}" style="color:#ff7a8a;">Model: no ${escapeHtml(moduleType)} model in the library yet</span>`;
+  }
+
+  // 4.2 Phase 0: one card per active module type, with the library model picker and its checks.
+  function renderLibraryModelSelectionPanel() {
+    const grid = document.getElementById('up42ModelGrid');
+    if (!grid) return;
+    const active = (typeof systems !== 'undefined' ? systems : []).filter(sys => sys.active);
+    const countEl = document.getElementById('up42ModelCount');
+    const chosen = active.filter(sys => getSelectedLibraryModel(sys.id)).length;
+    if (countEl) countEl.innerHTML = active.length ? `<b>${chosen}</b> / ${active.length} modules with a model` : '';
+    if (!active.length) {
+      grid.innerHTML = '<div class="model-select__empty">Run Graph and activate modules in 2. Network Activation first.</div>';
+      return;
+    }
+    grid.innerHTML = active.map(sys => {
+      const moduleClass = typeof getModuleClass === 'function' ? getModuleClass(sys.id) : '';
+      const color = typeof moduleClassStyle === 'function' ? moduleClassStyle(moduleClass).color : 'var(--accent)';
+      const icon = typeof moduleClassIconSvg === 'function' ? moduleClassIconSvg(moduleClass) : '';
+      const done = !!getSelectedLibraryModel(sys.id);
+      return `<div class="model-card${done ? ' is-chosen' : ''}" data-model-card="${escapeHtml(sys.id)}" style="--cls:${color};">
+          <div class="model-card__head"><span class="model-card__icon">${icon}</span>
+            <div><div class="model-card__name">${escapeHtml(sys.name)}</div><div class="model-card__meta">${escapeHtml(moduleClass)}</div></div>
+            <span class="model-card__state">${done ? 'Model chosen' : 'Choose a model'}</span></div>
+          ${renderLibraryModelPicker(sys.id)}
+        </div>`;
+    }).join('');
+  }
+
+  function openModelSelectionPhase() {
+    if (typeof showUpTab === 'function') showUpTab(2);
+    if (typeof setPlacementPhase === 'function') setPlacementPhase('models');
+    document.getElementById('urban-planning')?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
   function renderLibraryModelPicker(moduleType) {
@@ -15500,6 +15903,7 @@ let up42MoonImg = null;
     if (typeof renderSystems === 'function' && document.getElementById('systemGrid')) renderSystems();
     if (typeof syncDesPowerDefaultsFromSysML === 'function') syncDesPowerDefaultsFromSysML();
     if (typeof renderScenarioValidation === 'function') renderScenarioValidation();
+    if (typeof renderLibraryBrowser === 'function') renderLibraryBrowser();
   }
 
   // Library models chosen in the page for the modules of this run: {moduleType: "model_id@vN"}.
@@ -18670,4 +19074,436 @@ window.addEventListener('load', () => {
   .radar-table td { font-family: var(--mono); color: var(--text); }
   @media (max-width: 760px) { .radar-table { font-size: 9px; } .radar-table th, .radar-table td { padding: 4px 5px; } }
 </style>
+<!-- Library browser: read-only tree of the model library, opened by "Library" in the top bar -->
+<style>
+  body > header.topbar .nav .nav-library {
+    display: inline-flex; align-items: center; gap: 8px; margin-left: 4px;
+    padding: 10px 16px 10px 12px; border-radius: 11px; cursor: pointer;
+    border: 1px solid rgba(255, 213, 74, 0.35); background: rgba(255, 213, 74, 0.06);
+    font-family: var(--sans); font-size: 15px; font-weight: 500; white-space: nowrap;
+    color: rgba(233, 242, 255, 0.82); transition: color 160ms ease, background 160ms ease;
+  }
+  body > header.topbar .nav .nav-library:hover { color: #fff; background: rgba(255, 213, 74, 0.14); }
+  body > header.topbar .nav .nav-library svg { width: 16px; height: 16px; color: var(--team-gold); }
+  @media (max-width: 1399px) { body > header.topbar .nav .nav-library { padding: 9px 12px 9px 10px; font-size: 14px; } }
+
+  html.lib-browser-open { overflow: hidden; }
+  .lib-browser[hidden] { display: none !important; }
+  .lib-browser { position: fixed; inset: 0; z-index: 9000; font-family: var(--mono); }
+  .lib-browser__backdrop { position: absolute; inset: 0; background: rgba(2, 6, 12, 0.6); backdrop-filter: blur(2px); }
+  .lib-browser__panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(1040px, 96vw);
+    display: flex; flex-direction: column; color: var(--text);
+    background: var(--panel-2, #0c1a2d); border-left: 1px solid rgba(160, 204, 255, 0.18);
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.45);
+  }
+  .lib-browser__head {
+    display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(160, 204, 255, 0.12);
+  }
+  .lib-browser__kicker { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--team-gold); }
+  .lib-browser__title { margin: 2px 0 4px; font-family: var(--sans); font-size: 22px; font-weight: 700; color: #fff; }
+  .lib-browser__summary { font-size: 11px; color: var(--text3); }
+  .lib-browser__actions { margin-left: auto; display: flex; gap: 8px; }
+  .lib-browser__btn {
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 11px;
+    color: var(--text2); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(160, 204, 255, 0.22);
+  }
+  .lib-browser__btn:hover { color: #fff; border-color: var(--accent); }
+  .lib-browser__body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+  .lib-browser__tree, .lib-browser__detail { scrollbar-width: thin; scrollbar-color: rgba(160, 204, 255, 0.3) transparent; }
+  .lib-browser__tree { overflow: auto; padding: 14px 12px 24px 16px; }
+  .lib-browser__detail { overflow: auto; padding: 16px 18px; border-left: 1px solid rgba(160, 204, 255, 0.12); background: rgba(0, 0, 0, 0.16); }
+  @media (max-width: 820px) {
+    .lib-browser__body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .lib-browser__detail { border-left: 0; border-top: 1px solid rgba(160, 204, 255, 0.12); max-height: 45vh; }
+  }
+
+  .lib-tree, .lib-tree ul { list-style: none; margin: 0; padding: 0; }
+  .lib-tree ul { margin-left: 13px; padding-left: 12px; border-left: 1px solid rgba(255, 213, 74, 0.28); }
+  .lib-tree li { margin: 3px 0; }
+  .lib-node {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; border-radius: 8px;
+    cursor: pointer; text-align: left; font: inherit; font-size: 11.5px; color: var(--text);
+    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(160, 204, 255, 0.1);
+  }
+  .lib-node:hover { border-color: rgba(160, 204, 255, 0.35); }
+  .lib-node.is-open { background: rgba(62, 104, 190, 0.22); border-color: rgba(120, 160, 240, 0.35); }
+  .lib-node__toggle {
+    flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+    font-size: 12px; line-height: 1; color: var(--team-gold); border: 1px solid rgba(255, 213, 74, 0.6);
+  }
+  .lib-node__label { font-weight: 600; color: #fff; }
+  .lib-node__meta { color: var(--text3); font-size: 10.5px; }
+  .lib-node__count { margin-left: auto; color: var(--text3); font-size: 10px; }
+  .lib-node select {
+    margin-left: auto; font: inherit; font-size: 10.5px; padding: 2px 4px; border-radius: 6px;
+    color: var(--text); background: #0a1524; border: 1px solid rgba(160, 204, 255, 0.3);
+  }
+  .lib-node__tag { font-size: 9.5px; padding: 1px 6px; border-radius: 999px; color: var(--team-gold); border: 1px solid rgba(255, 213, 74, 0.4); }
+  .lib-attr {
+    display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; text-align: left; font: inherit; font-size: 11px; color: var(--text2);
+    background: transparent; border: 1px solid transparent;
+  }
+  .lib-attr:hover { background: rgba(255, 255, 255, 0.05); }
+  .lib-attr.is-selected { background: rgba(255, 213, 74, 0.1); border-color: rgba(255, 213, 74, 0.45); color: #fff; }
+  .lib-attr__value { margin-left: auto; color: var(--text3); white-space: nowrap; }
+  .lib-empty { padding: 5px 9px; font-size: 10.5px; color: var(--text3); font-style: italic; }
+
+  .lib-detail__empty { font-size: 11px; line-height: 1.6; color: var(--text3); }
+  .lib-detail__path { font-size: 10px; color: var(--text3); margin-bottom: 4px; overflow-wrap: anywhere; }
+  .lib-detail__name { font-size: 15px; font-weight: 700; color: #fff; overflow-wrap: anywhere; margin-bottom: 12px; }
+  .lib-detail__grid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 10px; font-size: 11px; }
+  .lib-detail__grid dt { color: var(--text3); }
+  .lib-detail__grid dd { margin: 0; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; }
+  .lib-status { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; border: 1px solid currentColor; }
+  .lib-flag { color: #ffd166; }
+
+  /* 4.2 Phase 0: model selection cards; the map workspace is parked behind, hidden but laid out */
+  #up42Workspace.is-parked { visibility: hidden; pointer-events: none; position: absolute; left: 0; right: 0; top: 0; }
+  .model-select { min-height: 560px; }
+  .model-select__head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+  .model-select__title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .model-select__hint { font-size: 10.5px; line-height: 1.55; color: var(--text3); max-width: 90ch; }
+  .model-select__count { margin-left: auto; white-space: nowrap; font-size: 11px; color: var(--text3); }
+  .model-select__count b { color: var(--text); }
+  .model-select__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
+  .model-select__empty { padding: 30px; text-align: center; font-size: 11px; color: var(--text3); border: 1px dashed var(--border2); border-radius: 12px; }
+  .model-card {
+    min-width: 0; padding: 12px 14px; border-radius: 12px; overflow-wrap: anywhere;
+    background: var(--panel, rgba(9, 20, 36, 0.86)); border: 1px solid color-mix(in srgb, var(--cls) 35%, transparent);
+    border-left: 3px solid var(--cls);
+  }
+  .model-card__head { display: flex; align-items: center; gap: 10px; }
+  .model-card__icon { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--cls); background: color-mix(in srgb, var(--cls) 14%, transparent); }
+  .model-card__icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .model-card > :not(.model-card__head) { font-size: 9.5px; line-height: 1.45; color: var(--text3); }
+  .model-card__head { margin-bottom: 2px; }
+  .model-card__name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .model-card__meta { font-size: 10px; color: var(--text3); }
+  .model-card__state { margin-left: auto; font-size: 9.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.45); }
+  .model-card.is-chosen .model-card__state { color: #7ee0b1; border-color: rgba(126, 224, 177, 0.45); }
+  .sys-library__go {
+    padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--accent, #00d4ff);
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+</style>
+<div class="lib-browser" id="libraryBrowser" hidden role="dialog" aria-modal="true" aria-labelledby="libraryBrowserTitle">
+  <div class="lib-browser__backdrop" data-lib-close></div>
+  <aside class="lib-browser__panel">
+    <header class="lib-browser__head">
+      <div>
+        <div class="lib-browser__kicker">Read-only view</div>
+        <h2 class="lib-browser__title" id="libraryBrowserTitle">Model library</h2>
+        <div class="lib-browser__summary" id="libraryBrowserSummary"></div>
+      </div>
+      <div class="lib-browser__actions">
+        <button type="button" class="lib-browser__btn" id="libraryBrowserReload">Reload</button>
+        <button type="button" class="lib-browser__btn" data-lib-close aria-label="Close the library">Close ✕</button>
+      </div>
+    </header>
+    <div class="lib-browser__body">
+      <div class="lib-browser__tree" id="libraryBrowserTree"></div>
+      <div class="lib-browser__detail" id="libraryBrowserDetail"></div>
+    </div>
+  </aside>
+</div>
+<!-- /Library browser markup -->
+<script>
+  // ── Library browser ──
+  // Read-only tree of clean_database/library (diagram "Model library"):
+  // Modules → module type → model (provider, version) → category → attribute.
+  // The tree comes from library/index.json, the index the page already loads for model choice
+  // (libraryIndex); a new submission appears with the next index load. Description, status and
+  // provenance are not in the index: they are read from modules/<id>/versions/<v>/<category>.json
+  // when a category is opened, through the same GitHub reader, then the file next to the page.
+  const LIBRARY_BROWSER_ROOT = 'clean_database/library/modules';
+  const LIBRARY_BROWSER_CATEGORIES = [
+    ['performances', 'Performances'],
+    ['cad_part', 'CAD / Part'],
+    ['ports_flows', 'Ports / Flows'],
+    ['requirements', 'Requirements'],
+  ];
+  const LIBRARY_BROWSER_STATUS = {
+    to_provide: ['To provide', '#9ad7ff'],
+    auto_cad: ['Auto (CAD)', '#7ee0b1'],
+    counter: ['Counter', '#c7b8ff'],
+    computed: ['Computed', '#c7b8ff'],
+    placement: ['Placement', '#ffb3c7'],
+    physical_constant: ['Physical constant', '#d4dae8'],
+    reference: ['Reference', '#d4dae8'],
+    port: ['Port', '#ffd54a'],
+    requirement: ['Requirement', '#ffd166'],
+  };
+  const libraryBrowserState = {open: new Set(['root']), versions: {}, selected: null, files: {}};
+
+  function libraryBrowserFormat(value) {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return String(value ?? '—');
+    if (value !== 0 && Math.abs(value) < 1e-3) return value.toExponential(3).replace(/\.?0+e/, 'e');
+    return String(Number(value.toPrecision(6)));
+  }
+
+  function libraryBrowserValueText(item) {
+    if (!item) return '—';
+    const unit = item.unit && item.unit !== '—' ? ` ${item.unit}` : '';
+    if ((item.value === null || item.value === undefined) && (item.value_min != null || item.value_max != null)) {
+      return `${libraryBrowserFormat(item.value_min)} – ${libraryBrowserFormat(item.value_max)}${unit}`;
+    }
+    return `${libraryBrowserFormat(item.value)}${unit}`;
+  }
+
+  function libraryBrowserModels() {
+    return (typeof libraryIndex !== 'undefined' && libraryIndex?.models) || [];
+  }
+
+  function libraryBrowserVersion(model) {
+    const versions = model.versions || [];
+    const wanted = libraryBrowserState.versions[model.model_id] || model.latest_version;
+    return versions.find(entry => entry.version === wanted) || versions[versions.length - 1] || null;
+  }
+
+  function libraryBrowserFilePath(modelId, version, category) {
+    return `${LIBRARY_BROWSER_ROOT}/${modelId}/versions/${version}/${category}.json`;
+  }
+
+  // Description, status and provenance of one category file, read once and kept.
+  async function loadLibraryBrowserFile(path) {
+    const files = libraryBrowserState.files;
+    if (files[path]) return files[path];
+    files[path] = {status: 'loading', values: {}};
+    let data = null;
+    try {
+      if (typeof getGithubContent === 'function') {
+        const meta = await getGithubContent(path);
+        if (meta?.content) data = JSON.parse(githubContentToText(meta));
+      }
+    } catch (error) {
+      console.warn('[LIBRARY BROWSER] GitHub read failed; trying the local file.', path, error);
+    }
+    if (!data) {
+      try {
+        const response = await fetch(`${path}?ts=${Date.now()}`, {cache: 'no-store'});
+        if (response.ok) data = await response.json();
+      } catch (error) {
+        console.warn('[LIBRARY BROWSER] File unavailable.', path, error);
+      }
+    }
+    const values = {};
+    (data?.values || []).forEach(item => { if (item?.name) values[item.name] = item; });
+    files[path] = {status: data ? 'ready' : 'error', values};
+    renderLibraryBrowser();
+    return files[path];
+  }
+
+  function libraryBrowserNode(key, label, {meta = '', count = '', extra = '', depth = 0} = {}) {
+    const open = libraryBrowserState.open.has(key);
+    return `<button type="button" class="lib-node${open ? ' is-open' : ''}" data-lib-node="${escapeHtml(key)}"
+      aria-expanded="${open}" style="--depth:${depth}"><span class="lib-node__toggle" aria-hidden="true">${open ? '−' : '+'}</span>
+      <span class="lib-node__label">${escapeHtml(label)}</span>${meta ? `<span class="lib-node__meta">${escapeHtml(meta)}</span>` : ''}
+      ${extra}${count !== '' ? `<span class="lib-node__count">${escapeHtml(count)}</span>` : ''}</button>`;
+  }
+
+  function libraryBrowserCategoryHtml(model, entry, category, title) {
+    const key = `cat:${model.model_id}@${entry.version}:${category}`;
+    const names = Object.keys(entry.values || {}).filter(name => entry.values[name]?.category === category);
+    const open = libraryBrowserState.open.has(key);
+    let children = '';
+    if (open) {
+      if (!names.length) {
+        children = '<li class="lib-empty">No values stored for this model yet.</li>';
+      } else {
+        const selected = libraryBrowserState.selected;
+        children = names.map(name => {
+          const isSelected = selected && selected.modelId === model.model_id && selected.version === entry.version
+            && selected.category === category && selected.name === name;
+          return `<li><button type="button" class="lib-attr${isSelected ? ' is-selected' : ''}"
+            data-lib-attr="${escapeHtml(JSON.stringify({modelId: model.model_id, version: entry.version, category, name}))}">
+            <span>${escapeHtml(name)}</span><span class="lib-attr__value">${escapeHtml(libraryBrowserValueText(entry.values[name]))}</span>
+          </button></li>`;
+        }).join('');
+      }
+    }
+    return `<li data-lib-category="${escapeHtml(category)}">${libraryBrowserNode(key, title, {count: names.length ? String(names.length) : '—'})}
+      ${open ? `<ul>${children}</ul>` : ''}</li>`;
+  }
+
+  function libraryBrowserModelHtml(model) {
+    const key = `model:${model.model_id}`;
+    const entry = libraryBrowserVersion(model);
+    const versions = model.versions || [];
+    const versionHtml = versions.length > 1
+      ? `<select data-lib-version="${escapeHtml(model.model_id)}" aria-label="Version of ${escapeHtml(model.model_name || model.model_id)}">${versions.map(item =>
+          `<option value="${escapeHtml(item.version)}"${item.version === entry?.version ? ' selected' : ''}>${escapeHtml(item.version)}${item.version === model.latest_version ? ' (latest)' : ''}</option>`).join('')}</select>`
+      : `<span class="lib-node__tag" style="margin-left:auto">${escapeHtml(entry?.version || '—')}</span>`;
+    const open = libraryBrowserState.open.has(key);
+    const categories = open && entry
+      ? `<ul>${LIBRARY_BROWSER_CATEGORIES.map(([category, title]) => libraryBrowserCategoryHtml(model, entry, category, title)).join('')}</ul>`
+      : '';
+    return `<li data-lib-model="${escapeHtml(model.model_id)}">${libraryBrowserNode(key, model.model_name || model.model_id,
+      {meta: model.provider || 'Provider not given', extra: versionHtml})}${categories}</li>`;
+  }
+
+  function libraryBrowserDetailHtml() {
+    const selected = libraryBrowserState.selected;
+    const model = selected && libraryBrowserModels().find(item => item.model_id === selected.modelId);
+    const entry = model && (model.versions || []).find(item => item.version === selected.version);
+    const item = entry?.values?.[selected?.name];
+    if (!item) {
+      return `<div class="lib-detail__empty">Open a module type, a model and a category, then click an attribute to see
+        its name, unit, value, description, status and source.<br><br>The library is additive: a new version never
+        replaces an old one, and each model keeps its provider.</div>`;
+    }
+    const path = libraryBrowserFilePath(selected.modelId, selected.version, selected.category);
+    const file = libraryBrowserState.files[path];
+    const stored = file?.values?.[selected.name];
+    const pending = !file || file.status === 'loading';
+    const missing = '<span class="lib-detail__empty">Not given</span>';
+    const description = stored?.description ? escapeHtml(stored.description)
+      : pending ? '<span class="lib-detail__empty">Loading…</span>' : missing;
+    const statusInfo = stored?.status ? (LIBRARY_BROWSER_STATUS[stored.status] || [stored.status, '#d4dae8']) : null;
+    const status = statusInfo
+      ? `<span class="lib-status" style="color:${statusInfo[1]}">${escapeHtml(statusInfo[0])}</span>`
+      : pending ? '<span class="lib-detail__empty">Loading…</span>' : missing;
+    const provenance = stored?.provenance;
+    const source = provenance
+      ? [provenance.kind, provenance.source_file, provenance.source_field && provenance.source_field !== selected.name ? `field ${provenance.source_field}` : '',
+         provenance.recorded_at].filter(Boolean).map(escapeHtml).join(' · ')
+      : (pending ? '<span class="lib-detail__empty">Loading…</span>' : missing);
+    const flags = (stored?.flags || []).map(flag => `<div class="lib-flag">${escapeHtml(typeof flag === 'string' ? flag : flag.message || JSON.stringify(flag))}</div>`).join('');
+    const categoryTitle = (LIBRARY_BROWSER_CATEGORIES.find(([key]) => key === selected.category) || [0, selected.category])[1];
+    return `<div class="lib-detail__path">${escapeHtml(model.module_type)} › ${escapeHtml(model.model_name || model.model_id)} › ${escapeHtml(categoryTitle)}</div>
+      <div class="lib-detail__name">${escapeHtml(selected.name)}</div>
+      <dl class="lib-detail__grid" data-lib-detail="${escapeHtml(selected.name)}">
+        <dt>Name</dt><dd>${escapeHtml(selected.name)}</dd>
+        <dt>Unit</dt><dd>${escapeHtml(item.unit || '—')}</dd>
+        <dt>Value</dt><dd>${escapeHtml(libraryBrowserValueText(item))}</dd>
+        <dt>Description</dt><dd>${description}</dd>
+        <dt>Status</dt><dd>${status}</dd>
+        <dt>Source</dt><dd>${source}</dd>
+        <dt>Model</dt><dd>${escapeHtml(model.model_id)}@${escapeHtml(entry.version)}</dd>
+        <dt>Provider</dt><dd>${escapeHtml(model.provider || 'Not given')}</dd>
+        <dt>Version</dt><dd>${escapeHtml(entry.version)}${entry.version === model.latest_version ? ' (latest)' : ''}${entry.created_at ? ` · ${escapeHtml(entry.created_at)}` : ''}</dd>
+        ${flags ? `<dt>Flags</dt><dd>${flags}</dd>` : ''}
+      </dl>`;
+  }
+
+  function renderLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    const tree = document.getElementById('libraryBrowserTree');
+    if (!panel || !tree || panel.hidden) return;
+    const models = libraryBrowserModels();
+    const status = typeof libraryIndexStatus !== 'undefined' ? libraryIndexStatus : 'idle';
+    const byType = {};
+    models.forEach(model => { (byType[model.module_type || 'Unknown'] = byType[model.module_type || 'Unknown'] || []).push(model); });
+    const types = Object.keys(byType).sort();
+    const target = typeof GH_OWNER !== 'undefined' ? ` · ${GH_OWNER}/${GH_REPO} @ ${GH_REF}` : '';
+    document.getElementById('libraryBrowserSummary').textContent = status === 'loading' && !models.length
+      ? 'Loading the library…'
+      : status === 'error' && !models.length
+        ? 'The library index could not be read.'
+        : `${models.length} model${models.length === 1 ? '' : 's'} · ${types.length} module type${types.length === 1 ? '' : 's'}${target}`;
+    const rootOpen = libraryBrowserState.open.has('root');
+    const typesHtml = types.map(type => {
+      const key = `type:${type}`;
+      const list = byType[type].slice().sort((a, b) => String(a.model_name || a.model_id).localeCompare(String(b.model_name || b.model_id)));
+      const open = libraryBrowserState.open.has(key);
+      return `<li data-lib-type="${escapeHtml(type)}">${libraryBrowserNode(key, type, {count: `${list.length} model${list.length === 1 ? '' : 's'}`})}
+        ${open ? `<ul>${list.map(libraryBrowserModelHtml).join('')}</ul>` : ''}</li>`;
+    }).join('');
+    tree.innerHTML = `<ul class="lib-tree"><li>${libraryBrowserNode('root', 'Modules', {count: `${types.length} types`})}
+      ${rootOpen ? `<ul>${typesHtml || '<li class="lib-empty">No model in the library yet.</li>'}</ul>` : ''}</li></ul>`;
+    document.getElementById('libraryBrowserDetail').innerHTML = libraryBrowserDetailHtml();
+  }
+
+  function openLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    if (!panel) return;
+    panel.hidden = false;
+    document.documentElement.classList.add('lib-browser-open');
+    if (typeof libraryIndexStatus !== 'undefined' && (libraryIndexStatus === 'idle' || libraryIndexStatus === 'error')
+        && typeof loadLibraryIndex === 'function') {
+      loadLibraryIndex();
+    }
+    renderLibraryBrowser();
+    panel.querySelector('[data-lib-close].lib-browser__btn')?.focus();
+  }
+
+  function closeLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    if (!panel) return;
+    panel.hidden = true;
+    document.documentElement.classList.remove('lib-browser-open');
+  }
+
+  async function reloadLibraryBrowser() {
+    libraryBrowserState.files = {};
+    if (typeof loadLibraryIndex === 'function') {
+      const loading = loadLibraryIndex();
+      renderLibraryBrowser();
+      await loading;
+    }
+    renderLibraryBrowser();
+    const selected = libraryBrowserState.selected;
+    if (selected) loadLibraryBrowserFile(libraryBrowserFilePath(selected.modelId, selected.version, selected.category));
+  }
+
+  (function wireLibraryBrowser() {
+    const panel = document.getElementById('libraryBrowser');
+    if (!panel) return;
+    panel.addEventListener('click', event => {
+      if (event.target.closest('[data-lib-close]')) { closeLibraryBrowser(); return; }
+      if (event.target.closest('select')) return;
+      const attr = event.target.closest('[data-lib-attr]');
+      if (attr) {
+        const selected = JSON.parse(attr.dataset.libAttr);
+        libraryBrowserState.selected = selected;
+        loadLibraryBrowserFile(libraryBrowserFilePath(selected.modelId, selected.version, selected.category));
+        renderLibraryBrowser();
+        return;
+      }
+      const node = event.target.closest('[data-lib-node]');
+      if (!node) return;
+      const key = node.dataset.libNode;
+      const open = libraryBrowserState.open;
+      if (open.has(key)) open.delete(key); else open.add(key);
+      // Opening a category reads its file, so the details are ready when an attribute is clicked.
+      const match = open.has(key) && key.match(/^cat:(.+)@([^@:]+):([a-z_]+)$/);
+      if (match) {
+        const model = libraryBrowserModels().find(item => item.model_id === match[1]);
+        const entry = model && (model.versions || []).find(item => item.version === match[2]);
+        const hasValues = entry && Object.values(entry.values || {}).some(item => item?.category === match[3]);
+        if (hasValues) loadLibraryBrowserFile(libraryBrowserFilePath(match[1], match[2], match[3]));
+      }
+      renderLibraryBrowser();
+    });
+    panel.addEventListener('change', event => {
+      const select = event.target.closest('select[data-lib-version]');
+      if (!select) return;
+      const modelId = select.dataset.libVersion;
+      libraryBrowserState.versions[modelId] = select.value;
+      const selected = libraryBrowserState.selected;
+      if (selected && selected.modelId === modelId) libraryBrowserState.selected = null;
+      // Keep the same categories open in the version now shown.
+      LIBRARY_BROWSER_CATEGORIES.forEach(([category]) => {
+        const wasOpen = [...libraryBrowserState.open].some(key => key.startsWith(`cat:${modelId}@`) && key.endsWith(`:${category}`));
+        if (!wasOpen) return;
+        const key = `cat:${modelId}@${select.value}:${category}`;
+        libraryBrowserState.open.add(key);
+        const model = libraryBrowserModels().find(item => item.model_id === modelId);
+        const entry = model && (model.versions || []).find(item => item.version === select.value);
+        if (entry && Object.values(entry.values || {}).some(item => item?.category === category)) {
+          loadLibraryBrowserFile(libraryBrowserFilePath(modelId, select.value, category));
+        }
+      });
+      renderLibraryBrowser();
+    });
+    document.getElementById('libraryBrowserReload')?.addEventListener('click', reloadLibraryBrowser);
+    document.getElementById('libraryNavButton')?.addEventListener('click', openLibraryBrowser);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) closeLibraryBrowser();
+    });
+  })();
+  // ── /Library browser ──
+</script>
 </html>
