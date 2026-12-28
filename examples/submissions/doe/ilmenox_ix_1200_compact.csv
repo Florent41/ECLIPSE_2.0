@@ -26,3 +26,5 @@ ISRUPlant_dims.upAxis,—,Z,Up axis of the model.
 processingBatch,kg,3000,"Regolith mass processed in one production cycle (DES page default, added Dec 23, 2026)."
 inputStorageCapacity,kg,15000,"Maximum regolith waiting at the plant input (DES page default, added Dec 23, 2026)."
 loxStorageEnergyCoeff,kWh/kg/h,0.31,"Energy per kg of LOX stored at the plant, per hour (DES page default, added Dec 23, 2026)."
+ISRU_PowerPortIn.voltage,V,110..130,Input voltage accepted.
+ISRU_PowerPortIn.rate,kW,30..45,Electrical power drawn.

@@ -12,3 +12,4 @@ HabitationModule_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
 HabitationModule_dims.upAxis,—,Z,Up axis of the model.
 cadVolumeM3,m³,300,Enclosed volume of the structure.
 cadSurfaceAreaM2,m²,330,External surface area.
+Habitation_PowerPortIn.voltage,V,110..130,Input voltage accepted.

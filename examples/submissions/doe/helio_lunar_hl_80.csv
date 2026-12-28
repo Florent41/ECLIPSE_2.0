@@ -14,3 +14,8 @@ SolarPowerSystem_dims.width,m,20.0,Overall width.
 SolarPowerSystem_dims.height,m,4.0,Overall height.
 SolarPowerSystem_dims.metersPerUnit,m/unit,1,Model unit (1 = meters).
 SolarPowerSystem_dims.upAxis,—,Z,Up axis of the model.
+Power_PowerPortOutToPropellantDepot.voltage,V,118..122,Bus voltage range (regulated 120 V bus).
+Power_PowerPortOutToISRUPlant.voltage,V,118..122,Bus voltage range (regulated 120 V bus).
+Power_PowerPortOutToHabitationModule.voltage,V,118..122,Bus voltage range (regulated 120 V bus).
+Power_PowerPortOutToLaunchLandingZone.voltage,V,118..122,Bus voltage range (regulated 120 V bus).
+Power_PowerPortOutToISRUExcavation.voltage,V,118..122,Bus voltage range (regulated 120 V bus).

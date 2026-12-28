@@ -6,6 +6,12 @@ models trade one thing against another (light and fast, heavy and slow, high
 yield and high energy...). A few models break a static requirement of
 ISRU_Mission on purpose, to test pruning before a DoE.
 
+Port values (ports plan, step 7): the solar arrays, ISRU plants and habitats also
+declare values on their Power ports: the bus voltage a solar array gives, the
+voltage a consumer accepts, and the power a plant draws. One solar array
+(PB-300, a 270-290 V bus) is incompatible on purpose: every link it feeds is
+blocked (status mismatch), so the DoE must prune it.
+
 All providers and systems are fictional.
 
     python -X utf8 tools/make_doe_submissions.py          # writes examples/submissions/doe/
@@ -107,6 +113,31 @@ MODELS = {
 }
 
 
+SOLAR_PORTS = ["Power_PowerPortOutToPropellantDepot", "Power_PowerPortOutToISRUPlant",
+               "Power_PowerPortOutToHabitationModule", "Power_PowerPortOutToLaunchLandingZone",
+               "Power_PowerPortOutToISRUExcavation"]
+
+
+def solar_voltage(low, high, note):
+    return [(f"{port}.voltage", "V", f"{low}..{high}", note) for port in SOLAR_PORTS]
+
+
+# Port values per model (file stem): (attribute, unit, value or "min..max", description).
+PORT_VALUES = {
+    "helio_lunar_hl_80": solar_voltage(118, 122, "Bus voltage range (regulated 120 V bus)."),
+    "helio_lunar_hl_150": solar_voltage(115, 125, "Bus voltage range (120 V bus)."),
+    "photon_basin_pb_300": solar_voltage(270, 290, "Bus voltage range (high-voltage bus; incompatible on purpose)."),
+    "ilmenox_ix_1200_compact": [("ISRU_PowerPortIn.voltage", "V", "110..130", "Input voltage accepted."),
+                                ("ISRU_PowerPortIn.rate", "kW", "30..45", "Electrical power drawn.")],
+    "ilmenox_ix_2400": [("ISRU_PowerPortIn.voltage", "V", "112..128", "Input voltage accepted."),
+                        ("ISRU_PowerPortIn.rate", "kW", "60..80", "Electrical power drawn.")],
+    "oxyflow_of_3200_high_yield": [("ISRU_PowerPortIn.voltage", "V", "117..123", "Input voltage accepted (narrow)."),
+                                   ("ISRU_PowerPortIn.rate", "kW", "90..120", "Electrical power drawn.")],
+    "habitat_systems_co_h_2_compact": [("Habitation_PowerPortIn.voltage", "V", "110..130", "Input voltage accepted.")],
+    "regolith_dwellings_rd_8": [("Habitation_PowerPortIn.voltage", "V", "100..140", "Input voltage accepted.")],
+}
+
+
 def template_rows(module_type: str):
     """(attribute rows as dicts, list of attribute names) of the template submission."""
     path = SOURCE / TEMPLATES[module_type]
@@ -120,7 +151,7 @@ def template_rows(module_type: str):
     return rows
 
 
-def render(module_type, provider, model_name, purpose, overrides) -> str:
+def render(module_type, provider, model_name, purpose, overrides, port_values=()) -> str:
     rows = template_rows(module_type)
     names = {row["Attribute name"] for row in rows}
     unknown = set(overrides) - names
@@ -137,6 +168,8 @@ def render(module_type, provider, model_name, purpose, overrides) -> str:
         if row["Attribute name"] in overrides:
             row["Value"] = overrides[row["Attribute name"]]
         writer.writerow(row)
+    for name, unit, value, description in port_values:
+        writer.writerow({"Attribute name": name, "Unit": unit, "Value": value, "Description": description})
     return out.getvalue()
 
 
@@ -146,7 +179,8 @@ def main() -> int:
     for module_type, models in MODELS.items():
         for stem, provider, model_name, purpose, overrides in models:
             path = TARGET / f"{stem}.csv"
-            path.write_text(render(module_type, provider, model_name, purpose, overrides), encoding="utf-8")
+            path.write_text(render(module_type, provider, model_name, purpose, overrides, PORT_VALUES.get(stem, ())),
+                            encoding="utf-8")
             written.append(path)
     for path in written:
         print(path.relative_to(ROOT).as_posix())

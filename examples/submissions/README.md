@@ -94,3 +94,26 @@ All 15 pass the gatekeeper (iteration 1). With the models already in the library
 types give 6 × 4 × 4 × 4 × 3 = 1,152 combinations, and 4 × 3 × 3 × 3 × 2 = 216 after removing
 the models that break a static requirement (the library's `LML Hauler R-35` breaks LSP1_2_1 too).
 To store them: `python -X utf8 -m S24.library.store examples/submissions/doe/<file>.csv`.
+
+### Port values (Dec 28, 2026, ports plan step 7)
+
+The solar arrays, plants and habitats also give port values (`<Port>.voltage`, and the
+power the plants draw, `ISRU_PowerPortIn.rate`). A solar array gives the voltage range its
+bus can take; a consumer gives the range it accepts. A link is compatible when the
+supplier's range lies within the consumer's, uncertain when it can go outside it, and
+blocked (`mismatch`) when the ranges do not meet.
+
+| Model | Port values |
+|---|---|
+| HL-80 | bus 118–122 V |
+| HL-150 | bus 115–125 V |
+| PB-300 | bus 270–290 V: **incompatible on purpose** with every plant and habitat |
+| IX-1200 Compact | accepts 110–130 V, draws 30–45 kW |
+| IX-2400 | accepts 112–128 V, draws 60–80 kW |
+| OF-3200 High Yield | accepts 117–123 V (HL-150 is then uncertain), draws 90–120 kW |
+| H-2 Compact | accepts 110–130 V |
+| RD-8 | accepts 100–140 V |
+
+Of the 3 × 3 × 2 = 18 solar × plant × habitat combinations, the 6 with PB-300 block Run DES,
+and HL-150 with OF-3200 is uncertain. `tests/test_library_doe_ports.py` stores the 15 models in
+a copy of the library and checks every combination on ISRU_Mission, in Python and in the page's JS.
