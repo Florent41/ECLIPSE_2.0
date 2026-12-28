@@ -1,6 +1,12 @@
 # Plan détaillé : étape g, DoE / tradespace
 
-*Plan écrit le 26 décembre 2026, avant de coder. Branche `florent-next`. Étape g du plan de l'artefact « Pipeline gap analysis », où elle est toujours marquée « Missing » (« Tradespace enumeration »). Rien de ce plan n'est codé : il attend les décisions de la dernière section.*
+*Plan écrit le 26 décembre 2026, avant de coder. Étape g du plan de l'artefact « Pipeline gap analysis » (« Tradespace enumeration »). Décisions prises le 28 décembre (dernière section) ; travail sur la branche `florent-tradespace`, créée depuis `florent-ports`. Voir « Avancement » ci-dessous.*
+
+## Avancement
+
+- **Commit 1 (moteur, ligne de commande, schéma, tests) : fait le 29 décembre.** `S24/tradespace/` (`factors.py`, `enumerate.py`, `runner.py`, `study.py`, `__main__.py`), `schemas/tradespace/study.schema.json`, `tests/test_tradespace.py`. `tools/run_des_local.py` utilise maintenant `run_des` du runner (même comportement). `write_model_to_scenario` a une option `log=False` : une étude n'écrit pas dans le journal de la librairie. Les copies du scénario sont dans `outputs/tradespace/.work/` (ignoré par git) : le moteur refuse un dossier d'assets hors du dépôt. Les 15 modèles de test sont dans la librairie depuis le 28 décembre (`florent-ports`), les tests utilisent donc la vraie librairie.
+- **Première étude réelle sur ISRU_Mission** (entrées du Run DES sauvegardé, `outputs/scenarios/ISRU_Mission/des_results.json`) : 1 152 combinaisons, 216 après les exigences statiques, **60 bloquées** par la compatibilité (toutes avec PB-300 ; les 12 autres combinaisons avec PB-300 ne sont pas bloquées car l'usine et l'habitat de base ne déclarent pas de tension), 156 lancées en 74 s, dont **54 arrêtées par le moteur** (« POWER FAILURE » : batterie vide), 102 réussies. **Aucune n'est faisable** : toutes ratent LSP1_1_4, LSP1_2_3 et LSP1_8_2 (deux de ces trois correspondances sont déjà des questions pour Rishita). Front de Pareto (LOX livré max, énergie min) : 202 kg de LOX pour 8 438 kWh (usine de base, HL-150, Mule M-50, habitat H-2), et 0 kg pour 2 789 kWh (OF-3200, SR Hauler 6). Le modèle de rover LOX ne change pas les résultats sur ce scénario. Résultat : `outputs/tradespace/ISRU_Mission/<étude>/study.json`, cache à côté (`cache.json`).
+- **Reste :** commit 2 (workflow `run_tradespace.yml`), commit 3 (bloc de la page en section 5), commit 4 (doc et artefacts).
 
 ## 0. État actuel : il n'y a pas de DoE dans l'outil
 
@@ -108,7 +114,7 @@ Page : lecture du résultat toutes les 6 s, puis nuage de points, tableau et bou
 | `tests/test_tradespace.py` | Voir le point 6 |
 | `docs/TARGET_PIPELINE_STATUS.md` et artefacts | Mis à jour à la fin |
 
-Les 15 modèles de test restent hors de florent-next. Les tests les stockent dans une librairie temporaire à partir de `examples/submissions/doe/`, et le test en ligne se fait sur `page-test`, où ils sont déjà stockés.
+~~Les 15 modèles de test restent hors de florent-next.~~ Depuis le 28 décembre, les 15 modèles de test sont dans la librairie (`florent-ports`, puis `page-test`).
 
 ## 4. Format du résultat (`study.json`)
 
@@ -180,7 +186,7 @@ Un bloc **« Tradespace study (DoE) »** sous Run DES. Il ne remplace rien : Run
 3. Le bloc de la page en section 5.
 4. La doc et les artefacts : l'étape g passe en « Added ».
 
-## Décisions à prendre avant de coder
+## Décisions (prises le 28 décembre : 1 workflow + local, 2 LOX livré / énergie, 3 gardées et marquées non faisables, 4 pas encore)
 
 1. **Où tourne l'étude :** recommandé, un workflow GitHub Actions lancé depuis la page, plus la ligne de commande en local. L'autre option est le local seulement, sans bouton dans la page.
 2. **Critères par défaut :** LOX livré (max) contre énergie totale (min), avec la faisabilité selon les exigences. À confirmer, ou d'autres critères. Le choix final des critères reste une question ouverte pour AJ dans l'artefact.

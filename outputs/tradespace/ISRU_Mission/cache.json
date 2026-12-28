@@ -1,0 +1,3038 @@
+{
+ "001425b282268a6c": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.328,
+  "status": "success"
+ },
+ "03f7aaa741232117": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3305.96
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.288,
+  "status": "success"
+ },
+ "0613910abfb50cb0": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3406.26
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.307,
+  "status": "success"
+ },
+ "0715b6db9da58c4b": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2921.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.425,
+  "status": "success"
+ },
+ "07a397020c48a598": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2807.1,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3232.19
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.287,
+  "status": "success"
+ },
+ "0c595dea97cb3f01": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 347.53 kWh available. Deficit: 76.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.105,
+  "status": "error"
+ },
+ "0dc6b674fe6dd0bc": {
+  "errors": [
+   "[54.00 hr] POWER FAILURE: Insufficient power! Needed 295.26 kWh, but only 278.20 kWh available. Deficit: 17.05 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.149,
+  "status": "error"
+ },
+ "101579f05efabc1b": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2888.97
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.31,
+  "status": "success"
+ },
+ "107bdccb6b26b792": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.644,
+  "status": "success"
+ },
+ "12acebb2376d9079": {
+  "errors": [
+   "[54.00 hr] POWER FAILURE: Insufficient power! Needed 295.26 kWh, but only 278.20 kWh available. Deficit: 17.05 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.16,
+  "status": "error"
+ },
+ "135eee24ce0943b2": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.08,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8538.45
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.384,
+  "status": "success"
+ },
+ "14b04b7cabffb71a": {
+  "errors": [
+   "[21.00 hr] POWER FAILURE: Insufficient power! Needed 391.97 kWh, but only 286.99 kWh available. Deficit: 104.99 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.125,
+  "status": "error"
+ },
+ "15c4e1f0449c0523": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.5,
+  "status": "success"
+ },
+ "160876aa70056d74": {
+  "errors": [
+   "[21.00 hr] POWER FAILURE: Insufficient power! Needed 393.67 kWh, but only 280.19 kWh available. Deficit: 113.49 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.126,
+  "status": "error"
+ },
+ "1687a6b97337f3db": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 2906.06
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.389,
+  "status": "success"
+ },
+ "17d12bed9489db12": {
+  "errors": [
+   "[26.00 hr] POWER FAILURE: Insufficient power! Needed 618.80 kWh, but only 607.98 kWh available. Deficit: 10.82 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.152,
+  "status": "error"
+ },
+ "1848785c61a097d4": {
+  "errors": [
+   "[26.00 hr] POWER FAILURE: Insufficient power! Needed 618.80 kWh, but only 607.98 kWh available. Deficit: 10.82 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.137,
+  "status": "error"
+ },
+ "1943d5b201be2a3a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.09,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8538.45
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.397,
+  "status": "success"
+ },
+ "1ea07ca30f94ca51": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2709.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3034.69
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.451,
+  "status": "success"
+ },
+ "20790b6e29ea7df6": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2921.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.348,
+  "status": "success"
+ },
+ "217f317742f8c843": {
+  "errors": [
+   "[19.00 hr] POWER FAILURE: Insufficient power! Needed 167.85 kWh, but only 141.10 kWh available. Deficit: 26.75 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.145,
+  "status": "error"
+ },
+ "232042bc06eb126a": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 347.53 kWh available. Deficit: 76.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.105,
+  "status": "error"
+ },
+ "234caed230526b82": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2921.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.305,
+  "status": "success"
+ },
+ "23b8448ad13b87cb": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.342,
+  "status": "success"
+ },
+ "246ebc0101cbf1fc": {
+  "errors": [
+   "[19.00 hr] POWER FAILURE: Insufficient power! Needed 169.55 kWh, but only 113.90 kWh available. Deficit: 55.65 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.116,
+  "status": "error"
+ },
+ "279a45169578c0a9": {
+  "errors": [
+   "[54.00 hr] POWER FAILURE: Insufficient power! Needed 293.56 kWh, but only 281.60 kWh available. Deficit: 11.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.145,
+  "status": "error"
+ },
+ "2ce787a515eca494": {
+  "errors": [
+   "[12.00 hr] POWER FAILURE: Insufficient power! Needed 280.78 kWh, but only 207.20 kWh available. Deficit: 73.58 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.101,
+  "status": "error"
+ },
+ "2d036cb6358d4d08": {
+  "errors": [
+   "[42.00 hr] POWER FAILURE: Insufficient power! Needed 298.39 kWh, but only 271.93 kWh available. Deficit: 26.46 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.15,
+  "status": "error"
+ },
+ "2d6440c5412edd7f": {
+  "errors": [
+   "[54.00 hr] POWER FAILURE: Insufficient power! Needed 295.26 kWh, but only 278.20 kWh available. Deficit: 17.05 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.142,
+  "status": "error"
+ },
+ "305d9334993ec6af": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.337,
+  "status": "success"
+ },
+ "32ee9981f075fa87": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4625.28
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.338,
+  "status": "success"
+ },
+ "336e7629d42dc710": {
+  "errors": [
+   "[21.00 hr] POWER FAILURE: Insufficient power! Needed 393.67 kWh, but only 280.19 kWh available. Deficit: 113.49 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.115,
+  "status": "error"
+ },
+ "3599ed074f7d91e0": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4377.48,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 140.4,
+   "Total_LOX_Remaining_at_Plants_kg": 140.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 54000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4802.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.303,
+  "status": "success"
+ },
+ "35d6b28aba72501c": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 340.73 kWh available. Deficit: 84.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.108,
+  "status": "error"
+ },
+ "37886f2688e1b6db": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.294,
+  "status": "success"
+ },
+ "39f154fba2616ff2": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.298,
+  "status": "success"
+ },
+ "3e498785ef379845": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4004.85,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 144.0,
+   "Total_LOX_Remaining_at_Plants_kg": 144.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 48000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4329.77
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.389,
+  "status": "success"
+ },
+ "41bd4b22b55110a6": {
+  "errors": [
+   "[42.00 hr] POWER FAILURE: Insufficient power! Needed 300.09 kWh, but only 268.53 kWh available. Deficit: 31.56 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.133,
+  "status": "error"
+ },
+ "43c7b1dc0718df9e": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2709.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3134.99
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.37,
+  "status": "success"
+ },
+ "4446cd568c81dd22": {
+  "errors": [
+   "[26.00 hr] POWER FAILURE: Insufficient power! Needed 618.80 kWh, but only 607.98 kWh available. Deficit: 10.82 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.144,
+  "status": "error"
+ },
+ "451b0f0d21b94f02": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3305.96
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.349,
+  "status": "success"
+ },
+ "4788d30badc74e1d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 2906.06
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.285,
+  "status": "success"
+ },
+ "4839f2cf34344448": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4625.28
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.344,
+  "status": "success"
+ },
+ "48d822fb2b587f15": {
+  "errors": [
+   "[12.00 hr] POWER FAILURE: Insufficient power! Needed 279.08 kWh, but only 215.70 kWh available. Deficit: 63.38 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.1,
+  "status": "error"
+ },
+ "4999a316b097ea4a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3406.26
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.357,
+  "status": "success"
+ },
+ "4ae883c9dcf7fb8c": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.292,
+  "status": "success"
+ },
+ "4bff0c8de5d84613": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2888.97
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.283,
+  "status": "success"
+ },
+ "4c9fdeda3ddcd92f": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2888.97
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.283,
+  "status": "success"
+ },
+ "4cd3796377c7fbf9": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2921.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.284,
+  "status": "success"
+ },
+ "55834953d749a291": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.303,
+  "status": "success"
+ },
+ "55ac795cecad73dc": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2788.67
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.259,
+  "status": "success"
+ },
+ "5731993bb3baa2c8": {
+  "errors": [
+   "[19.00 hr] POWER FAILURE: Insufficient power! Needed 167.85 kWh, but only 141.10 kWh available. Deficit: 26.75 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.149,
+  "status": "error"
+ },
+ "57bbefec2cbebf7d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3305.96
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.279,
+  "status": "success"
+ },
+ "57c0e96edfd2eb1a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4377.48,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 140.4,
+   "Total_LOX_Remaining_at_Plants_kg": 140.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 54000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4802.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.336,
+  "status": "success"
+ },
+ "5c2a5f230683d1de": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2807.1,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3131.89
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.276,
+  "status": "success"
+ },
+ "60f98a3eaa75e3a6": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2888.97
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.299,
+  "status": "success"
+ },
+ "6324c99960a88d3a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4625.28
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.404,
+  "status": "success"
+ },
+ "6535564c66b9fe58": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4004.85,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 144.0,
+   "Total_LOX_Remaining_at_Plants_kg": 144.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 48000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4430.07
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.315,
+  "status": "success"
+ },
+ "65c46e4dbf045de4": {
+  "errors": [
+   "[9.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 167.13 kWh available. Deficit: 258.55 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.095,
+  "status": "error"
+ },
+ "66501b16b01a84e5": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.336,
+  "status": "success"
+ },
+ "665292bc507eb1d7": {
+  "errors": [
+   "[19.00 hr] POWER FAILURE: Insufficient power! Needed 169.55 kWh, but only 113.90 kWh available. Deficit: 55.65 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.128,
+  "status": "error"
+ },
+ "687999792f9e3cb3": {
+  "errors": [
+   "[49.00 hr] POWER FAILURE: Insufficient power! Needed 617.10 kWh, but only 473.34 kWh available. Deficit: 143.76 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.184,
+  "status": "error"
+ },
+ "6a38c66a84a3f90a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.09,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8438.15
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.373,
+  "status": "success"
+ },
+ "6a84ad643f335383": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 2906.06
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.293,
+  "status": "success"
+ },
+ "6ab506d815d96af5": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3305.96
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.334,
+  "status": "success"
+ },
+ "6e61f20eecc034ee": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.08,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8538.45
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.367,
+  "status": "success"
+ },
+ "708a37c2e99faf6f": {
+  "errors": [
+   "[9.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 170.53 kWh available. Deficit: 253.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.107,
+  "status": "error"
+ },
+ "70fedff1084522f5": {
+  "errors": [
+   "[19.00 hr] POWER FAILURE: Insufficient power! Needed 167.85 kWh, but only 141.10 kWh available. Deficit: 26.75 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.126,
+  "status": "error"
+ },
+ "728c1d5219735867": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4004.85,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 144.0,
+   "Total_LOX_Remaining_at_Plants_kg": 144.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 48000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4329.77
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.288,
+  "status": "success"
+ },
+ "73fed4828a0f06c1": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3305.96
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.302,
+  "status": "success"
+ },
+ "7614b2f768343656": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3305.96
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.353,
+  "status": "success"
+ },
+ "78ab1be529c03fd6": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.294,
+  "status": "success"
+ },
+ "7a425b5322238deb": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.271,
+  "status": "success"
+ },
+ "7c193c31e612bdc8": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4004.85,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 144.0,
+   "Total_LOX_Remaining_at_Plants_kg": 144.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 48000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4430.07
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.294,
+  "status": "success"
+ },
+ "7f380d41bf81ce6c": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 340.73 kWh available. Deficit: 84.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.114,
+  "status": "error"
+ },
+ "80aba7a7dfede70b": {
+  "errors": [
+   "[42.00 hr] POWER FAILURE: Insufficient power! Needed 300.09 kWh, but only 268.53 kWh available. Deficit: 31.56 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.149,
+  "status": "error"
+ },
+ "80df15f2561b4b92": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2807.1,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3131.89
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.277,
+  "status": "success"
+ },
+ "80f84acbfd3cab3e": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2921.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.659,
+  "status": "success"
+ },
+ "813463fa99526d8a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.331,
+  "status": "success"
+ },
+ "838be21bb1410e69": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4625.28
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.342,
+  "status": "success"
+ },
+ "838c29a7f3dcd6ca": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 2906.06
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.336,
+  "status": "success"
+ },
+ "857aebdb6181e7a1": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4004.85,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 144.0,
+   "Total_LOX_Remaining_at_Plants_kg": 144.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 48000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4329.77
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.274,
+  "status": "success"
+ },
+ "8a1f7a127f2a0d73": {
+  "errors": [
+   "[49.00 hr] POWER FAILURE: Insufficient power! Needed 617.10 kWh, but only 473.34 kWh available. Deficit: 143.76 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.187,
+  "status": "error"
+ },
+ "8c04e74d5b55c926": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2788.67
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.262,
+  "status": "success"
+ },
+ "8d7271a8c347a4e0": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 340.73 kWh available. Deficit: 84.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.121,
+  "status": "error"
+ },
+ "8ea963d8b0e17ac4": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4377.48,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 140.4,
+   "Total_LOX_Remaining_at_Plants_kg": 140.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 54000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4802.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.289,
+  "status": "success"
+ },
+ "91e05ccf4c98a4d7": {
+  "errors": [
+   "[9.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 167.13 kWh available. Deficit: 258.55 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.103,
+  "status": "error"
+ },
+ "970d3e8dd8d8dd6d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.291,
+  "status": "success"
+ },
+ "98ba186d93d58bc6": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 2906.06
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.31,
+  "status": "success"
+ },
+ "98d05551728d5681": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.33,
+  "status": "success"
+ },
+ "9a15b0503dd45746": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2709.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3034.69
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.273,
+  "status": "success"
+ },
+ "9a3a79555a01192e": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2888.97
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.379,
+  "status": "success"
+ },
+ "9a46bdbd84dede9c": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2788.67
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.273,
+  "status": "success"
+ },
+ "9ba24e7e6d690a5f": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2888.97
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.256,
+  "status": "success"
+ },
+ "9c4623bd352c311a": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3406.26
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.343,
+  "status": "success"
+ },
+ "9fac4d866ed111b2": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2709.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3134.99
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.288,
+  "status": "success"
+ },
+ "9ff0dab3d7859db3": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.327,
+  "status": "success"
+ },
+ "a19fb037eef5454e": {
+  "errors": [
+   "[12.00 hr] POWER FAILURE: Insufficient power! Needed 279.08 kWh, but only 215.70 kWh available. Deficit: 63.38 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.094,
+  "status": "error"
+ },
+ "a281baaec95beed9": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.31,
+  "status": "success"
+ },
+ "a4ef0d35c109c522": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.09,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8538.45
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.584,
+  "status": "success"
+ },
+ "a4f50033ce79961f": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4625.28
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.496,
+  "status": "success"
+ },
+ "a96340daf6077d23": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 340.73 kWh available. Deficit: 84.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.107,
+  "status": "error"
+ },
+ "aaae9fdfa3a8829b": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.327,
+  "status": "success"
+ },
+ "ab621628489595d1": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.324,
+  "status": "success"
+ },
+ "ac21b1800d795962": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3406.26
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.293,
+  "status": "success"
+ },
+ "ada3d87023c7703a": {
+  "errors": [
+   "[9.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 170.53 kWh available. Deficit: 253.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.09,
+  "status": "error"
+ },
+ "ae10fd69e7154d75": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2788.67
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.294,
+  "status": "success"
+ },
+ "ae6f2c74e9d0fd43": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 347.53 kWh available. Deficit: 76.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.108,
+  "status": "error"
+ },
+ "afce662acad84b5d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.29,
+  "status": "success"
+ },
+ "b028b60d2d1e0726": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.08,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8438.15
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.421,
+  "status": "success"
+ },
+ "b25aa24306ae05f6": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4725.58
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.334,
+  "status": "success"
+ },
+ "b4516f8f6c346a32": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3406.26
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.297,
+  "status": "success"
+ },
+ "b491dbdde0ad91a8": {
+  "errors": [
+   "[12.00 hr] POWER FAILURE: Insufficient power! Needed 280.78 kWh, but only 207.20 kWh available. Deficit: 73.58 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.106,
+  "status": "error"
+ },
+ "b4e36a0b4f09530b": {
+  "errors": [
+   "[19.00 hr] POWER FAILURE: Insufficient power! Needed 169.55 kWh, but only 113.90 kWh available. Deficit: 55.65 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.125,
+  "status": "error"
+ },
+ "b6ad26b0eddb731c": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.306,
+  "status": "success"
+ },
+ "b6b95a4538f07130": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.311,
+  "status": "success"
+ },
+ "b726804505fb184d": {
+  "errors": [
+   "[54.00 hr] POWER FAILURE: Insufficient power! Needed 293.56 kWh, but only 281.60 kWh available. Deficit: 11.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.161,
+  "status": "error"
+ },
+ "b7477d3e788d7dbe": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2807.1,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3131.89
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.269,
+  "status": "success"
+ },
+ "b7c6d35adad79ae4": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 340.73 kWh available. Deficit: 84.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.105,
+  "status": "error"
+ },
+ "b986abaa314fb56b": {
+  "errors": [
+   "[42.00 hr] POWER FAILURE: Insufficient power! Needed 298.39 kWh, but only 271.93 kWh available. Deficit: 26.46 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.155,
+  "status": "error"
+ },
+ "bb9cafef2d13c2fc": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2921.71
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.376,
+  "status": "success"
+ },
+ "bcec04c233621699": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.305,
+  "status": "success"
+ },
+ "bf16d1286f349b40": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3006.36
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.307,
+  "status": "success"
+ },
+ "bf8da9b3439e7472": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2581.27,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 2906.06
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.305,
+  "status": "success"
+ },
+ "c5ad5e7becb10c10": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 347.53 kWh available. Deficit: 76.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.134,
+  "status": "error"
+ },
+ "c5ae32072a56b062": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.08,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8438.15
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.38,
+  "status": "success"
+ },
+ "c9351c7a54ab9a06": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4377.48,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 140.4,
+   "Total_LOX_Remaining_at_Plants_kg": 140.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 54000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4702.41
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.299,
+  "status": "success"
+ },
+ "c939a9b79b77e73e": {
+  "errors": [
+   "[42.00 hr] POWER FAILURE: Insufficient power! Needed 300.09 kWh, but only 268.53 kWh available. Deficit: 31.56 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.135,
+  "status": "error"
+ },
+ "cb588fb5e2d872fb": {
+  "errors": [
+   "[21.00 hr] POWER FAILURE: Insufficient power! Needed 391.97 kWh, but only 286.99 kWh available. Deficit: 104.99 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.112,
+  "status": "error"
+ },
+ "cda35484c3e5d6c0": {
+  "errors": [
+   "[21.00 hr] POWER FAILURE: Insufficient power! Needed 391.97 kWh, but only 286.99 kWh available. Deficit: 104.99 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.11,
+  "status": "error"
+ },
+ "cef8da0388740dfe": {
+  "errors": [
+   "[42.00 hr] POWER FAILURE: Insufficient power! Needed 298.39 kWh, but only 271.93 kWh available. Deficit: 26.46 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.138,
+  "status": "error"
+ },
+ "d1386326b4a96b6d": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 347.53 kWh available. Deficit: 76.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.1,
+  "status": "error"
+ },
+ "d168bc4dd007ce74": {
+  "errors": [
+   "[12.00 hr] POWER FAILURE: Insufficient power! Needed 279.08 kWh, but only 215.70 kWh available. Deficit: 63.38 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.104,
+  "status": "error"
+ },
+ "d2ffa7b9af39a6f1": {
+  "errors": [
+   "[49.00 hr] POWER FAILURE: Insufficient power! Needed 617.10 kWh, but only 473.34 kWh available. Deficit: 143.76 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.193,
+  "status": "error"
+ },
+ "d3a310e47a9c7129": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.473,
+  "status": "success"
+ },
+ "d40992c319bcb33f": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2709.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3034.69
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.308,
+  "status": "success"
+ },
+ "d731ba76c89e0cb4": {
+  "errors": [
+   "[21.00 hr] POWER FAILURE: Insufficient power! Needed 393.67 kWh, but only 280.19 kWh available. Deficit: 113.49 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.136,
+  "status": "error"
+ },
+ "d929297f7ea71822": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2788.67
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.281,
+  "status": "success"
+ },
+ "d9513abb872c5224": {
+  "errors": [
+   "[9.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 170.53 kWh available. Deficit: 253.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.104,
+  "status": "error"
+ },
+ "df614819c4854edb": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2709.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3134.99
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.291,
+  "status": "success"
+ },
+ "e577eaf28670c865": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2981.19,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3406.26
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.448,
+  "status": "success"
+ },
+ "e84fa86f6649de08": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2807.1,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3232.19
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.284,
+  "status": "success"
+ },
+ "e9439b5cc3d1ff83": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.08,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8538.45
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.478,
+  "status": "success"
+ },
+ "ea4816f734cfe810": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4377.48,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 140.4,
+   "Total_LOX_Remaining_at_Plants_kg": 140.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 54000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4702.41
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.452,
+  "status": "success"
+ },
+ "ec152c75d43d7967": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2807.1,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 93.6,
+   "Total_LOX_Remaining_at_Plants_kg": 93.6,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 36000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.22,
+   "Total_System_Demand_kWh": 3232.19
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.309,
+  "status": "success"
+ },
+ "f03f0c8506c628ed": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 2788.67
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.303,
+  "status": "success"
+ },
+ "f0b6bdfa312ffbf9": {
+  "errors": [
+   "[12.00 hr] POWER FAILURE: Insufficient power! Needed 280.78 kWh, but only 207.20 kWh available. Deficit: 73.58 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.099,
+  "status": "error"
+ },
+ "f2d277703c754d5d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4300.35,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 131.45,
+   "Total_LOX_Remaining_at_Plants_kg": 131.45,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 52000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4625.28
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.32,
+  "status": "success"
+ },
+ "f3ffd2be6c84f5ea": {
+  "errors": [
+   "[54.00 hr] POWER FAILURE: Insufficient power! Needed 293.56 kWh, but only 281.60 kWh available. Deficit: 11.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.141,
+  "status": "error"
+ },
+ "f63638ab930a982d": {
+  "errors": [
+   "[9.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 167.13 kWh available. Deficit: 258.55 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.097,
+  "status": "error"
+ },
+ "f72f22f1c7dd1088": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 347.53 kWh available. Deficit: 76.45 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.114,
+  "status": "error"
+ },
+ "f9880dceabbaba82": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2596.94,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 32.04,
+   "Total_System_Demand_kWh": 3022.01
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.307,
+  "status": "success"
+ },
+ "fae3dd21dcbf9a14": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 8350.11,
+   "Total_LOX_Delivered_kg": 202.23,
+   "Total_LOX_Produced_kg": 293.24,
+   "Total_LOX_Remaining_at_Plants_kg": 91.0,
+   "Total_LOX_Rover_Energy_kWh": 0.08,
+   "Total_Regolith_Received_kg": 116000.0,
+   "Total_Regolith_Rover_Energy_kWh": 107.47,
+   "Total_System_Demand_kWh": 8538.45
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.38,
+  "status": "success"
+ },
+ "fbf64a8b75101589": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4004.85,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 144.0,
+   "Total_LOX_Remaining_at_Plants_kg": 144.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 48000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4430.07
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.322,
+  "status": "success"
+ },
+ "fe7b9f92981853e1": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 4377.48,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 140.4,
+   "Total_LOX_Remaining_at_Plants_kg": 140.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 54000.0,
+   "Total_Regolith_Rover_Energy_kWh": 43.27,
+   "Total_System_Demand_kWh": 4702.41
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.296,
+  "status": "success"
+ },
+ "fff0634f0090a356": {
+  "errors": [
+   "[18.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 340.73 kWh available. Deficit: 84.95 kWh. Battery depleted."
+  ],
+  "moes": {},
+  "requirements": {},
+  "seconds": 0.113,
+  "status": "error"
+ }
+}

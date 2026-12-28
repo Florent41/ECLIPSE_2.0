@@ -39,7 +39,7 @@ def main(argv=None) -> int:
 
     import os
     os.chdir(ROOT)
-    from S24.DES_pipeline_version.scenario_runner import check_scenario_validity, run_scenario
+    from S24.tradespace.runner import run_des
     from S24.library.scenario_overrides import apply_library_values, find_overrides, format_overrides
     from S24.library.store import load_model
 
@@ -56,29 +56,14 @@ def main(argv=None) -> int:
     if args.use_library_values:
         inputs = apply_library_values(inputs, models)
 
-    messages = check_scenario_validity(inputs, raiseError=False)
-    errors = [message for message in messages if message.startswith("[ERROR]")]
     result = {
         "written_at": int(time.time() * 1000),
         "inputs": inputs,
         "library_models": {part: model.ref for part, model in models.items()},
         "library_values_used": args.use_library_values,
         "overrides": [item.to_dict() for item in overrides],
-        "warnings": [message for message in messages if not message.startswith("[ERROR]")],
     }
-    if errors:
-        result.update(status="error", errors=errors)
-    else:
-        try:
-            run_scenario(inputs)
-        except Exception as exc:  # reported like the workflow does
-            result.update(status="error", errors=[str(exc)], error_type=type(exc).__name__)
-        else:
-            result.update(status="success",
-                          results=json.loads(Path("lunar_spaceport_results.json").read_text()),
-                          log=json.loads(Path("lunar_spaceport_log.json").read_text()))
-    for name in ("lunar_spaceport_results.json", "lunar_spaceport_log.json"):
-        Path(name).unlink(missing_ok=True)
+    result.update(run_des(inputs))  # status, warnings, then results and log or errors
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)

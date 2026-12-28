@@ -100,11 +100,13 @@ def write_model_to_scenario(
     root: Optional[Path] = None,
     library_root: Optional[Path] = None,
     write_sysml: bool = False,
+    log: bool = True,
 ) -> WriteReport:
     """Write a stored model (``model_id`` for its latest version, or ``model_id@vN``) into a scenario part.
 
     ``part`` defaults to the model's module type. The scenario JSON files are written;
-    the SysML file only when ``write_sysml`` is true.
+    the SysML file only when ``write_sysml`` is true. ``log=False`` leaves the library log alone
+    (a tradespace study writes models into a throwaway copy of the scenario).
     """
     model = load_model(model_ref, library_root if library_root is not None else root)
     part = part or model.record.module_type
@@ -121,6 +123,8 @@ def write_model_to_scenario(
 
     report.files.extend(_refresh_part_json(new_text, part, paths, extra_metadata=library_cad_metadata(model)))
 
+    if not log:
+        return report
     _append_log(library_root if library_root is not None else root, {
         "time": now_utc(),
         "action": "write_to_scenario",
