@@ -48,12 +48,12 @@ ECLIPSE vérifie que les modules d'une base lunaire peuvent fonctionner ensemble
 
 **Comment c'est vérifié (slide 2, si besoin) :**
 - Les 15 modèles passent le contrôle d'entrée de la bibliothèque, valeurs de port comprises.
-- Un test les range dans une copie de la bibliothèque et vérifie les 18 combinaisons sur la mission de référence.
+- Les 15 modèles sont rangés dans la bibliothèque : la page les propose au choix, et bloque PB-300.
+- Un test vérifie les 18 combinaisons sur la mission de référence.
 - La puissance déclarée par l'usine entre dans la vérification de l'énergie fournie.
 - La page web donne les mêmes verdicts que le serveur (vérifié par un test dans un navigateur).
 
 **Limites (une ligne chacune) :**
-- Les modèles du DoE ne sont pas encore rangés dans la vraie bibliothèque : seulement dans le test.
 - Le DoE lui-même (lancer les simulations sur toutes les combinaisons) reste à faire ; cette étape prépare le tri des combinaisons.
 
 **Bilan du plan des ports (une ligne, en bas de slide 1 ou 2) :** 7 étapes sur 7 faites : conversion d'unités, types de flux, valeurs de port, comparaison des plages, liens manquants signalés, propagation, tests DoE.

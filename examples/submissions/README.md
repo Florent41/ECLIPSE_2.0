@@ -79,8 +79,8 @@ Fictional models written by `tools/make_doe_submissions.py` (run it again to rew
 for testing a design of experiments on ISRU_Mission. Each file starts from a library
 submission of the same type above and changes the values that drive the DES, so that
 the models trade one thing against another. Some models break a static requirement of
-ISRU_Mission on purpose, to test pruning before a DoE. None of them is stored in the
-library yet.
+ISRU_Mission on purpose, to test pruning before a DoE. All 15 are stored in the
+library since Dec 28, 2026 (v1 each).
 
 | Module type | Models (file stem) | Breaks a static requirement |
 |---|---|---|
@@ -93,7 +93,7 @@ library yet.
 All 15 pass the gatekeeper (iteration 1). With the models already in the library, the five
 types give 6 × 4 × 4 × 4 × 3 = 1,152 combinations, and 4 × 3 × 3 × 3 × 2 = 216 after removing
 the models that break a static requirement (the library's `LML Hauler R-35` breaks LSP1_2_1 too).
-To store them: `python -X utf8 -m S24.library.store examples/submissions/doe/<file>.csv`.
+Stored with `python -X utf8 -m S24.library.store examples/submissions/doe/<file>.csv` (to store a changed file again as a new version, same command).
 
 ### Port values (Dec 28, 2026, ports plan step 7)
 
