@@ -5,7 +5,7 @@
       "description": "Electrical power.",
       "rate_unit": "kW",
       "properties": {
-        "voltage": {"unit": "V", "description": "Bus voltage. The supplier's range must cover the consumer's range."}
+        "voltage": {"unit": "V", "description": "Bus voltage. On a supplier's port: the range the bus voltage can take; on a consumer's port: the range it accepts. The supplier's range must stay within the consumer's."}
       }
     },
     "LOX": {

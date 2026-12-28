@@ -80,14 +80,16 @@ class VoltageTests(unittest.TestCase):
                                        [link or Link("l", "Power", "Solar", "Plant")]), rules={})
         return [c for c in report.checks if c.kind == "property"]
 
-    def test_supply_covering_the_need_fits(self):
-        [check] = self.voltage((100, 140), (110, 130))
+    def test_supply_within_the_accepted_range_fits(self):
+        [check] = self.voltage((115, 125), (110, 130))
         self.assertEqual(check.status, "compatible")
+        [equal] = self.voltage((110, 130), (110, 130))
+        self.assertEqual(equal.status, "compatible")
         self.assertEqual((check.unit, check.title), ("V", "Power voltage: Solar → Plant"))
         self.assertIn("Power_PowerPortOutToISRUPlant", check.reason)  # the port to the plant, not to the habitat
 
-    def test_partial_overlap_is_uncertain(self):
-        for supply in ((115, 125), (90, 120), (120, 150)):
+    def test_a_supply_that_may_leave_the_accepted_range_is_uncertain(self):
+        for supply in ((100, 140), (90, 120), (120, 150)):  # wider, overlapping low, overlapping high
             [check] = self.voltage(supply, (110, 130))
             self.assertEqual(check.status, "uncertain", supply)
 
@@ -104,7 +106,7 @@ class VoltageTests(unittest.TestCase):
     def test_named_port_is_used(self):
         link = Link("l", "Power", "Solar", "Plant", source_port="Power_PowerPortOutToHabitationModule",
                     destination_port="ISRU_PowerPortIn")
-        [check] = self.voltage((100, 140), (110, 130), link)
+        [check] = self.voltage((115, 125), (110, 130), link)
         self.assertEqual(check.status, "mismatch")  # the named port gives 900–1000 V
 
     def test_rover_links_have_no_property_check(self):

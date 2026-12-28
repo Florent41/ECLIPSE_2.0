@@ -19,8 +19,9 @@ rates   what can arrive is compared with what is needed, from the rules in
 Each check gets a status, worst first:
     missing_port   a port is missing for the flow
     mismatch       the link cannot exist: a port carries another flow or goes the
-                   wrong way, or the two ends' ranges of a shared property
-                   (voltage, flows.json) do not overlap
+                   wrong way, or the range a supplier's port gives for a shared
+                   property (voltage, flows.json) does not overlap the range the
+                   consumer's port accepts
     insufficient   even the best supply is below the lowest need
     unconnected    a module has an in port of a flow and no link brings that flow
                    to it; the check lists the modules that could supply it
@@ -525,7 +526,8 @@ def _port_property(node: "Node", link: Link, direction: str, prop: str, other_ty
 
 
 def _property_checks(network: Network, link: Link, flows: dict) -> List[Check]:
-    """Shared properties of the link's flow (voltage...): the supplier's range must cover the consumer's."""
+    """Shared properties of the link's flow (voltage...): the range the supplier's port gives must stay
+    within the range the consumer's port accepts (decision of Dec 28, 2026: interface convention)."""
     flow_type = next((spec for name, spec in flows.items() if name.lower() == link.flow.lower()), None)
     source, sink = network.nodes.get(link.source), network.nodes.get(link.destination)
     if link.carrier or not flow_type or source is None or sink is None:
@@ -538,12 +540,13 @@ def _property_checks(network: Network, link: Link, flows: dict) -> List[Check]:
             continue
         (s_port, supply), (n_port, need), unit = supplied, needed, spec.get("unit", "")
         position = relation(supply, need)
-        if position == "contains":
-            status, verdict = "compatible", "the supply range covers the need range"
+        if need.lo <= supply.lo and supply.hi <= need.hi:  # inside, or equal
+            status, verdict = "compatible", "the supply stays within the accepted range"
         elif position in ("below", "above"):
-            status, verdict = "mismatch", f"the ranges do not overlap (supply {RELATION_TEXT[position]} the need)"
+            status, verdict = "mismatch", f"the ranges do not overlap (supply {RELATION_TEXT[position]} the accepted range)"
         else:
-            status, verdict = "uncertain", f"the ranges overlap only in part (supply {RELATION_TEXT[position]} the need)"
+            status, verdict = "uncertain", (f"the supply may leave the accepted range (supply range "
+                                            f"{RELATION_TEXT[position]} the accepted range)")
         reason = (f"{link.source}.{s_port} gives {supply.fmt(unit)}, {link.destination}.{n_port} accepts "
                   f"{need.fmt(unit)}: {verdict}")
         checks.append(Check("property", link.flow, [link.link_id], [link.source, link.destination], status,

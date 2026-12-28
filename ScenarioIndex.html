@@ -15113,7 +15113,8 @@ let up42MoonImg = null;
     return null;
   }
 
-  // Shared properties of the link's flow (voltage...): the supplier's range must cover the consumer's.
+  // Shared properties of the link's flow (voltage...): the range the supplier's port gives must stay within
+  // the range the consumer's port accepts (decision of Dec 28, 2026: interface convention).
   function compatPropertyChecks(nodes, link, flows = {}) {
     const flowType = Object.entries(flows).find(([name]) => name.toLowerCase() === String(link.flow).toLowerCase())?.[1];
     const source = nodes[link.source];
@@ -15127,12 +15128,13 @@ let up42MoonImg = null;
       const position = compatRelation(supplied.value, needed.value);
       let status;
       let verdict;
-      if (position === 'contains') {
-        [status, verdict] = ['compatible', 'the supply range covers the need range'];
+      if (needed.value.lo <= supplied.value.lo && supplied.value.hi <= needed.value.hi) {  // inside, or equal
+        [status, verdict] = ['compatible', 'the supply stays within the accepted range'];
       } else if (position === 'below' || position === 'above') {
-        [status, verdict] = ['mismatch', `the ranges do not overlap (supply ${COMPAT_RELATION_TEXT[position]} the need)`];
+        [status, verdict] = ['mismatch', `the ranges do not overlap (supply ${COMPAT_RELATION_TEXT[position]} the accepted range)`];
       } else {
-        [status, verdict] = ['uncertain', `the ranges overlap only in part (supply ${COMPAT_RELATION_TEXT[position]} the need)`];
+        [status, verdict] = ['uncertain', `the supply may leave the accepted range (supply range `
+          + `${COMPAT_RELATION_TEXT[position]} the accepted range)`];
       }
       const reason = `${link.source}.${supplied.port} gives ${compatFmt(supplied.value, unit)}, ${link.destination}.`
         + `${needed.port} accepts ${compatFmt(needed.value, unit)}: ${verdict}`;

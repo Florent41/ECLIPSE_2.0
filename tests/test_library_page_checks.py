@@ -212,7 +212,7 @@ class PageEngineMatchesPythonTests(unittest.TestCase):
         from S24.library.compatibility import Interval
         declared = {
             "ISRUPlant": {"ISRU_RegolithPortIn.rate": (1200, 1500), "ISRU_PowerPortIn.rate": (40, 60),
-                          "ISRU_LOXPortOut.rate": (90, 90), "ISRU_PowerPortIn.voltage": (110, 130)},
+                          "ISRU_LOXPortOut.rate": (90, 90), "ISRU_PowerPortIn.voltage": (90, 150)},  # within: fits
             "SolarPowerSystem": {"Power_PowerPortOutToISRUPlant.voltage": (100, 140),
                                  "Power_PowerPortOutToHabitationModule.voltage": (100, 140),
                                  "Power_PowerPortOutToLaunchLandingZone.voltage": (100, 140)},

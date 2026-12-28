@@ -32,15 +32,15 @@ ECLIPSE vérifie que les modules d'une base lunaire (panneaux solaires, usine IS
 | Au-dessus (above) | suffisant | **bloqué** |
 | Chevauche par le bas (overlaps low) | incertain | incertain |
 | Chevauche par le haut (overlaps high) | incertain (le minimum de l'offre est sous le maximum du besoin) | incertain |
-| Plus large (contains) | incertain (le minimum de l'offre est sous le maximum du besoin) | **compatible** |
-| Plus étroite (inside) | incertain | incertain |
+| Plus large (contains) | incertain (le minimum de l'offre est sous le maximum du besoin) | incertain (la tension peut sortir de la tolérance) |
+| Plus étroite (inside) | incertain | **compatible** (la tension reste dans la tolérance) |
 
-Pour un débit, l'offre est suffisante dès que son minimum atteint le maximum du besoin, et surdimensionnée à partir de 2 fois le besoin. Pour une tension, la plage du fournisseur doit couvrir celle du consommateur.
+Pour un débit, l'offre est suffisante dès que son minimum atteint le maximum du besoin, et surdimensionnée à partir de 2 fois le besoin. Pour une tension, la plage du fournisseur (les tensions que le bus peut prendre) doit rester dans celle du consommateur (les tensions qu'il tolère), comme dans une spécification d'interface électrique.
 
 **2. Exemple (valeurs de test) :** un panneau solaire donne 100–140 V.
-- Usine ISRU, accepte 110–130 V → compatible (la plage du fournisseur couvre le besoin).
-- Zone d'atterrissage, accepte 120–160 V → incertain (recouvrement partiel).
-- Habitat, accepte 200–240 V → **bloqué** (aucun recouvrement).
+- Usine ISRU, tolère 90–150 V → compatible (la tension du fournisseur reste dans la tolérance).
+- Zone d'atterrissage, tolère 120–160 V → incertain (la tension peut descendre sous 120 V).
+- Habitat, tolère 200–240 V → **bloqué** (aucun recouvrement).
 
 **3. Nouveau statut bloquant « mismatch » (incompatible)**, en plus du « port manquant » qui existait déjà :
 - un port porte un autre flux que le lien (par exemple un lien LOX branché sur deux ports Power) ;

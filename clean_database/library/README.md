@@ -187,9 +187,10 @@ command line also fails on `insufficient`.
 **Ranges** (ports plan, step 4): `relation(A, B)` places range A against range B: `below`, `above`,
 `overlaps_low`, `overlaps_high`, `contains` (A covers B; equal ranges too) or `inside`. Rates (A =
 supply, B = need): below → `insufficient`; supply min ≥ need max → `compatible` or `surplus`;
-otherwise `uncertain`, with the position in the reason. Shared properties (A = what the
-supplier's port gives, B = what the consumer's port accepts, both declared as port values):
-`contains` → `compatible`, `below` / `above` → `mismatch`, otherwise `uncertain`. A property is
+otherwise `uncertain`, with the position in the reason. Shared properties (A = the range the
+supplier's port gives, B = the range the consumer's port accepts, both declared as port values;
+interface convention, decided on Dec 28, 2026): A within B (`inside`, or equal) → `compatible`,
+`below` / `above` → `mismatch`, otherwise `uncertain` (the supply may leave the accepted range). A property is
 checked only when both ends declare it, on direct links (not rover routes). `--candidates` checks every
 library model of a module's type in place and ranks them by how well they cover the tightest rate.
 
