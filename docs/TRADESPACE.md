@@ -1,6 +1,6 @@
 # Tradespace study (DoE)
 
-*Reference for the tradespace study added in step g (Dec 29, 2026, branch `florent-tradespace`). Design notes and history: `docs/TRADESPACE_PLAN.md` (French).*
+*Reference for the tradespace study added in step g (Dec 29, 2026, branch `florent-tradespace`). Design notes and history: `docs/TRADESPACE_PLAN.md` (French). Method and equations: `docs/TRADESPACE_METHOD.md` (French).*
 
 A tradespace study runs the DES once for each combination of library models (one model per module type) on one scenario, with the settings of that scenario's last Run DES. It then ranks the combinations on two criteria, finds the Pareto front, and flags which combinations meet the requirements.
 
@@ -26,7 +26,7 @@ Two criteria, each an MoE of the ISRU engine with a goal (`max` or `min`). The d
 | X | `Total_LOX_Produced_kg` (LOX produced) | max |
 | Y | `Total_System_Demand_kWh` (total energy demand) | min |
 
-LOX produced replaced LOX delivered as the default X criterion on Dec 29: on the reference mission, LOX delivered takes only two values (0 or 202 kg), so the front showed two options; LOX produced takes eight values (62 to 293 kg).
+LOX produced replaced LOX delivered as the default X criterion on Dec 29: on the reference mission, LOX delivered takes only two values (0 or 202 kg), so the front showed two options; LOX produced takes seven values (81 to 293 kg).
 
 The other available MoEs are `Total_LOX_Delivered_kg`, `Total_LOX_Remaining_at_Plants_kg`, `Total_Regolith_Received_kg`, `Total_ISRU_Energy_Consumed_kWh`, `Total_Regolith_Rover_Energy_kWh` and `Total_LOX_Rover_Energy_kWh`.
 
