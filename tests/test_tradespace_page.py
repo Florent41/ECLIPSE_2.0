@@ -24,7 +24,7 @@ PAGE = ROOT / "ScenarioIndex.html"
 INDEX = json.loads((ROOT / "clean_database/library/index.json").read_text(encoding="utf-8"))
 REQUIREMENTS = json.loads((ROOT / "clean_database/json/ISRU_Mission/requirements.json").read_text(encoding="utf-8"))
 INPUTS = json.loads((ROOT / "outputs/scenarios/ISRU_Mission/des_results.json").read_text(encoding="utf-8"))["inputs"]
-STUDY_DIR = next(p for p in sorted((ROOT / "outputs/tradespace/ISRU_Mission").iterdir()) if p.is_dir())
+STUDY_DIR = sorted(p for p in (ROOT / "outputs/tradespace/ISRU_Mission").iterdir() if p.is_dir())[-1]  # the latest
 STUDY = json.loads((STUDY_DIR / "study.json").read_text(encoding="utf-8"))
 
 
@@ -147,7 +147,8 @@ class TradespaceBlockRenderTests(unittest.TestCase):
         """)
         completed = [r for r in STUDY["runs"] if r["status"] == "success"]
         self.assertEqual(out["list"], [STUDY_DIR.name])
-        values = lambda r: (r["criteria"]["lox_delivered"], r["criteria"]["energy"])
+        keys = [c["key"] for c in STUDY["criteria"]]
+        values = lambda r: tuple(r["criteria"][k] for k in keys)
         distinct = {values(r) for r in completed}
         front = {values(r) for r in completed if r["pareto"]}
         self.assertEqual(len(out["points"]), len(distinct))  # one point per distinct pair of values
@@ -170,7 +171,8 @@ class TradespaceBlockRenderTests(unittest.TestCase):
         out = run("""
           renderTradespaceStudy();
           await new Promise(r => setTimeout(r, 50));
-          document.getElementById('tsCritXMoe').value = 'Total_LOX_Produced_kg';
+          out.defaultX = document.getElementById('tsCritXMoe').value;
+          document.getElementById('tsCritXMoe').value = 'Total_LOX_Delivered_kg';
           await runTradespaceStudy();
           out.log = LOG;
           out.status = document.getElementById('tsStatus').innerHTML;
@@ -179,7 +181,8 @@ class TradespaceBlockRenderTests(unittest.TestCase):
         [(path, request)] = out["log"]["puts"]
         self.assertRegex(path, r"^outputs/tradespace/inbox/ISRU_Mission-\d+-[a-z0-9]+\.json$")
         self.assertEqual(request["scenario"], "ISRU_Mission")
-        self.assertEqual(request["criteria"], [{"moe": "Total_LOX_Produced_kg", "goal": "max"},
+        self.assertEqual(out["defaultX"], "Total_LOX_Produced_kg")
+        self.assertEqual(request["criteria"], [{"moe": "Total_LOX_Delivered_kg", "goal": "max"},
                                                {"moe": "Total_System_Demand_kWh", "goal": "min"}])
         self.assertEqual(request["max_runs"], 2000)
         self.assertEqual(len(request["selected"]["SolarPowerSystem"]), 3)

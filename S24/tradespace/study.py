@@ -5,7 +5,7 @@
 3. a combination whose links cannot exist (compatibility status in ``BLOCKING``) is not run;
    rate gaps are kept as flags, as in a single run (decision 4, Dec 23);
 4. the others are run (runner.py) and their result requirements checked;
-5. two criteria (default: LOX delivered, max; total energy demand, min), feasibility (no
+5. two criteria (default: LOX produced, max; total energy demand, min), feasibility (no
    result requirement broken) and the Pareto front, over all runs and over feasible runs.
 
 The result is ``study.json`` (schemas/tradespace/study.schema.json).
@@ -38,7 +38,7 @@ class Criterion:
 
     @classmethod
     def parse(cls, text: str) -> "Criterion":
-        """``Total_LOX_Delivered_kg:max`` (the unit is read from the name's suffix)."""
+        """``Total_LOX_Produced_kg:max`` (the unit is read from the name's suffix)."""
         moe, _, goal = text.partition(":")
         goal = goal or "max"
         if goal not in ("max", "min"):
@@ -51,7 +51,9 @@ class Criterion:
 
 
 DEFAULT_CRITERIA = (
-    Criterion("lox_delivered", "LOX delivered", "Total_LOX_Delivered_kg", "kg", "max"),
+    # LOX produced rather than delivered (decision of Dec 29): delivered LOX is 0 until a plant reaches
+    # the transport threshold, so on ISRU_Mission it takes two values only and ranks almost nothing.
+    Criterion("lox_produced", "LOX produced", "Total_LOX_Produced_kg", "kg", "max"),
     Criterion("energy", "Total energy demand", "Total_System_Demand_kWh", "kWh", "min"),
 )
 

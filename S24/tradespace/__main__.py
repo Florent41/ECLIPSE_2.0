@@ -25,7 +25,7 @@ def main(argv=None) -> int:
     parser.add_argument("--exclude", action="append", default=[], metavar="MODEL", help="model left out; repeatable")
     parser.add_argument("--max-runs", type=int, default=2000, help="above this, a random sample (default 2000)")
     parser.add_argument("--seed", type=int, default=0, help="seed of the sample")
-    parser.add_argument("--x", help="first criterion, MoE:max|min (default Total_LOX_Delivered_kg:max)")
+    parser.add_argument("--x", help="first criterion, MoE:max|min (default Total_LOX_Produced_kg:max)")
     parser.add_argument("--y", help="second criterion (default Total_System_Demand_kWh:min)")
     parser.add_argument("--no-cache", action="store_true", help="run every combination again")
     parser.add_argument("--out", help="write the study here instead of outputs/tradespace/...")
