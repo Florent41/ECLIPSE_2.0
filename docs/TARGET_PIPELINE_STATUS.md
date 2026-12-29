@@ -140,6 +140,7 @@ Step g of the gap analysis ("Tradespace enumeration"), built in four parts on `f
 - **Page** (36c8af9, d850429): block "Tradespace Study (DoE)" in section 5: models per type with the left-out ones struck through, run counter, two criteria, Run study, scatter plot with the Pareto front, ranked table, and "Apply", which sets a row's models in 4.2 Phase 0.
 - **Default criteria** (041fd41): LOX produced (max) and total energy demand (min). LOX delivered was the first default; on ISRU_Mission it takes only two values (0 or 202 kg).
 - **Checked:** 22 tests (`tests/test_tradespace.py`, `tests/test_tradespace_page.py` in Edge). Locally on ISRU_Mission: 1,152 combinations, 216 after static requirements, 60 blocked, 156 run, 54 power failures, none feasible (all break LSP1_1_4, LSP1_2_3, LSP1_8_2). On GitHub Actions from the fork's `page-test` branch: run 52425803253 (dispatched from the console), then a study started from the real page on Dec 29 by the user, whose 156 cached runs matched the local ones; "Apply" changed the models in Phase 0.
+- **Pull request:** #3 (`arthur12-ux:florent-tradespace` → `main`, Dec 29) brings everything up to step g, including all of #2.
 - **Left:** rover counts as factors; several models of one type in one scenario (the ISRU engine loads one model per type); the team's choice of criteria; feasible combinations on the reference mission (none today).
 
 ## Model choice moved to 4.2, Phase 0 (Dec 26)

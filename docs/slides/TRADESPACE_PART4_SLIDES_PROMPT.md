@@ -53,6 +53,8 @@ ECLIPSE simule une base lunaire (DES) avec un modèle de la bibliothèque par ty
 - L'étude reprend les réglages du dernier Run DES : il faut en avoir lancé un.
 - Le choix des critères reste à décider avec l'équipe.
 
+**Proposé à l'équipe (une ligne) :** tout ce travail (bibliothèque, ports, étude) est proposé pour la branche principale du projet dans la pull request n° 3, ouverte le 29 décembre.
+
 **Suite :** les nombres de rovers comme facteurs, et plusieurs modèles d'un même type dans un scénario.
 
 **Fichiers (en petit, en bas) :** `docs/TRADESPACE.md`, `docs/USER_GUIDE.md`.
