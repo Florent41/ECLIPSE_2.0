@@ -9957,34 +9957,61 @@ let up42MoonImg = null;
       || sign(y) * ((a.criteria?.[y.key] ?? 0) - (b.criteria?.[y.key] ?? 0)));
   }
 
+  // Scatter of the completed runs on the two criteria. Runs with the same values share one point
+  // (its size and "×n" give how many); the Pareto front is drawn as steps (no trade-off between its points).
   function tsScatter(study, runs) {
     const [x, y] = study.criteria || [];
-    const points = runs.filter(run => typeof run.criteria?.[x.key] === 'number' && typeof run.criteria?.[y.key] === 'number');
-    if (!points.length) return '<div class="mini-note">No completed run to plot.</div>';
-    const W = 560, H = 300, L = 62, R = 14, T = 12, B = 40;
-    const xs = points.map(run => run.criteria[x.key]), ys = points.map(run => run.criteria[y.key]);
-    const span = (lo, hi) => (hi > lo ? [lo, hi] : [lo - 1, hi + 1]);
-    const [x0, x1] = span(Math.min(...xs), Math.max(...xs)), [y0, y1] = span(Math.min(...ys), Math.max(...ys));
+    const valid = runs.filter(run => typeof run.criteria?.[x.key] === 'number' && typeof run.criteria?.[y.key] === 'number');
+    if (!valid.length) return '<div class="mini-note">No completed run to plot.</div>';
+    const groups = new Map();
+    valid.forEach(run => {
+      const key = `${Number(run.criteria[x.key].toPrecision(6))}|${Number(run.criteria[y.key].toPrecision(6))}`;
+      if (!groups.has(key)) groups.set(key, {x: run.criteria[x.key], y: run.criteria[y.key], runs: []});
+      groups.get(key).runs.push(run);
+    });
+    const points = [...groups.values()];
+    points.forEach(point => {
+      point.pareto = point.runs.some(run => run.pareto);
+      point.feasible = point.runs.some(run => run.feasible);
+    });
+    const W = 560, H = 300, L = 62, R = 18, T = 14, B = 40;
+    const xs = points.map(point => point.x), ys = points.map(point => point.y);
+    const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...ys), ymax = Math.max(...ys);
+    const pad = (lo, hi) => { const d = hi > lo ? (hi - lo) * 0.06 : Math.max(Math.abs(lo) * 0.06, 1); return [lo - d, hi + d]; };
+    const [x0, x1] = pad(xmin, xmax), [y0, y1] = pad(ymin, ymax);
     const px = v => L + (v - x0) / (x1 - x0) * (W - L - R), py = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
-    const front = points.filter(run => run.pareto).sort((a, b) => a.criteria[x.key] - b.criteria[x.key]);
-    const line = front.length > 1 ? `<polyline fill="none" stroke="#ffd54a" stroke-width="1.5" points="${front.map(run => `${px(run.criteria[x.key]).toFixed(1)},${py(run.criteria[y.key]).toFixed(1)}`).join(' ')}"/>` : '';
-    const dots = points.map(run => {
-      const color = run.pareto ? '#ffd54a' : '#57c7ff';
-      const title = `${run.id}${run.pareto ? ' · Pareto' : ''}${run.feasible ? ' · feasible' : ' · not feasible'}\n`
-        + `${x.label}: ${tsFormat(run.criteria[x.key])} ${x.unit}\n${y.label}: ${tsFormat(run.criteria[y.key])} ${y.unit}\n`
-        + Object.entries(run.models).filter(([type]) => study.factors?.[type]).map(([type, ref]) => `${type}: ${tsShortName(ref)}`).join('\n');
-      return `<circle data-ts-run="${escapeHtml(run.id)}" cx="${px(run.criteria[x.key]).toFixed(1)}" cy="${py(run.criteria[y.key]).toFixed(1)}" r="${run.pareto ? 5 : 3.5}"`
-        + ` fill="${run.feasible ? color : 'none'}" stroke="${color}" stroke-width="1.5"><title>${escapeHtml(title)}</title></circle>`;
+    const front = points.filter(point => point.pareto).sort((a, b) => a.x - b.x);
+    const worse = (goal, a, b) => (goal === 'max' ? Math.min(a, b) : Math.max(a, b));
+    const steps = front.flatMap((point, i) => {
+      if (!i) return [[point.x, point.y]];
+      const prev = front[i - 1];
+      return [[worse(x.goal, prev.x, point.x), worse(y.goal, prev.y, point.y)], [point.x, point.y]];
+    });
+    const line = steps.length > 1 ? `<polyline fill="none" stroke="#ffd54a" stroke-width="1.5" stroke-dasharray="4 3" points="${steps.map(([vx, vy]) => `${px(vx).toFixed(1)},${py(vy).toFixed(1)}`).join(' ')}"/>` : '';
+    points.forEach(point => { point.sx = px(point.x); point.sy = py(point.y); });
+    // "×n" only where it does not run into another point (crowded points still show n by size and on hover)
+    const roomy = point => points.every(other => other === point || Math.abs(other.sy - point.sy) > 11 || other.sx < point.sx - 2 || other.sx > point.sx + 34);
+    const dots = points.sort((a, b) => a.pareto - b.pareto).map(point => {
+      const color = point.pareto ? '#ffd54a' : '#57c7ff';
+      const n = point.runs.length;
+      const r = Math.min(11, (point.pareto ? 5 : 3.5) + 1.4 * Math.sqrt(n - 1));
+      const shown = point.runs.slice(0, 6).map(run => `${run.id}${run.pareto ? ' (Pareto)' : ''}: `
+        + Object.entries(run.models).filter(([type]) => (study.factors?.[type]?.candidates || []).length > 1).map(([, ref]) => tsShortName(ref)).join(', ')).join('\n');
+      const title = `${n} run${n === 1 ? '' : 's'}${point.pareto ? ' · Pareto front' : ''} · ${point.feasible ? 'feasible' : 'not feasible'}\n`
+        + `${x.label}: ${tsFormat(point.x)} ${x.unit}\n${y.label}: ${tsFormat(point.y)} ${y.unit}\n${shown}${n > 6 ? `\n… and ${n - 6} more` : ''}`;
+      const label = n > 1 && roomy(point) ? `<text x="${(px(point.x) + r + 2).toFixed(1)}" y="${(py(point.y) + 3).toFixed(1)}" font-size="8" fill="${color}">×${n}</text>` : '';
+      return `<g data-ts-point="${n}" data-ts-pareto="${point.pareto}"><circle cx="${px(point.x).toFixed(1)}" cy="${py(point.y).toFixed(1)}" r="${r.toFixed(1)}"`
+        + ` fill="${point.feasible ? color : 'rgba(7,16,29,0.85)'}" stroke="${color}" stroke-width="1.5"><title>${escapeHtml(title)}</title></circle>${label}</g>`;
     }).join('');
+    const tick = 'font-size="9" fill="rgba(233,242,255,0.6)"';
     const axis = `<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="rgba(160,204,255,0.32)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="rgba(160,204,255,0.32)"/>`
-      + `<text x="${L}" y="${H - B + 14}" font-size="9" fill="rgba(233,242,255,0.6)">${escapeHtml(tsFormat(x0))}</text>`
-      + `<text x="${W - R}" y="${H - B + 14}" font-size="9" fill="rgba(233,242,255,0.6)" text-anchor="end">${escapeHtml(tsFormat(x1))}</text>`
+      + [xmin, xmax].filter((v, i) => !i || v !== xmin).map(v => `<line x1="${px(v)}" y1="${H - B}" x2="${px(v)}" y2="${H - B + 4}" stroke="rgba(160,204,255,0.5)"/><text x="${px(v)}" y="${H - B + 14}" ${tick} text-anchor="middle">${escapeHtml(tsFormat(v))}</text>`).join('')
+      + [ymin, ymax].filter((v, i) => !i || v !== ymin).map(v => `<line x1="${L - 4}" y1="${py(v)}" x2="${L}" y2="${py(v)}" stroke="rgba(160,204,255,0.5)"/><text x="${L - 6}" y="${py(v) + 3}" ${tick} text-anchor="end">${escapeHtml(tsFormat(v))}</text>`).join('')
       + `<text x="${(L + W - R) / 2}" y="${H - 6}" font-size="10" fill="rgba(233,242,255,0.82)" text-anchor="middle">${escapeHtml(`${x.label} (${x.unit}), ${x.goal}`)}</text>`
-      + `<text x="${L - 6}" y="${H - B}" font-size="9" fill="rgba(233,242,255,0.6)" text-anchor="end">${escapeHtml(tsFormat(y0))}</text>`
-      + `<text x="${L - 6}" y="${T + 8}" font-size="9" fill="rgba(233,242,255,0.6)" text-anchor="end">${escapeHtml(tsFormat(y1))}</text>`
       + `<text transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" font-size="10" fill="rgba(233,242,255,0.82)" text-anchor="middle">${escapeHtml(`${y.label} (${y.unit}), ${y.goal}`)}</text>`;
     const legend = '<div style="font-size:9px;color:var(--text3);margin-top:4px;">'
-      + '<span style="color:#ffd54a;">● Pareto front</span> · <span style="color:#57c7ff;">● other runs</span> · filled = feasible (all result requirements met), hollow = not feasible. Hover a point for its models.</div>';
+      + `<span style="color:#ffd54a;">● Pareto front</span> (dashed steps) · <span style="color:#57c7ff;">● other runs</span> · filled = feasible (all result requirements met), dark = not feasible · `
+      + `${valid.length} runs on ${points.length} distinct points: a bigger point with ×n stands for n runs with the same values. Hover a point for its models.</div>`;
     return `<svg id="tsScatter" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;">${axis}${line}${dots}</svg>${legend}`;
   }
 
