@@ -138,8 +138,8 @@ class TradespaceBlockRenderTests(unittest.TestCase):
           await new Promise(r => setTimeout(r, 200));
           out.list = [...document.querySelectorAll('#tsStudyList option')].map(o => o.value);
           out.results = document.getElementById('tsResults').innerHTML;
-          out.circles = document.querySelectorAll('#tsScatter circle').length;
-          out.paretoCircles = document.querySelectorAll('#tsScatter circle[r="5"]').length;
+          out.points = [...document.querySelectorAll('#tsScatter [data-ts-point]')].map(g => [Number(g.dataset.tsPoint), g.dataset.tsPareto === 'true']);
+          out.steps = document.querySelector('#tsScatter polyline')?.getAttribute('points').trim().split(/\\s+/).length || 0;
           out.rows = [...document.querySelectorAll('#tsTable tbody tr')].map(r => r.dataset.tsRow);
           document.querySelector('#tsTable tbody tr button').click();
           out.applied = LOG.applied;
@@ -147,8 +147,13 @@ class TradespaceBlockRenderTests(unittest.TestCase):
         """)
         completed = [r for r in STUDY["runs"] if r["status"] == "success"]
         self.assertEqual(out["list"], [STUDY_DIR.name])
-        self.assertEqual(out["circles"], len(completed))
-        self.assertEqual(out["paretoCircles"], len(STUDY["pareto"]))
+        values = lambda r: (r["criteria"]["lox_delivered"], r["criteria"]["energy"])
+        distinct = {values(r) for r in completed}
+        front = {values(r) for r in completed if r["pareto"]}
+        self.assertEqual(len(out["points"]), len(distinct))  # one point per distinct pair of values
+        self.assertEqual(sum(n for n, _ in out["points"]), len(completed))  # with the count of its runs
+        self.assertEqual(sum(1 for _, pareto in out["points"] if pareto), len(front))
+        self.assertEqual(out["steps"], 2 * len(front) - 1)  # steps: one corner between two points of the front
         self.assertEqual(len(out["rows"]), min(25, len(completed)))
         self.assertEqual(set(out["rows"][:len(STUDY["pareto"])]), set(STUDY["pareto"]))  # the front first
         summary = text(out["results"])
