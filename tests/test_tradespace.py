@@ -146,7 +146,7 @@ class SmallStudyTests(unittest.TestCase):
         for run in self.first["runs"]:
             if run["status"] == "success":
                 self.assertIn("Total_LOX_Delivered_kg", run["moes"])
-                self.assertEqual(set(run["criteria"]), {"lox_delivered", "energy"})
+                self.assertEqual(set(run["criteria"]), {"lox_produced", "energy"})
                 self.assertEqual(run["feasible"], run["requirements"]["not_met"] == 0)
             elif run["status"] == "error":
                 self.assertTrue(run["errors"])
@@ -209,7 +209,7 @@ class RequestTests(unittest.TestCase):
         study = json.loads((self.root / answer["study"]).read_text(encoding="utf-8"))
         jsonschema.validate(study, SCHEMA)
         self.assertEqual(study["request_id"], "req-1")
-        self.assertEqual([c["key"] for c in study["criteria"]], ["Total_LOX_Produced_kg", "energy"])
+        self.assertEqual([c["key"] for c in study["criteria"]], ["lox_produced", "energy"])  # the default keys
         self.assertTrue(answer["study"].startswith("outputs/tradespace/ISRU_Mission/"))
         self.assertTrue((self.root / "outputs/tradespace/ISRU_Mission/cache.json").is_file())
 

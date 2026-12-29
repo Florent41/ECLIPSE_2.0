@@ -44,7 +44,7 @@ ECLIPSE simule une base lunaire (DES) avec un modèle de la bibliothèque par ty
 **Limites (une ligne chacune) :**
 - Les réglages de l'étude sont ceux du dernier Run DES du scénario : il faut en avoir lancé un.
 - Un seul modèle par type ; les nombres de rovers ne varient pas encore.
-- Pas encore essayé dans le site en ligne (redéploiement à faire).
+- Essayé dans le site en ligne le 29 décembre : la study tourne depuis la page, et « Apply » change bien les modèles de la Phase 0.
 
 **Suite :** partie 4, la documentation.
 

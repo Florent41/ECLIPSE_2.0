@@ -9,7 +9,7 @@ with the request id only (a workflow_dispatch input is too small for the whole r
       "inputs": {...},                      # optional: Run DES inputs; default: the scenario's last Run DES
       "selected": {"SolarPowerSystem": ["helio-lunar-hl-150", "..."]},   # optional, per type
       "exclude": ["photon-basin-pb-300"],   # optional
-      "criteria": [{"moe": "Total_LOX_Delivered_kg", "goal": "max"},
+      "criteria": [{"moe": "Total_LOX_Produced_kg", "goal": "max"},
                    {"moe": "Total_System_Demand_kWh", "goal": "min"}],   # optional
       "max_runs": 2000, "seed": 0           # optional
     }
