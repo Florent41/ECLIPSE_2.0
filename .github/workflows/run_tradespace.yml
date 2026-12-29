@@ -1,0 +1,71 @@
+name: Step 5 — Tradespace study (DoE)
+run-name: Tradespace — ${{ github.event.inputs.request_id }}
+
+# The web page (section 5, "Tradespace study") writes the study request to
+# outputs/tradespace/inbox/<request_id>.json, then starts this workflow with the request id.
+# S24/tradespace/request.py runs every combination of library models on the scenario, one
+# after the other in this job (nothing is written to the SysML or the scenario files), and
+# writes outputs/tradespace/<scenario>/<study_id>/study.json, the scenario's run cache and
+# the answer outputs/tradespace/inbox/<request_id>.result.json, which the page reads.
+# docs/TRADESPACE_PLAN.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: 'Study request id (letters, digits, - and _): outputs/tradespace/inbox/<request_id>.json'
+        required: true
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Refresh checkout with the request
+        run: |
+          git fetch origin "${GITHUB_REF_NAME}"
+          git checkout -B "${GITHUB_REF_NAME}" "origin/${GITHUB_REF_NAME}"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          pip install simpy
+          pip install -e .
+
+      - name: Run the study
+        env:
+          REQUEST_ID: ${{ github.event.inputs.request_id }}
+        run: |
+          python -m S24.tradespace.request "${REQUEST_ID}" || echo "[STUDY] The study failed; the answer says why."
+
+      - name: Commit the study
+        env:
+          REQUEST_ID: ${{ github.event.inputs.request_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A outputs/tradespace/
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: tradespace study ${REQUEST_ID} [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin HEAD:"${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          exit 1

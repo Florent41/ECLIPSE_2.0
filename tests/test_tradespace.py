@@ -8,6 +8,8 @@ models that break a static requirement are left out.
 import hashlib
 import json
 import math
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +17,7 @@ import jsonschema
 
 from S24.sysml.requirements import read_requirements
 from S24.tradespace import FullFactorial, RandomSample, build_factors, pareto, run_study
+from S24.tradespace.request import run_request
 from S24.tradespace.study import Criterion, scenario_of
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,6 +171,61 @@ class SmallStudyTests(unittest.TestCase):
 
     def test_scenario_files_and_library_log_are_not_written(self):
         self.assertTrue(self.unchanged)
+
+
+class RequestTests(unittest.TestCase):
+    """A study asked by the page (outputs/tradespace/inbox/<id>.json), answered as run_tradespace.yml does."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.root = Path(self._tmp.name)
+        for rel in ("clean_database/sysml/ISRU_Mission.sysml", "outputs/scenarios/ISRU_Mission/des_results.json"):
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, self.root / rel)
+        shutil.copytree(ROOT / "clean_database/json/ISRU_Mission", self.root / "clean_database/json/ISRU_Mission")
+        self.inbox = self.root / "outputs/tradespace/inbox"
+        self.inbox.mkdir(parents=True)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def ask(self, request_id, request):
+        (self.inbox / f"{request_id}.json").write_text(json.dumps(request), encoding="utf-8")
+        answer = run_request(request_id, self.root)
+        self.assertFalse((self.inbox / f"{request_id}.json").exists())  # the request is removed
+        written = json.loads((self.inbox / f"{request_id}.result.json").read_text(encoding="utf-8"))
+        self.assertEqual(written, answer)
+        return answer
+
+    def test_study_from_the_last_run_des(self):
+        answer = self.ask("req-1", {
+            "scenario": "ISRU_Mission",
+            "selected": {**SmallStudyTests.SELECTED, "SolarPowerSystem": ["helio-lunar-hl-150", "photon-basin-pb-300"],
+                         "RegolithRover": ["mare-logistics-ml-titan-9"]},
+            "criteria": [{"moe": "Total_LOX_Produced_kg", "goal": "max"}, {"moe": "Total_System_Demand_kWh", "goal": "min"}],
+        })
+        self.assertEqual(answer["status"], "success", answer["messages"])
+        self.assertEqual((answer["counts"]["run"], answer["counts"]["blocked"]), (1, 1))
+        study = json.loads((self.root / answer["study"]).read_text(encoding="utf-8"))
+        jsonschema.validate(study, SCHEMA)
+        self.assertEqual(study["request_id"], "req-1")
+        self.assertEqual([c["key"] for c in study["criteria"]], ["Total_LOX_Produced_kg", "energy"])
+        self.assertTrue(answer["study"].startswith("outputs/tradespace/ISRU_Mission/"))
+        self.assertTrue((self.root / "outputs/tradespace/ISRU_Mission/cache.json").is_file())
+
+    def test_bad_requests_get_an_answer(self):
+        cases = {
+            "req-2": ({"scenario": "../etc"}, "invalid scenario"),
+            "req-3": ({"scenario": "NoSuchScenario"}, "no Run DES yet"),
+            "req-4": ({"scenario": "ISRU_Mission", "max_runs": 999999}, "max_runs"),
+            "req-5": ({"scenario": "ISRU_Mission", "criteria": [{"moe": "x;y"}]}, "criteria"),
+        }
+        for request_id, (request, text) in cases.items():
+            answer = self.ask(request_id, request)
+            self.assertEqual(answer["status"], "error")
+            self.assertIn(text, answer["messages"][0])
+        self.assertIn("no request file", run_request("req-missing", self.root)["messages"][0])
+        self.assertIn("invalid request id", run_request("../x", self.root)["messages"][0])
 
 
 if __name__ == "__main__":
