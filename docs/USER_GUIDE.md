@@ -185,6 +185,18 @@ Use **Saved Scenario Comparison** to compare two to four completed scenarios:
 
 The comparison focuses on mission outcomes such as LOX produced and delivered, regolith received, and energy consumed.
 
+### Run a tradespace study
+
+The **Tradespace Study (DoE)** block, between the results and Saved Scenario Comparison, simulates every combination of library models (one model per module type) with the settings of the scenario's last Run DES, then ranks them. Run DES must have been run once on the scenario.
+
+1. In each module-type card, untick the models to leave out. A struck-through model breaks a static requirement or lacks a required value; hover over it to see why. The counter shows the number of runs and an estimated time.
+2. Choose the **X axis** and **Y axis** criteria and whether each is maximized or minimized. The defaults are LOX produced (max) and total energy demand (min).
+3. Click **Run study**. The study runs on GitHub Actions and appears when it ends.
+4. Read the scatter plot (the dashed staircase is the Pareto front; filled points meet every result requirement) and the ranked table (Pareto front first).
+5. Click **Apply** on a row to set its models in 4.2 Phase 0, then run **Run DES** to simulate it in full and save it for comparison.
+
+Combinations blocked by an incompatible port, and runs stopped by the engine, are listed under the table with their reasons. See [TRADESPACE.md](TRADESPACE.md) for the command line, the files and the limits.
+
 ## 9. Replay the Scenario in Omniverse
 
 Install the `LSP1 Pipeline` extension once by adding this repository's `extensions` folder to Omniverse Extension Manager and enabling the extension. The local repository branch must match the one used by the browser interface.
@@ -216,6 +228,8 @@ outputs/scenarios/<Scenario_Name>/des_results.json
 outputs/scenarios/<Scenario_Name>/omniverse/scene.usda
 outputs/scenarios/<Scenario_Name>/omniverse/waypoints.usda
 outputs/scenarios/<Scenario_Name>/omniverse/manifest.json
+outputs/tradespace/<Scenario_Name>/<study_id>/study.json
+outputs/tradespace/<Scenario_Name>/cache.json
 outputs/cad_previews/<Scenario_Name>/
 clean_database/cad_models/<Scenario_Name>/
 ```

@@ -131,6 +131,17 @@ Submitting a system to the library should take, in one go, its SysML attribute v
 - **Bug found by that run, fixed in 341dc6b:** with a Y- or X-up CAD the centre of mass stayed in the source frame (z 0.25 m for a 2.45 m rover) because the converters measure before baking the up-axis rotation into the USD. `_build_sysml_attributes` now turns it first; the per-scenario CAD step had the same bug. Test `test_a_y_up_cad_is_measured_upright_with_its_centre_of_mass`.
 - **Not checked:** the page section in a browser (upload, dispatch from the page, reading `result.json`); the corrected centre of mass on GitHub Actions (checked locally with a Y-up STL).
 
+## Tradespace study (Dec 29, branch `florent-tradespace`)
+
+Step g of the gap analysis ("Tradespace enumeration"), built in four parts on `florent-tradespace` (created from `florent-ports`). Reference: `docs/TRADESPACE.md`; plan and history (French): `docs/TRADESPACE_PLAN.md`.
+
+- **Engine** (aa2d68b): `S24/tradespace/` lists the library models per active type, leaves out those missing a required value or breaking a static requirement, enumerates the combinations (full factorial, or a seeded sample above 2,000), blocks those the port check marks `BLOCKING`, runs the DES on each with the settings of the scenario's last Run DES, and writes `outputs/tradespace/<scenario>/<study_id>/study.json` (schema `schemas/tradespace/study.schema.json`) with criteria, result requirements, feasibility and the Pareto fronts. Runs are cached per scenario. Command line: `python -X utf8 -m S24.tradespace <des_results.json>`.
+- **Workflow** (54da615, 754d7c0): `run_tradespace.yml` runs a request written by the page (`outputs/tradespace/inbox/`) and always answers with `<request_id>.result.json`. A scenario without Urban Planning logic is run without the compatibility check, with a warning.
+- **Page** (36c8af9, d850429): block "Tradespace Study (DoE)" in section 5: models per type with the left-out ones struck through, run counter, two criteria, Run study, scatter plot with the Pareto front, ranked table, and "Apply", which sets a row's models in 4.2 Phase 0.
+- **Default criteria** (041fd41): LOX produced (max) and total energy demand (min). LOX delivered was the first default; on ISRU_Mission it takes only two values (0 or 202 kg).
+- **Checked:** 22 tests (`tests/test_tradespace.py`, `tests/test_tradespace_page.py` in Edge). Locally on ISRU_Mission: 1,152 combinations, 216 after static requirements, 60 blocked, 156 run, 54 power failures, none feasible (all break LSP1_1_4, LSP1_2_3, LSP1_8_2). On GitHub Actions from the fork's `page-test` branch: run 52425803253 (dispatched from the console), then a study started from the real page on Dec 29 by the user, whose 156 cached runs matched the local ones; "Apply" changed the models in Phase 0.
+- **Left:** rover counts as factors; several models of one type in one scenario (the ISRU engine loads one model per type); the team's choice of criteria; feasible combinations on the reference mission (none today).
+
 ## Model choice moved to 4.2, Phase 0 (Dec 26)
 
 User decision (Dec 26): the library model of each module type is chosen in **4. Urban Planning → Step 4.2 Mission Scenario Builder**, in a new first tab **Phase 0 — Model Selection**, not in 2. Network Activation. Reasons: step 3 of the target pipeline comes after the scenario is built, the rate checks depend on counts and routes set in 4.2, and per-instance choice will need the instances that only exist there.
@@ -251,6 +262,7 @@ Run 51336763391 of `run_des.yml` on the fork (https://github.com/Florent41/ECLIP
 5. **Add the missing outputs** to the ISRU engine (unserved energy, trips, delivery rate, utilization), or move ISRU_Mission onto the generic engine.
 6. ~~**Library submission from the page** (step 1).~~ Built on Dec 23 (31f1a82), run on GitHub Actions on Dec 24 (STEP, two versions). Left: a submission from the page in a browser. The scenario CAD step writes the JSON since a8315c3.
 7. **Template-aware parser** (`attribute def`, `part def`, typed attributes) once Elizabeth's format is fixed. The module list then comes from types (step 2).
+8. ~~**Tradespace study (step g).**~~ Done on Dec 29 on `florent-tradespace`, see "Tradespace study" above.
 
 ## Not checked
 

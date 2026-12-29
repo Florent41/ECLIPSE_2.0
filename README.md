@@ -22,6 +22,7 @@ S24/
   DES_pipeline_version/      Active DES simulation engine
   pipeline/                  SysML graph/pipeline runners
   sysml/                     SysML parsing/evaluation utilities
+  tradespace/                Tradespace study (DoE): one DES run per combination of library models
   usd/                       CAD/USD scene generation utilities
 
 clean_database/
@@ -36,6 +37,7 @@ outputs/
   graph.json                 Connectivity graph output
   des_results.json           DES simulation output
   cad_previews/              CAD preview artifacts used by the interface
+  tradespace/                Tradespace studies per scenario (study.json, run cache)
 
 extensions/lsp1.pipeline/
   build_omniverse_manifest.py
@@ -47,6 +49,7 @@ extensions/lsp1.pipeline/
   run_des.yml                Runs DES and regenerates USD/manifest outputs
   convert_cad.yml            Builds CAD preview artifacts
   deploy-pages.yml           Publishes the browser interface
+  run_tradespace.yml         Runs a tradespace study requested from the interface
 ```
 
 ## Notes
@@ -59,3 +62,5 @@ extensions/lsp1.pipeline/
 ## User Guide
 
 See [docs/USER_GUIDE.md](docs/USER_GUIDE.md) for end-to-end instructions covering the browser interface, first-time Omniverse extension installation, and DES playback visualization.
+
+See [docs/TRADESPACE.md](docs/TRADESPACE.md) for the tradespace study (DoE): comparing every combination of library models on one scenario, from the interface or the command line.
