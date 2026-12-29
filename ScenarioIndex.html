@@ -9705,6 +9705,43 @@ let up42MoonImg = null;
       </div>
     </div>
 
+    <!-- Tradespace study: every combination of library models run in one GitHub Actions job (run_tradespace.yml, docs/TRADESPACE_PLAN.md) -->
+    <style>
+      #tsTable th, #tsTable td { padding: 4px 8px 4px 0; font-size: 10px; letter-spacing: 0; text-transform: none; vertical-align: top; border-bottom: 1px solid var(--border2); line-height: 1.35; }
+      #tsTable th { color: var(--text3); font-weight: 600; white-space: nowrap; }
+      #tsTable tbody tr:hover td { background: rgba(87, 199, 255, 0.06); }
+    </style>
+    <div id="tradespaceStudy" style="display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text1);">Tradespace Study (DoE)</div>
+          <div style="font-size:9px;color:var(--text3);margin-top:2px;">Runs every combination of the library models ticked below (one model per module type) with the settings of this scenario's last Run DES, then ranks them. Models that break a static requirement are left out; combinations whose links cannot exist are not run.</div>
+        </div>
+        <button type="button" class="btn" onclick="renderTradespaceStudy(true)" style="padding:7px 10px;font-size:9px;">Refresh</button>
+      </div>
+      <div style="padding:12px 14px;display:grid;gap:12px;">
+        <div id="tsModels"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;">
+          <label style="font-size:10px;color:var(--text2);">X axis
+            <span style="display:flex;gap:4px;margin-top:4px;"><select id="tsCritXMoe" onchange="onTradespaceCriteriaChange()"></select><select id="tsCritXGoal" onchange="onTradespaceCriteriaChange()"><option value="max">max</option><option value="min">min</option></select></span>
+          </label>
+          <label style="font-size:10px;color:var(--text2);">Y axis
+            <span style="display:flex;gap:4px;margin-top:4px;"><select id="tsCritYMoe" onchange="onTradespaceCriteriaChange()"></select><select id="tsCritYGoal" onchange="onTradespaceCriteriaChange()"><option value="max">max</option><option value="min">min</option></select></span>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <div id="tsCount" style="flex:1 1 260px;font-size:11px;color:var(--text2);"></div>
+          <button id="tsRunBtn" type="button" class="btn btn-primary" style="padding:9px 18px;" onclick="runTradespaceStudy()">▶ Run study</button>
+        </div>
+        <div id="tsStatus" class="mini-note" style="font-size:10px;"></div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:10px;color:var(--text2);">
+          <span>Studies of this scenario</span><select id="tsStudyList" onchange="loadTradespaceStudy(this.value)" style="min-width:220px;"></select>
+        </div>
+        <div id="tsResults"></div>
+      </div>
+    </div>
+    <!-- /Tradespace study markup -->
+
     <div style="display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;min-height:260px;">
       <div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
         <div>
@@ -9720,6 +9757,351 @@ let up42MoonImg = null;
 
   </div>
 </section>
+
+<script>
+  // ── Tradespace study ──
+  // Section 5, "Tradespace Study (DoE)" (plan step g, part 3). The page writes the study request
+  // to outputs/tradespace/inbox/<request_id>.json on its target branch and starts
+  // run_tradespace.yml (S24/tradespace/request.py), which runs every combination in one job and
+  // writes outputs/tradespace/<scenario>/<study_id>/study.json and the answer <request_id>.result.json.
+  // The page reads the answer, then the study: scatter plot with the Pareto front, ranked table,
+  // and "Apply" to put a combination in 4.2 Phase 0. Models are pre-checked as the study does
+  // (required values, static requirements), so the count shown is the number of runs.
+  const TS_WORKFLOW = 'run_tradespace.yml';
+  const TS_POLL_MS = 6000;
+  const TS_MAX_POLLS = 600; // 60 minutes, the workflow's limit
+  const TS_MAX_RUNS = 2000; // above this, the study takes a random sample
+  const TS_SECONDS_PER_RUN = 0.05; // measured on GitHub Actions: 270 runs in 12.5 s
+  const TS_TABLE_ROWS = 25;
+  const TS_MOES = [
+    ['Total_LOX_Delivered_kg', 'LOX delivered', 'kg'],
+    ['Total_LOX_Produced_kg', 'LOX produced', 'kg'],
+    ['Total_LOX_Remaining_at_Plants_kg', 'LOX left at plants', 'kg'],
+    ['Total_Regolith_Received_kg', 'Regolith received', 'kg'],
+    ['Total_System_Demand_kWh', 'Total energy demand', 'kWh'],
+    ['Total_ISRU_Energy_Consumed_kWh', 'ISRU energy', 'kWh'],
+    ['Total_Regolith_Rover_Energy_kWh', 'Regolith rover energy', 'kWh'],
+    ['Total_LOX_Rover_Energy_kWh', 'LOX rover energy', 'kWh'],
+  ];
+  var tsState = {slug: null, unchecked: {}, criteria: [['Total_LOX_Delivered_kg', 'max'], ['Total_System_Demand_kWh', 'min']],
+    study: null, studies: [], running: false, showAll: false};
+
+  function tsMoeLabel(moe) {
+    const found = TS_MOES.find(item => item[0] === moe);
+    return found ? `${found[1]} (${found[2]})` : moe;
+  }
+
+  function tsShortName(ref) {
+    const [modelId] = String(ref || '').split('@');
+    const model = (libraryIndex?.models || []).find(item => item.model_id === modelId);
+    return model?.model_name || modelId;
+  }
+
+  // Models of a type as the study sees them: {ref, name, reasons}; reasons empty = candidate.
+  function tsCandidates(moduleType) {
+    const required = libraryIndex?.required_values?.[moduleType] || [];
+    const requirementsReady = scenarioRequirements?.status === 'ready' && scenarioRequirements.slug === currentScenarioSlug;
+    return getLibraryModelsForType(moduleType).slice().sort((a, b) => a.model_id.localeCompare(b.model_id)).map(model => {
+      const ref = `${model.model_id}@${model.latest_version}`;
+      const entry = (model.versions || []).find(item => item.version === model.latest_version) || {};
+      const values = entry.values || {};
+      const missing = required.filter(spec => {
+        const item = values[spec.name];
+        return !item || (item.value == null && item.value_min == null && item.value_max == null);
+      });
+      const reasons = missing.length ? [`no value for ${missing.map(spec => spec.name).join(', ')}, required by the ${moduleType} type`] : [];
+      if (!missing.length && requirementsReady) {
+        compatCheckStaticRequirements(scenarioRequirements.requirements, {[moduleType]: {ref, values}}, [moduleType])
+          .filter(check => check.status === 'not_met').forEach(check => reasons.push(check.message));
+      }
+      return {ref, name: model.model_name || model.model_id, provider: model.provider || '', reasons};
+    });
+  }
+
+  function tsSelection() {
+    const selection = {};
+    getDesActiveNodes().forEach(moduleType => {
+      const unchecked = tsState.unchecked[moduleType] || new Set();
+      selection[moduleType] = tsCandidates(moduleType).filter(c => !c.reasons.length && !unchecked.has(c.ref)).map(c => c.ref);
+    });
+    return selection;
+  }
+
+  function onTradespaceModelToggle(moduleType, ref, checked) {
+    const unchecked = tsState.unchecked[moduleType] || (tsState.unchecked[moduleType] = new Set());
+    if (checked) unchecked.delete(ref);
+    else unchecked.add(ref);
+    renderTradespaceCount();
+  }
+
+  function onTradespaceCriteriaChange() {
+    tsState.criteria = [['X', 'tsCritX'], ['Y', 'tsCritY']].map(([, id]) => [
+      document.getElementById(`${id}Moe`)?.value, document.getElementById(`${id}Goal`)?.value]);
+  }
+
+  function renderTradespaceCount() {
+    const box = document.getElementById('tsCount');
+    const button = document.getElementById('tsRunBtn');
+    if (!box) return;
+    const selection = tsSelection();
+    const types = Object.keys(selection);
+    const empty = types.filter(type => !selection[type].length);
+    let runs = types.length ? types.reduce((product, type) => product * selection[type].length, 1) : 0;
+    let html;
+    if (!types.length) html = 'No active module: choose the modules of the scenario first.';
+    else if (empty.length) html = `<span style="color:#ff7a8a;">No model left for ${escapeHtml(empty.join(', '))}.</span>`;
+    else {
+      const factors = types.filter(type => selection[type].length > 1).map(type => selection[type].length);
+      const minutes = Math.max(1, Math.round((60 + Math.min(runs, TS_MAX_RUNS) * TS_SECONDS_PER_RUN) / 60));
+      html = `<b>${factors.length ? factors.join(' × ') : '1'} = ${runs.toLocaleString('en-US')} run${runs === 1 ? '' : 's'}</b> · ~${minutes} min`
+        + (runs > TS_MAX_RUNS ? ` · <span style="color:#ffd166;">more than ${TS_MAX_RUNS}: a random sample of ${TS_MAX_RUNS}</span>` : '')
+        + '<br><span style="color:var(--text3);">Fewer if some links cannot exist (not run).</span>';
+    }
+    box.innerHTML = html;
+    if (button) button.disabled = tsState.running || !types.length || empty.length > 0 || !currentScenarioSlug;
+  }
+
+  function renderTradespaceModels() {
+    const box = document.getElementById('tsModels');
+    if (!box) return;
+    if (libraryIndexStatus !== 'ready') { box.innerHTML = '<div class="mini-note">Loading the model library…</div>'; return; }
+    const types = getDesActiveNodes();
+    if (!types.length) { box.innerHTML = '<div class="mini-note">No active module yet.</div>'; return; }
+    box.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;">${types.map(moduleType => {
+      const unchecked = tsState.unchecked[moduleType] || new Set();
+      const candidates = tsCandidates(moduleType);
+      const rows = candidates.map(c => {
+        const blocked = c.reasons.length > 0;
+        const title = blocked ? `Left out: ${c.reasons.join('; ')}` : (c.provider || c.ref);
+        return `<label title="${escapeHtml(title)}" style="display:flex;gap:6px;align-items:center;font-size:10px;padding:2px 0;color:${blocked ? 'var(--text3)' : 'var(--text1)'};${blocked ? 'text-decoration:line-through;' : ''}">`
+          + `<input type="checkbox" data-ts-type="${escapeHtml(moduleType)}" data-ts-ref="${escapeHtml(c.ref)}" ${blocked ? 'disabled' : (unchecked.has(c.ref) ? '' : 'checked')}`
+          + ` onchange="onTradespaceModelToggle(this.dataset.tsType, this.dataset.tsRef, this.checked)">${escapeHtml(c.name)}</label>`;
+      }).join('') || '<div class="mini-note">No library model of this type.</div>';
+      return `<div style="padding:8px 10px;border:1px solid var(--border2);border-radius:8px;"><div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:4px;">${escapeHtml(moduleType)}</div>${rows}</div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderTradespaceCriteria() {
+    [['tsCritX', 0], ['tsCritY', 1]].forEach(([id, index]) => {
+      const select = document.getElementById(`${id}Moe`);
+      const goal = document.getElementById(`${id}Goal`);
+      if (!select || !goal) return;
+      if (!select.options.length) {
+        select.innerHTML = TS_MOES.map(([moe, label, unit]) => `<option value="${moe}">${escapeHtml(label)} (${unit})</option>`).join('');
+      }
+      select.value = tsState.criteria[index][0];
+      goal.value = tsState.criteria[index][1];
+    });
+  }
+
+  function setTradespaceStatus(html, color = 'var(--text2)') {
+    const box = document.getElementById('tsStatus');
+    if (box) { box.style.color = color; box.innerHTML = html; }
+  }
+
+  async function tsReadJson(path) {
+    // Raw media type: a study of many runs can pass the 1 MB limit of the contents API.
+    try {
+      const token = sessionStorage.getItem('gh_pat');
+      const response = await fetch(
+        `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}?ref=${encodeURIComponent(GH_REF)}&ts=${Date.now()}`,
+        {headers: {...githubHeaders(token), Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'});
+      if (response.ok) return await response.json();
+    } catch (error) { /* not on GitHub: try the file next to the page */ }
+    try {
+      const response = await fetch(`${path}?ts=${Date.now()}`, {cache: 'no-store'});
+      if (response.ok) return await response.json();
+    } catch (error) { /* no local copy */ }
+    return null;
+  }
+
+  async function loadTradespaceStudies(slug = currentScenarioSlug) {
+    const list = document.getElementById('tsStudyList');
+    if (!slug || !list) return;
+    let entries = [];
+    try {
+      const listing = await getGithubContent(`outputs/tradespace/${encodeURIComponent(slug)}`);
+      if (Array.isArray(listing)) entries = listing.filter(item => item.type === 'dir' && !item.name.startsWith('.')).map(item => item.name);
+    } catch (error) { console.warn('[TRADESPACE] Cannot list the studies.', error); }
+    if (slug !== currentScenarioSlug) return;
+    tsState.studies = entries.sort().reverse();
+    list.innerHTML = tsState.studies.length
+      ? tsState.studies.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id)}</option>`).join('')
+      : '<option value="">No study yet</option>';
+    if (tsState.studies.length && !(tsState.study && tsState.study.scenario?.slug === slug)) await loadTradespaceStudy(tsState.studies[0]);
+  }
+
+  async function loadTradespaceStudy(studyId) {
+    if (!studyId || !currentScenarioSlug) return;
+    const study = await tsReadJson(`outputs/tradespace/${encodeURIComponent(currentScenarioSlug)}/${encodeURIComponent(studyId)}/study.json`);
+    if (!study) { setTradespaceStatus(`Cannot read the study ${escapeHtml(studyId)}.`, '#ff7a8a'); return; }
+    tsState.study = study;
+    tsState.showAll = false;
+    const list = document.getElementById('tsStudyList');
+    if (list && list.value !== studyId) list.value = studyId;
+    renderTradespaceResults();
+  }
+
+  function tsFormat(value) {
+    if (typeof value !== 'number') return '—';
+    return Math.abs(value) >= 100 ? value.toLocaleString('en-US', {maximumFractionDigits: 0}) : String(Number(value.toPrecision(4)));
+  }
+
+  // Runs that completed, best first: Pareto front first, then by the first criterion, then the second.
+  function tsRankedRuns(study) {
+    const [x, y] = study.criteria || [];
+    const sign = c => (c?.goal === 'min' ? 1 : -1);
+    return (study.runs || []).filter(run => run.status === 'success').sort((a, b) =>
+      (b.pareto === true) - (a.pareto === true)
+      || sign(x) * ((a.criteria?.[x.key] ?? 0) - (b.criteria?.[x.key] ?? 0))
+      || sign(y) * ((a.criteria?.[y.key] ?? 0) - (b.criteria?.[y.key] ?? 0)));
+  }
+
+  function tsScatter(study, runs) {
+    const [x, y] = study.criteria || [];
+    const points = runs.filter(run => typeof run.criteria?.[x.key] === 'number' && typeof run.criteria?.[y.key] === 'number');
+    if (!points.length) return '<div class="mini-note">No completed run to plot.</div>';
+    const W = 560, H = 300, L = 62, R = 14, T = 12, B = 40;
+    const xs = points.map(run => run.criteria[x.key]), ys = points.map(run => run.criteria[y.key]);
+    const span = (lo, hi) => (hi > lo ? [lo, hi] : [lo - 1, hi + 1]);
+    const [x0, x1] = span(Math.min(...xs), Math.max(...xs)), [y0, y1] = span(Math.min(...ys), Math.max(...ys));
+    const px = v => L + (v - x0) / (x1 - x0) * (W - L - R), py = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+    const front = points.filter(run => run.pareto).sort((a, b) => a.criteria[x.key] - b.criteria[x.key]);
+    const line = front.length > 1 ? `<polyline fill="none" stroke="#ffd54a" stroke-width="1.5" points="${front.map(run => `${px(run.criteria[x.key]).toFixed(1)},${py(run.criteria[y.key]).toFixed(1)}`).join(' ')}"/>` : '';
+    const dots = points.map(run => {
+      const color = run.pareto ? '#ffd54a' : '#57c7ff';
+      const title = `${run.id}${run.pareto ? ' · Pareto' : ''}${run.feasible ? ' · feasible' : ' · not feasible'}\n`
+        + `${x.label}: ${tsFormat(run.criteria[x.key])} ${x.unit}\n${y.label}: ${tsFormat(run.criteria[y.key])} ${y.unit}\n`
+        + Object.entries(run.models).filter(([type]) => study.factors?.[type]).map(([type, ref]) => `${type}: ${tsShortName(ref)}`).join('\n');
+      return `<circle data-ts-run="${escapeHtml(run.id)}" cx="${px(run.criteria[x.key]).toFixed(1)}" cy="${py(run.criteria[y.key]).toFixed(1)}" r="${run.pareto ? 5 : 3.5}"`
+        + ` fill="${run.feasible ? color : 'none'}" stroke="${color}" stroke-width="1.5"><title>${escapeHtml(title)}</title></circle>`;
+    }).join('');
+    const axis = `<line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="rgba(160,204,255,0.32)"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="rgba(160,204,255,0.32)"/>`
+      + `<text x="${L}" y="${H - B + 14}" font-size="9" fill="rgba(233,242,255,0.6)">${escapeHtml(tsFormat(x0))}</text>`
+      + `<text x="${W - R}" y="${H - B + 14}" font-size="9" fill="rgba(233,242,255,0.6)" text-anchor="end">${escapeHtml(tsFormat(x1))}</text>`
+      + `<text x="${(L + W - R) / 2}" y="${H - 6}" font-size="10" fill="rgba(233,242,255,0.82)" text-anchor="middle">${escapeHtml(`${x.label} (${x.unit}), ${x.goal}`)}</text>`
+      + `<text x="${L - 6}" y="${H - B}" font-size="9" fill="rgba(233,242,255,0.6)" text-anchor="end">${escapeHtml(tsFormat(y0))}</text>`
+      + `<text x="${L - 6}" y="${T + 8}" font-size="9" fill="rgba(233,242,255,0.6)" text-anchor="end">${escapeHtml(tsFormat(y1))}</text>`
+      + `<text transform="translate(12 ${(T + H - B) / 2}) rotate(-90)" font-size="10" fill="rgba(233,242,255,0.82)" text-anchor="middle">${escapeHtml(`${y.label} (${y.unit}), ${y.goal}`)}</text>`;
+    const legend = '<div style="font-size:9px;color:var(--text3);margin-top:4px;">'
+      + '<span style="color:#ffd54a;">● Pareto front</span> · <span style="color:#57c7ff;">● other runs</span> · filled = feasible (all result requirements met), hollow = not feasible. Hover a point for its models.</div>';
+    return `<svg id="tsScatter" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block;">${axis}${line}${dots}</svg>${legend}`;
+  }
+
+  function renderTradespaceResults() {
+    const box = document.getElementById('tsResults');
+    if (!box) return;
+    const study = tsState.study;
+    if (!study || study.scenario?.slug !== currentScenarioSlug) { box.innerHTML = ''; return; }
+    const counts = study.counts || {};
+    const [x, y] = study.criteria || [];
+    const runs = tsRankedRuns(study);
+    const types = Object.keys(study.factors || {}).filter(type => (study.factors[type].candidates || []).length > 1);
+    const notes = [...(study.errors || []).map(m => `<div style="color:#ff7a8a;">• ${escapeHtml(m)}</div>`),
+      ...(study.warnings || []).map(m => `<div style="color:#ffd166;">• ${escapeHtml(m)}</div>`)].join('');
+    const summary = `<div style="font-size:11px;color:var(--text2);line-height:1.6;"><b>${escapeHtml(study.study_id)}</b>: `
+      + `${(counts.all || 0).toLocaleString('en-US')} combinations, ${(counts.after_static || 0).toLocaleString('en-US')} after static requirements, `
+      + `${counts.blocked || 0} blocked (a link cannot exist), ${counts.run || 0} run${counts.from_cache ? ` (${counts.from_cache} from cache)` : ''}, `
+      + `${counts.failed || 0} stopped by the DES, ${runs.length} completed, <b>${runs.filter(r => r.feasible).length} feasible</b>`
+      + `${study.design?.kind === 'random_sample' ? ` · random sample of ${study.design.max_runs} (seed ${study.design.seed})` : ''}`
+      + ` · ${tsFormat(study.duration_s)} s.</div>${notes}`;
+    const pruned = Object.entries(study.factors || {}).flatMap(([type, factor]) => (factor.pruned || [])
+      .filter(item => !item.reasons.every(reason => reason === 'not selected for this study'))
+      .map(item => `<div>• ${escapeHtml(type)} · ${escapeHtml(tsShortName(item.ref))}: ${escapeHtml(item.reasons.join('; '))}</div>`)).join('');
+    const failed = (study.runs || []).filter(run => run.status !== 'success');
+    const failedList = failed.slice(0, 40).map(run => `<div>• ${escapeHtml(run.id)} ${escapeHtml(run.status)}: ${escapeHtml(Object.entries(run.models).filter(([t]) => types.includes(t)).map(([, ref]) => tsShortName(ref)).join(', '))} · `
+      + `${escapeHtml((run.status === 'blocked' ? run.compatibility?.blocking?.[0] : run.errors?.[0]) || '')}</div>`).join('');
+    const rows = (tsState.showAll ? runs : runs.slice(0, TS_TABLE_ROWS)).map((run, index) => {
+      const notMet = run.requirements?.not_met_ids || [];
+      const flags = run.compatibility?.flags || [];
+      return `<tr data-ts-row="${escapeHtml(run.id)}"><td>${index + 1}</td><td>${run.pareto ? '<span style="color:#ffd54a;">★</span>' : ''} ${escapeHtml(run.id)}</td>`
+        + types.map(type => `<td>${escapeHtml(tsShortName(run.models[type]))}</td>`).join('')
+        + `<td style="text-align:right;">${tsFormat(run.criteria?.[x.key])}</td><td style="text-align:right;">${tsFormat(run.criteria?.[y.key])}</td>`
+        + `<td>${run.feasible ? '<span style="color:#7ee0b1;">yes</span>' : '<span style="color:#ff7a8a;">no</span>'}</td>`
+        + `<td title="${escapeHtml(notMet.join(', '))}">${escapeHtml(notMet.join(', ') || '—')}</td>`
+        + `<td title="${escapeHtml(flags.join('\n'))}">${flags.length || '—'}</td>`
+        + `<td><button type="button" class="btn" style="padding:3px 8px;font-size:9px;" onclick="applyTradespaceRun('${escapeHtml(run.id)}')">Apply</button></td></tr>`;
+    }).join('');
+    const table = runs.length ? `<div style="overflow-x:auto;"><table id="tsTable" style="width:100%;border-collapse:collapse;font-size:10px;">`
+      + `<thead><tr style="color:var(--text3);text-align:left;"><th>#</th><th>Run</th>${types.map(type => `<th>${escapeHtml(type)}</th>`).join('')}`
+      + `<th style="text-align:right;">${escapeHtml(x.label)} (${escapeHtml(x.unit)})</th><th style="text-align:right;">${escapeHtml(y.label)} (${escapeHtml(y.unit)})</th>`
+      + `<th>Feasible</th><th>Requirements not met</th><th>Flags</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`
+      + (runs.length > TS_TABLE_ROWS ? `<button type="button" class="btn" style="margin-top:6px;padding:4px 10px;font-size:9px;" onclick="tsState.showAll=!tsState.showAll;renderTradespaceResults()">${tsState.showAll ? 'Show the first ' + TS_TABLE_ROWS : `Show all ${runs.length}`}</button>` : '')
+      : '';
+    box.innerHTML = summary + tsScatter(study, runs) + table
+      + (pruned ? `<details style="margin-top:8px;font-size:10px;color:var(--text2);"><summary>Models left out before the study</summary>${pruned}</details>` : '')
+      + (failed.length ? `<details style="margin-top:6px;font-size:10px;color:var(--text2);"><summary>${failed.length} combination${failed.length === 1 ? '' : 's'} blocked or stopped</summary>${failedList}${failed.length > 40 ? '<div>…</div>' : ''}</details>` : '');
+  }
+
+  // Puts the models of a run in 4.2 Phase 0 (the picker of each type); Run DES then runs it in full.
+  function applyTradespaceRun(runId) {
+    const run = (tsState.study?.runs || []).find(item => item.id === runId);
+    if (!run) return;
+    Object.entries(run.models).forEach(([moduleType, ref]) => setLibraryModelSelection(moduleType, ref));
+    setTradespaceStatus(`Applied ${escapeHtml(runId)}: its models are now chosen in 4.2 Phase 0 (Model Selection). Click Run DES Simulation to run it in full, then save it to compare it.`, '#7ee0b1');
+  }
+
+  async function runTradespaceStudy() {
+    const slug = currentScenarioSlug;
+    if (!slug) { setTradespaceStatus('Select a scenario first.', '#ff7a8a'); return; }
+    const token = sessionStorage.getItem('gh_pat');
+    if (!token) { setTradespaceStatus('Connect to GitHub first (token).', '#ff7a8a'); return; }
+    onTradespaceCriteriaChange();
+    const requestId = `${slug}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const request = {request_id: requestId, scenario: slug, selected: tsSelection(),
+      criteria: tsState.criteria.map(([moe, goal]) => ({moe, goal})), max_runs: TS_MAX_RUNS};
+    tsState.running = true;
+    renderTradespaceCount();
+    try {
+      setTradespaceStatus('Writing the study request…');
+      await putGithubText(`outputs/tradespace/inbox/${requestId}.json`, JSON.stringify(request, null, 2),
+        `feat: tradespace study request ${requestId} [skip ci]`, token);
+      const dispatch = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${TS_WORKFLOW}/dispatches`, {
+        method: 'POST', headers: githubHeaders(token, true),
+        body: JSON.stringify({ref: GH_REF, inputs: {request_id: requestId}})});
+      if (dispatch.status !== 204) {
+        const detail = await dispatch.json().catch(() => ({}));
+        throw new Error(`cannot start ${TS_WORKFLOW} (GitHub ${dispatch.status}${detail.message ? `: ${detail.message}` : ''})`);
+      }
+      for (let attempt = 1; attempt <= TS_MAX_POLLS; attempt++) {
+        setTradespaceStatus(`Study running on GitHub Actions… (${Math.round(attempt * TS_POLL_MS / 1000)} s)`);
+        await new Promise(resolve => setTimeout(resolve, TS_POLL_MS));
+        const meta = await getGithubContent(`outputs/tradespace/inbox/${requestId}.result.json`, token).catch(() => null);
+        if (!meta?.content) continue;
+        const answer = JSON.parse(githubContentToText(meta));
+        const messages = (answer.messages || []).map(m => `<div>• ${escapeHtml(m)}</div>`).join('');
+        if (answer.status !== 'success') { setTradespaceStatus(`Study failed.${messages}`, '#ff7a8a'); return; }
+        setTradespaceStatus(`Study done: ${escapeHtml(answer.study_id)}.${messages}`, messages ? '#ffd166' : '#7ee0b1');
+        tsState.study = null;
+        await loadTradespaceStudies(slug);
+        await loadTradespaceStudy(answer.study_id);
+        return;
+      }
+      setTradespaceStatus(`No answer after 60 minutes: see the ${TS_WORKFLOW} run in the Actions tab.`, '#ffd166');
+    } catch (error) {
+      setTradespaceStatus(`Study failed: ${escapeHtml(error.message || String(error))}`, '#ff7a8a');
+    } finally {
+      tsState.running = false;
+      renderTradespaceCount();
+    }
+  }
+
+  function renderTradespaceStudy(reload = false) {
+    if (!document.getElementById('tradespaceStudy')) return;
+    if (tsState.slug !== currentScenarioSlug) {
+      tsState.slug = currentScenarioSlug;
+      tsState.unchecked = {};
+      tsState.study = null;
+      reload = true;
+    }
+    renderTradespaceModels();
+    renderTradespaceCriteria();
+    renderTradespaceCount();
+    renderTradespaceResults();
+    if (reload && currentScenarioSlug) loadTradespaceStudies(currentScenarioSlug);
+  }
+  // ── /Tradespace study ──
+</script>
 
 
   <script>
@@ -15904,6 +16286,7 @@ let up42MoonImg = null;
     if (typeof syncDesPowerDefaultsFromSysML === 'function') syncDesPowerDefaultsFromSysML();
     if (typeof renderScenarioValidation === 'function') renderScenarioValidation();
     if (typeof renderLibraryBrowser === 'function') renderLibraryBrowser();
+    if (typeof renderTradespaceStudy === 'function') renderTradespaceStudy();
   }
 
   // Library models chosen in the page for the modules of this run: {moduleType: "model_id@vN"}.
