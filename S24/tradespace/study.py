@@ -124,6 +124,7 @@ def run_study(inputs: Dict[str, Any], *, root: Optional[Path] = None, library_ro
         "pareto": [],
         "pareto_feasible": [],
         "errors": [],
+        "warnings": [],
     }
     config = inputs.get("scenario_config") or {}
     config = json.loads(config) if isinstance(config, str) else config
@@ -137,6 +138,10 @@ def run_study(inputs: Dict[str, Any], *, root: Optional[Path] = None, library_ro
     data = json.loads(scenario_json.read_text(encoding="utf-8")) if scenario_json.is_file() else {}
     logic = data.get("scenario_logic") or {}
     scenario_parts = {p.get("name"): p for p in data.get("parts", []) if p.get("name")}
+    if not logic.get("instances"):
+        # As Run DES (check_before_run): without placed modules, links are unknown.
+        study["warnings"].append("Compatibility not checked: the scenario has no Urban Planning scenario logic "
+                                 "(placed modules and routes), so no combination could be blocked.")
     total = min(study["counts"]["after_static"], max_runs)
     with ScenarioRunner(inputs, scenario, requirements, library_root=library_root,
                         scenario_root=root, cache=cache) as runner:

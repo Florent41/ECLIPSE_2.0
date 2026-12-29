@@ -65,6 +65,8 @@ def main(argv=None) -> int:
           f"{counts['failed']} failed) in {study['duration_s']} s")
     for message in study["errors"]:
         print(f"  ERROR {message}")
+    for message in study["warnings"]:
+        print(f"  WARNING {message}")
     for t, factor in study["factors"].items():
         for item in factor["pruned"]:
             print(f"  left out {item['ref']}: {'; '.join(item['reasons'])}")
