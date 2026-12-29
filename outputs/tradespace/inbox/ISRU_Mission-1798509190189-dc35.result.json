@@ -1,0 +1,15 @@
+{
+  "request_id": "ISRU_Mission-1798509190189-dc35",
+  "status": "success",
+  "study": "outputs/tradespace/ISRU_Mission/20261229T015351Z-ISRU_Mission/study.json",
+  "counts": {
+    "all": 1344,
+    "after_static": 270,
+    "blocked": 75,
+    "run": 195,
+    "from_cache": 156,
+    "failed": 54
+  },
+  "messages": [],
+  "study_id": "20261229T015351Z-ISRU_Mission"
+}

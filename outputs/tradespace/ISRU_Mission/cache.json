@@ -337,6 +337,81 @@
   "seconds": 0.397,
   "status": "success"
  },
+ "1d15813127b0c5a8": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2113.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
+ "1d269496a6b8d79e": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2888.95
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.039,
+  "status": "success"
+ },
+ "1e33dc34315aee40": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
+ },
  "1ea07ca30f94ca51": {
   "errors": [],
   "moes": {
@@ -385,6 +460,31 @@
    ]
   },
   "seconds": 0.348,
+  "status": "success"
+ },
+ "214339b48f7b07e6": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
   "status": "success"
  },
  "217f317742f8c843": {
@@ -464,6 +564,56 @@
   "seconds": 0.116,
   "status": "error"
  },
+ "246f97ad7e694560": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2214.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
+ "24c141b55ec6c933": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2555.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
+ },
  "279a45169578c0a9": {
   "errors": [
    "[54.00 hr] POWER FAILURE: Insufficient power! Needed 293.56 kWh, but only 281.60 kWh available. Deficit: 11.95 kWh. Battery depleted."
@@ -472,6 +622,31 @@
   "requirements": {},
   "seconds": 0.145,
   "status": "error"
+ },
+ "2b7ec49db4e43e40": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2788.65
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
  },
  "2ce787a515eca494": {
   "errors": [
@@ -523,6 +698,81 @@
    ]
   },
   "seconds": 0.337,
+  "status": "success"
+ },
+ "309dcfbba7f7a910": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
+ },
+ "310369186ed74035": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
+ },
+ "312ca36ecfe81088": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2888.95
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
   "status": "success"
  },
  "32ee9981f075fa87": {
@@ -618,6 +868,31 @@
   "seconds": 0.294,
   "status": "success"
  },
+ "38222f0147ffab27": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2214.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
+ },
  "39f154fba2616ff2": {
   "errors": [],
   "moes": {
@@ -676,6 +951,31 @@
   "requirements": {},
   "seconds": 0.133,
   "status": "error"
+ },
+ "423c4f3840628f0b": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2788.65
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
  },
  "43c7b1dc0718df9e": {
   "errors": [],
@@ -979,6 +1279,31 @@
   "seconds": 0.149,
   "status": "error"
  },
+ "57aff56f8ef82531": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2788.65
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
  "57bbefec2cbebf7d": {
   "errors": [],
   "moes": {
@@ -1052,6 +1377,31 @@
    ]
   },
   "seconds": 0.276,
+  "status": "success"
+ },
+ "607c16983a10dc2f": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2555.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.043,
   "status": "success"
  },
  "60f98a3eaa75e3a6": {
@@ -1281,6 +1631,56 @@
   "seconds": 0.367,
   "status": "success"
  },
+ "6e9aa2468b47bd49": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.043,
+  "status": "success"
+ },
+ "6f3439f9dcba45a7": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.043,
+  "status": "success"
+ },
  "708a37c2e99faf6f": {
   "errors": [
    "[9.00 hr] POWER FAILURE: Insufficient power! Needed 423.97 kWh, but only 170.53 kWh available. Deficit: 253.45 kWh. Battery depleted."
@@ -1322,6 +1722,56 @@
    ]
   },
   "seconds": 0.288,
+  "status": "success"
+ },
+ "72cf2e71adb55f06": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2888.95
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.047,
+  "status": "success"
+ },
+ "733fee7d2297d325": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2555.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.043,
   "status": "success"
  },
  "73fed4828a0f06c1": {
@@ -1685,6 +2135,31 @@
   "seconds": 0.289,
   "status": "success"
  },
+ "8fd0eb3cd0ff6676": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2788.65
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
+ },
  "91e05ccf4c98a4d7": {
   "errors": [
    "[9.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 167.13 kWh available. Deficit: 258.55 kWh. Battery depleted."
@@ -1693,6 +2168,56 @@
   "requirements": {},
   "seconds": 0.103,
   "status": "error"
+ },
+ "92632e068d711be1": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2555.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.043,
+  "status": "success"
+ },
+ "93050b18bd4a80cf": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2113.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
  },
  "970d3e8dd8d8dd6d": {
   "errors": [],
@@ -1978,6 +2503,31 @@
   "seconds": 0.31,
   "status": "success"
  },
+ "a4b39f1a460b0f1d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2888.95
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
+ },
  "a4ef0d35c109c522": {
   "errors": [],
   "moes": {
@@ -2026,6 +2576,56 @@
    ]
   },
   "seconds": 0.496,
+  "status": "success"
+ },
+ "a50a59d184f16376": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2555.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
+ },
+ "a781816af5516641": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
   "status": "success"
  },
  "a96340daf6077d23": {
@@ -2205,6 +2805,56 @@
   "seconds": 0.421,
   "status": "success"
  },
+ "b0fe6ca8eac99bcc": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2888.95
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
+ },
+ "b13a93c8d3e72db5": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2113.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
+ },
  "b25aa24306ae05f6": {
   "errors": [],
   "moes": {
@@ -2228,6 +2878,31 @@
    ]
   },
   "seconds": 0.334,
+  "status": "success"
+ },
+ "b3ad0b8b366c5f0d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2788.65
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
   "status": "success"
  },
  "b4516f8f6c346a32": {
@@ -2272,6 +2947,31 @@
   "requirements": {},
   "seconds": 0.125,
   "status": "error"
+ },
+ "b5d6c5cbdbd3600b": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2113.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
  },
  "b6ad26b0eddb731c": {
   "errors": [],
@@ -2323,6 +3023,31 @@
   "seconds": 0.311,
   "status": "success"
  },
+ "b6fb7668ec3f54c2": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2214.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
  "b726804505fb184d": {
   "errors": [
    "[54.00 hr] POWER FAILURE: Insufficient power! Needed 293.56 kWh, but only 281.60 kWh available. Deficit: 11.95 kWh. Battery depleted."
@@ -2365,6 +3090,31 @@
   "requirements": {},
   "seconds": 0.105,
   "status": "error"
+ },
+ "b7dd6d746f64af02": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2113.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
  },
  "b986abaa314fb56b": {
   "errors": [
@@ -2448,6 +3198,31 @@
    ]
   },
   "seconds": 0.307,
+  "status": "success"
+ },
+ "bf22771f1afc64d1": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2788.65
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
   "status": "success"
  },
  "bf8da9b3439e7472": {
@@ -2647,6 +3422,31 @@
   "seconds": 0.308,
   "status": "success"
  },
+ "d5656679939ae9c4": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2214.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
  "d731ba76c89e0cb4": {
   "errors": [
    "[21.00 hr] POWER FAILURE: Insufficient power! Needed 393.67 kWh, but only 280.19 kWh available. Deficit: 113.49 kWh. Battery depleted."
@@ -2690,6 +3490,56 @@
   "seconds": 0.104,
   "status": "error"
  },
+ "dd9e162355e75c7f": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
+ },
+ "ddd1bcf1385321ab": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2463.9,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 96.0,
+   "Total_LOX_Remaining_at_Plants_kg": 96.0,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2888.95
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
  "df614819c4854edb": {
   "errors": [],
   "moes": {
@@ -2713,6 +3563,31 @@
    ]
   },
   "seconds": 0.291,
+  "status": "success"
+ },
+ "e523adc4236a0d2b": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2214.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
   "status": "success"
  },
  "e577eaf28670c865": {
@@ -2874,6 +3749,31 @@
   "seconds": 0.099,
   "status": "error"
  },
+ "f16c4e61511b8863": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2214.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.037,
+  "status": "success"
+ },
  "f2d277703c754d5d": {
   "errors": [],
   "moes": {
@@ -2908,6 +3808,31 @@
   "seconds": 0.141,
   "status": "error"
  },
+ "f5dfc99b61ec45bf": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 1789.18,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 62.4,
+   "Total_LOX_Remaining_at_Plants_kg": 62.4,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 24000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2113.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.038,
+  "status": "success"
+ },
  "f63638ab930a982d": {
   "errors": [
    "[9.00 hr] POWER FAILURE: Insufficient power! Needed 425.67 kWh, but only 167.13 kWh available. Deficit: 258.55 kWh. Battery depleted."
@@ -2925,6 +3850,31 @@
   "requirements": {},
   "seconds": 0.114,
   "status": "error"
+ },
+ "f8610de37f691a4d": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2656.23
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.042,
+  "status": "success"
  },
  "f9880dceabbaba82": {
   "errors": [],
@@ -2999,6 +3949,31 @@
    ]
   },
   "seconds": 0.322,
+  "status": "success"
+ },
+ "fd943ae726102453": {
+  "errors": [],
+  "moes": {
+   "Total_ISRU_Energy_Consumed_kWh": 2468.42,
+   "Total_LOX_Delivered_kg": 0.0,
+   "Total_LOX_Produced_kg": 80.89,
+   "Total_LOX_Remaining_at_Plants_kg": 80.89,
+   "Total_LOX_Rover_Energy_kWh": 0.0,
+   "Total_Regolith_Received_kg": 32000.0,
+   "Total_Regolith_Rover_Energy_kWh": 29.37,
+   "Total_System_Demand_kWh": 2555.93
+  },
+  "requirements": {
+   "met": 4,
+   "no_output": 0,
+   "not_met": 3,
+   "not_met_ids": [
+    "LSP1_1_4",
+    "LSP1_2_3",
+    "LSP1_8_2"
+   ]
+  },
+  "seconds": 0.086,
   "status": "success"
  },
  "fe7b9f92981853e1": {
