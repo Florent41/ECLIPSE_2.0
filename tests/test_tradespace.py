@@ -213,6 +213,18 @@ class RequestTests(unittest.TestCase):
         self.assertTrue(answer["study"].startswith("outputs/tradespace/ISRU_Mission/"))
         self.assertTrue((self.root / "outputs/tradespace/ISRU_Mission/cache.json").is_file())
 
+    def test_a_scenario_without_placed_modules_is_studied_with_a_warning(self):
+        path = self.root / "clean_database/json/ISRU_Mission/ISRU_Mission.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.pop("scenario_logic", None)
+        path.write_text(json.dumps(data), encoding="utf-8")
+        answer = self.ask("req-6", {"scenario": "ISRU_Mission", "selected": {
+            **SmallStudyTests.SELECTED, "SolarPowerSystem": ["photon-basin-pb-300"],
+            "RegolithRover": ["mare-logistics-ml-titan-9"]}})
+        self.assertEqual(answer["status"], "success")
+        self.assertEqual((answer["counts"]["blocked"], answer["counts"]["run"]), (0, 1))  # PB-300 is run
+        self.assertIn("Compatibility not checked", answer["messages"][0])
+
     def test_bad_requests_get_an_answer(self):
         cases = {
             "req-2": ({"scenario": "../etc"}, "invalid scenario"),

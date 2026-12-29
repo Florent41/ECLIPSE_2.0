@@ -114,7 +114,8 @@ def run_request(request_id: str, root: Optional[Path] = None, *, progress=None) 
         path = write_study(study, cache, root)
         answer.update(status="error" if study["errors"] else "success",
                       study=str(path.relative_to(root)).replace("\\", "/"),
-                      study_id=study["study_id"], counts=study["counts"], messages=list(study["errors"]))
+                      study_id=study["study_id"], counts=study["counts"],
+                      messages=list(study["errors"]) + list(study["warnings"]))
     except RequestError as exc:
         answer["messages"].append(str(exc))
     except Exception as exc:  # the page must always get an answer
