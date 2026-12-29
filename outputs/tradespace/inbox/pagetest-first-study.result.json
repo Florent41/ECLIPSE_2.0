@@ -1,0 +1,15 @@
+{
+  "request_id": "pagetest-first-study",
+  "status": "success",
+  "study": "outputs/tradespace/pagetest/20261229T013211Z-pagetest/study.json",
+  "counts": {
+    "all": 1344,
+    "after_static": 270,
+    "blocked": 0,
+    "run": 270,
+    "from_cache": 0,
+    "failed": 30
+  },
+  "messages": [],
+  "study_id": "20261229T013211Z-pagetest"
+}
