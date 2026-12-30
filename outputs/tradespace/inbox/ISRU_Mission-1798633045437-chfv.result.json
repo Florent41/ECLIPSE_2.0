@@ -1,0 +1,15 @@
+{
+  "request_id": "ISRU_Mission-1798633045437-chfv",
+  "status": "success",
+  "study": "outputs/tradespace/ISRU_Mission/20261230T121802Z-ISRU_Mission/study.json",
+  "counts": {
+    "all": 1344,
+    "after_static": 270,
+    "blocked": 75,
+    "run": 195,
+    "from_cache": 195,
+    "failed": 54
+  },
+  "messages": [],
+  "study_id": "20261230T121802Z-ISRU_Mission"
+}
