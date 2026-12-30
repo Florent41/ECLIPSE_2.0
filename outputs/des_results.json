@@ -1,5 +1,5 @@
 {
-  "written_at": 1798638805638,
+  "written_at": 1798638924467,
   "status": "success",
   "warnings": [
     "[WARNING] Compatibility (uncertain): Power supply: SolarPowerSystem \u2192 6 module(s): supply 150 kW against need 5.5\u201315,505.5 kW: enough for part of the need range only (supply range inside the need range)",
@@ -61,7 +61,7 @@
   ],
   "results": {
     "Sim_Metrics": {
-      "Simulation_Run_Time": 0.0536,
+      "Simulation_Run_Time": 0.0395,
       "Active_Nodes": [
         "HabitationModule",
         "ISRUPlant",
@@ -10676,6 +10676,6 @@
   ],
   "scenario_name": "ISRU_Mission",
   "scenario_slug": "ISRU_Mission",
-  "request_id": "ISRU_Mission-1798638765178-3fgu0s",
+  "request_id": "ISRU_Mission-1798638876244-hfskzq",
   "sysml_file": "clean_database/sysml/ISRU_Mission.sysml"
 }
