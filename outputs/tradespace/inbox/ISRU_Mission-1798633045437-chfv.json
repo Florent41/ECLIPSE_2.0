@@ -1,0 +1,52 @@
+{
+  "request_id": "ISRU_Mission-1798633045437-chfv",
+  "scenario": "ISRU_Mission",
+  "selected": {
+    "HabitationModule": [
+      "habitat-systems-co-hsc-compact-habitat-h-2@v1",
+      "habitat-systems-co-hsc-surface-habitat-h-4@v1"
+    ],
+    "ISRUPlant": [
+      "eclipse-baseline-isru-mission-isru-plant-baseline@v2",
+      "ilmenox-ix-2400@v1",
+      "oxyflow-of-3200-high-yield@v1"
+    ],
+    "LaunchLandingZone": [
+      "eclipse-baseline-isru-mission-launch-and-landing-zone-baseline@v1"
+    ],
+    "PropellantDepot": [
+      "eclipse-baseline-isru-mission-propellant-depot-baseline@v1"
+    ],
+    "LOXRover": [
+      "cryo-mobility-cm-tanker-5@v1",
+      "cryo-mobility-cm-tanker-8@v1",
+      "eclipse-baseline-isru-mission-lox-rover-baseline@v2"
+    ],
+    "SolarPowerSystem": [
+      "eclipse-baseline-isru-mission-solar-power-system-baseline@v1",
+      "helio-lunar-hl-150@v1",
+      "photon-basin-pb-300@v1"
+    ],
+    "RegolithRover": [
+      "mare-logistics-ml-sprint-5@v1",
+      "mare-logistics-ml-titan-9@v1",
+      "regolith-haulage-inc-rhi-mule-m-50@v2",
+      "selene-rovers-sr-hauler-6@v1",
+      "test-labs-page-test-rover-p-1@v2"
+    ],
+    "ISRUExcavation": [
+      "eclipse-baseline-isru-mission-isru-excavation-baseline@v1"
+    ]
+  },
+  "criteria": [
+    {
+      "moe": "Total_LOX_Delivered_kg",
+      "goal": "max"
+    },
+    {
+      "moe": "Total_System_Demand_kWh",
+      "goal": "min"
+    }
+  ],
+  "max_runs": 2000
+}
