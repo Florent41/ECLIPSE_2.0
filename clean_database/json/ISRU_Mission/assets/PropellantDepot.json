@@ -44,13 +44,14 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-propellant-depot-baseline@v1",
     "geometryRef": "assets/geom/Propellant_Depot_geom.usda",
-    "cadFormat": "USDC",
     "cadSourceFile": "PropellantDepot.usdc",
     "cadSourceFrontAxis": "+X",
     "cadSourceUpAxis": "Y",
     "cadVolumeAvailable": "false",
-    "cadVolumeStatus": "mesh_not_watertight"
+    "cadVolumeStatus": "mesh_not_watertight",
+    "cadFormat": "USDC"
   },
   "materialRef": "Aluminum_2219_T87",
   "ports": [

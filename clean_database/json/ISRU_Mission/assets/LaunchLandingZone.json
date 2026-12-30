@@ -45,13 +45,14 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-launch-and-landing-zone-baseline@v1",
     "geometryRef": "assets/geom/LaunchLandingZone_geom.usda",
-    "cadFormat": "USDC",
     "cadSourceFile": "launchlandingzone.usdc",
     "cadSourceFrontAxis": "+X",
     "cadSourceUpAxis": "Y",
     "cadVolumeAvailable": "false",
-    "cadVolumeStatus": "mesh_not_watertight"
+    "cadVolumeStatus": "mesh_not_watertight",
+    "cadFormat": "USDC"
   },
   "materialRef": null,
   "ports": [

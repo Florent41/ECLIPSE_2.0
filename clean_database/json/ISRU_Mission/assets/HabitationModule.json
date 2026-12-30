@@ -4,9 +4,9 @@
   "name": "HabitationModule",
   "dimensions": {
     "size_m": {
-      "length": 20.0,
-      "width": 10.0,
-      "height": 8.0
+      "length": 8.0,
+      "width": 5.0,
+      "height": 4.0
     },
     "metersPerUnit": 1,
     "upAxis": "Z"
@@ -24,24 +24,26 @@
     ]
   },
   "attributes": {
-    "constantPowerRate": 5.0,
+    "constantPowerRate": 2.5,
     "totalEnergyConsumed": 0.0,
-    "HabitationModule_volume_m3": 1600.0,
-    "cadAreaScaleFactor": 403.5800635738535,
-    "cadCenterOfMassXM": 0.6856750502827403,
-    "cadCenterOfMassYM": 3.2855394656658685,
-    "cadCenterOfMassZM": 0.9549787302811494,
-    "cadLengthScaleFactor": 20.089302217196433,
-    "cadMetadataScaleFactor": 20.089302217196433,
+    "HabitationModule_volume_m3": 160.0,
+    "cadSurfaceAreaM2": 161.8102328116083,
+    "cadVolumeM3": 300.0,
+    "cadAreaScaleFactor": 100.89501589346338,
+    "cadCenterOfMassXM": 0.34283752514137017,
+    "cadCenterOfMassYM": 1.6427697328329343,
+    "cadCenterOfMassZM": 0.4774893651405747,
+    "cadLengthScaleFactor": 10.044651108598217,
+    "cadMetadataScaleFactor": 10.044651108598217,
     "cadSourceCenterOfMassXM": -0.04503271386690474,
     "cadSourceCenterOfMassYM": 0.378740915459828,
     "cadSourceCenterOfMassZM": 0.037302444185441784,
     "cadSourceSurfaceAreaM2": 1.6037485239356744,
-    "cadSurfaceAreaM2": 647.2409312464332,
-    "cadVolumeScaleFactor": 8107.641865970493,
+    "cadVolumeScaleFactor": 1013.4552332463116,
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "habitat-systems-co-hsc-compact-habitat-h-2@v1",
     "geometryRef": "assets/geom/HabitationModule_geom.usda",
     "cadFormat": "USDC",
     "cadSourceFile": "habitationmodule.usdc",

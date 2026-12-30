@@ -45,13 +45,14 @@
     "cadVolumeAvailable": false
   },
   "metadata": {
+    "libraryModel": "eclipse-baseline-isru-mission-isru-excavation-baseline@v1",
     "geometryRef": "assets/geom/ISRUExcavation_geom.usda",
-    "cadFormat": "USDC",
     "cadSourceFile": "ISRUExcavation.usdc",
     "cadSourceFrontAxis": "+X",
     "cadSourceUpAxis": "Y",
     "cadVolumeAvailable": "false",
-    "cadVolumeStatus": "mesh_not_watertight"
+    "cadVolumeStatus": "mesh_not_watertight",
+    "cadFormat": "USDC"
   },
   "materialRef": "Aluminum_2219_T87",
   "ports": [
